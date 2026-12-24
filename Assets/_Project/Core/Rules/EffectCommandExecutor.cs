@@ -292,6 +292,7 @@ namespace Aethercrown.Core.Rules
                     return true;
                 }
 
+                // TODO (Post-Playtest): Evaluate optional/modal SpendSoul choice for Umbral (spend vs. bank Souls).
                 case EffectCommandType.SpendSoul:
                 {
                     if (owner.SoulCount < cmd.IntArg0)

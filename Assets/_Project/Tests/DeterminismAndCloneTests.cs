@@ -126,10 +126,10 @@ namespace Aethercrown.Tests
             // We execute Wave 1 via StepOneWave, DeepClone() MID-STACK while Wave 2 is queued,
             // then drain both original and clone independently and assert 100% parity!
             var machine = new TurnPhaseMachine();
-            var deckP0 = TestDatabaseHelper.BuildFixedDeck("SOL_009", 40); // OnPlay:DamageAllEnemyUnits(3);HealLeader(3);Draw(1)
-            var deckP1 = TestDatabaseHelper.BuildFixedDeck("UMB_004", 40); // 3/3 OnDeath:Summon(UMB_T01,1)
+            var deckP0 = TestDatabaseHelper.BuildFixedDeck("UMB_009", 40); // OnPlay:DamageAllEnemyUnits(4) kills PR #1 4-HP UMB_004
+            var deckP1 = TestDatabaseHelper.BuildFixedDeck("UMB_004", 40); // 3/4 OnDeath:Summon(UMB_T01,1)
 
-            GameState state = machine.CreateMatch(_database, Faction.Solara, deckP0, Faction.Umbral, deckP1, 1337UL, out _, forcedFirstPlayerIndex: 0, shuffleDecks: false);
+            GameState state = machine.CreateMatch(_database, Faction.Umbral, deckP0, Faction.Umbral, deckP1, 1337UL, out _, forcedFirstPlayerIndex: 0, shuffleDecks: false);
             machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
             machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
 

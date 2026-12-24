@@ -4,9 +4,11 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using Aethercrown.Core.Cards;
+using Aethercrown.Core.Competitive;
 using Aethercrown.Core.Import;
 using Aethercrown.Core.Rules;
 using Aethercrown.Core.Simulation;
+using Aethercrown.Unity.Audio;
 using Aethercrown.Unity.Cards;
 using Aethercrown.Unity.Import;
 using UnityEngine;
@@ -18,7 +20,7 @@ namespace Aethercrown.Unity.Tabletop
     /// Root tabletop controller for Match.unity.
     /// Strictly enforces STUDIO_RULES.md: NEVER mutates GameState directly; submits immutable
     /// <see cref="PlayerAction"/> commands to <see cref="TurnPhaseMachine"/> and plays back the
-    /// resulting <see cref="GameEvent"/> stream to update Unity UI views.
+    /// resulting <see cref="GameEvent"/> stream to drive Unity UI, VFX juice, and AudioManager.
     /// </summary>
     public sealed class MatchTabletopController : MonoBehaviour
     {
@@ -34,15 +36,25 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private CardDatabaseAsset _cardDatabaseAsset = null;
         [SerializeField] private CardVisualController _cardViewPrefab = null;
         [SerializeField] private ulong _defaultMatchSeed = 20261224UL;
-        [SerializeField] private bool _autoResolveOpeningMulligan = true;
+        [SerializeField] private bool _autoStartDefaultMatchOnStart = false;
+        [SerializeField] private bool _autoResolveOpeningMulligan = false;
         [SerializeField] private float _eventPlaybackIntervalSeconds = 0.08f;
+        [SerializeField] private float _aiActionDelaySeconds = 0.45f;
+
+        [Header("Polish & Companion Controllers")]
+        [SerializeField] private MatchVfxJuiceController _vfxJuiceController = null;
+        [SerializeField] private AudioManager _audioManager = null;
+        [SerializeField] private CardInspectorView _cardInspectorView = null;
 
         [Header("Board Slots (5 per Player)")]
         [SerializeField] private TabletopSlotView[] _player0BoardSlots = new TabletopSlotView[PlayerState.BoardCapacity];
         [SerializeField] private TabletopSlotView[] _player1BoardSlots = new TabletopSlotView[PlayerState.BoardCapacity];
 
-        [Header("Hand Container")]
+        [Header("Hand & Leader Anchors")]
         [SerializeField] private RectTransform _activePlayerHandContainer = null;
+        [SerializeField] private RectTransform _player0LeaderAnchor = null;
+        [SerializeField] private RectTransform _player1LeaderAnchor = null;
+        [SerializeField] private RectTransform _player0DeckAnchor = null;
 
         [Header("HUD Labels")]
         [SerializeField] private Text _turnBannerText = null;
@@ -50,26 +62,47 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private Text _player1StatsText = null;
         [SerializeField] private Text _statusHintText = null;
         [SerializeField] private Text _eventLogText = null;
+        [SerializeField] private Text _epOrbStatusText = null;
 
-        [Header("Action Buttons")]
+        [Header("Action Buttons & EP Orb")]
         [SerializeField] private Button _endTurnButton = null;
         [SerializeField] private Button _evolveModeButton = null;
+        [SerializeField] private Button _epOrbButton = null;
         [SerializeField] private Button _attackEnemyLeaderButton = null;
         [SerializeField] private Button _concedeButton = null;
 
         private readonly TurnPhaseMachine _turnPhaseMachine = new TurnPhaseMachine();
+        private readonly PracticeAiAgent _aiAgent = new PracticeAiAgent();
         private readonly Queue<GameEvent> _eventPlaybackQueue = new Queue<GameEvent>();
         private readonly List<string> _recentEventLogLines = new List<string>(16);
         private readonly List<CardVisualController> _spawnedHandViews = new List<CardVisualController>(PlayerState.MaxHandSize);
+        private readonly List<int> _mulliganReplacementIds = new List<int>(3);
 
         private CardDatabase _cardDatabase;
         private GameState _gameState;
         private InteractionMode _interactionMode = InteractionMode.Default;
         private int _selectedSourceInstanceId = PlayerAction.NoTarget;
+        private bool _aiOpponentEnabled = true;
+        private int _localPlayerSlot = 0;
         private float _playbackTimer;
+        private float _aiThinkTimer;
+        private ulong _matchCounter;
+        private bool _matchEndedNotified;
 
         /// <summary>Gets the read-only current GameState snapshot.</summary>
         public GameState CurrentGameState => _gameState;
+
+        /// <summary>Gets the loaded read-only CardDatabase.</summary>
+        public CardDatabase CardDatabase => _cardDatabase;
+
+        /// <summary>Gets the currently selected Mulligan replacement instance IDs (0..3).</summary>
+        public IReadOnlyList<int> SelectedMulliganIds => _mulliganReplacementIds;
+
+        /// <summary>Raised when a match concludes and its MatchEndedEvent finishes playback.</summary>
+        public event Action<MatchResult, string> OnMatchEnded;
+
+        /// <summary>Raised when Mulligan completes and Turn 1 Main Phase begins.</summary>
+        public event Action OnMulliganCompleted;
 
         private void Awake()
         {
@@ -80,88 +113,212 @@ namespace Aethercrown.Unity.Tabletop
 
         private void Start()
         {
-            InitializeDefaultMatch();
+            EnsureCardDatabaseLoaded();
+            if (_autoStartDefaultMatchOnStart)
+            {
+                InitializeDefaultMatch();
+            }
         }
 
         private void OnDestroy()
         {
-            if (_endTurnButton != null)
-            {
-                _endTurnButton.onClick.RemoveListener(HandleEndTurnClicked);
-            }
-
-            if (_evolveModeButton != null)
-            {
-                _evolveModeButton.onClick.RemoveListener(HandleEvolveModeClicked);
-            }
-
-            if (_attackEnemyLeaderButton != null)
-            {
-                _attackEnemyLeaderButton.onClick.RemoveListener(HandleAttackEnemyLeaderClicked);
-            }
-
-            if (_concedeButton != null)
-            {
-                _concedeButton.onClick.RemoveListener(HandleConcedeClicked);
-            }
+            UnwireButtons();
         }
 
         private void Update()
         {
-            if (_eventPlaybackQueue.Count == 0)
+            if (_vfxJuiceController != null && _vfxJuiceController.IsInHitstop)
             {
                 return;
             }
 
-            _playbackTimer -= Time.deltaTime;
-            if (_playbackTimer > 0f)
+            if (_eventPlaybackQueue.Count > 0)
             {
+                _playbackTimer -= Time.deltaTime;
+                if (_playbackTimer > 0f)
+                {
+                    return;
+                }
+
+                GameEvent nextEvent = _eventPlaybackQueue.Dequeue();
+                HandleEventPlayback(nextEvent);
+                _playbackTimer = _eventPlaybackIntervalSeconds;
+
+                if (_eventPlaybackQueue.Count == 0)
+                {
+                    RefreshTabletopVisuals();
+                }
+
                 return;
             }
 
-            GameEvent nextEvent = _eventPlaybackQueue.Dequeue();
-            HandleEventPlayback(nextEvent);
-            _playbackTimer = _eventPlaybackIntervalSeconds;
-
-            if (_eventPlaybackQueue.Count == 0)
+            // Automated Practice vs. AI opponent turn execution strictly through PlayerAction -> TurnPhaseMachine.
+            if (_aiOpponentEnabled &&
+                _gameState != null &&
+                _gameState.MatchResult == MatchResult.Ongoing &&
+                _gameState.CurrentPhase == TurnPhase.Main &&
+                _gameState.ActivePlayerIndex != _localPlayerSlot)
             {
-                RefreshTabletopVisuals();
+                _aiThinkTimer -= Time.deltaTime;
+                if (_aiThinkTimer <= 0f)
+                {
+                    int aiSlot = _gameState.ActivePlayerIndex;
+                    PlayerAction aiAction = _aiAgent.DecideNextAction(_gameState, aiSlot);
+                    if (!SubmitPlayerAction(aiAction))
+                    {
+                        SubmitPlayerAction(PlayerAction.EndTurn(aiSlot));
+                    }
+
+                    _aiThinkTimer = _aiActionDelaySeconds;
+                }
             }
         }
 
         /// <summary>
-        /// Loads the card database (from Inspector asset or Docs/CARD_DATABASE.csv) and boots a starter match.
+        /// Ensures the read-only <see cref="CardDatabase"/> is loaded from Inspector asset or Docs/CARD_DATABASE.csv.
+        /// </summary>
+        public CardDatabase EnsureCardDatabaseLoaded()
+        {
+            if (_cardDatabase == null || _cardDatabase.Count == 0)
+            {
+                _cardDatabase = LoadCardDatabase();
+            }
+
+            return _cardDatabase;
+        }
+
+        /// <summary>
+        /// Loads the card database and boots a starter Solara vs. Umbral match.
         /// </summary>
         public void InitializeDefaultMatch()
         {
-            _cardDatabase = LoadCardDatabase();
+            StartMatchVsAi(Faction.Solara, Faction.Umbral, _defaultMatchSeed);
+        }
+
+        /// <summary>
+        /// Initializes a 1v1 Practice vs. AI match using validated 40-card starter decks for both factions.
+        /// </summary>
+        public bool StartMatchVsAi(Faction playerFaction, Faction aiFaction, ulong matchSeed = 0UL)
+        {
+            EnsureCardDatabaseLoaded();
             if (_cardDatabase == null || _cardDatabase.Count == 0)
             {
                 SetStatusHint("Unable to load CardDatabase. Ensure Docs/CARD_DATABASE.csv or CardDatabaseAsset is configured.");
-                return;
+                return false;
             }
 
-            List<string> solaraDeck = BuildStarter40CardDeck(_cardDatabase, Faction.Solara);
-            List<string> umbralDeck = BuildStarter40CardDeck(_cardDatabase, Faction.Umbral);
+            _matchCounter++;
+            ulong resolvedSeed = matchSeed != 0UL ? matchSeed : (_defaultMatchSeed + _matchCounter * 7919UL);
+
+            IReadOnlyList<string> playerDeck = PracticeAiAgent.BuildStarterDeck(_cardDatabase, playerFaction);
+            IReadOnlyList<string> aiDeck = PracticeAiAgent.BuildStarterDeck(_cardDatabase, aiFaction);
+
+            _eventPlaybackQueue.Clear();
+            _recentEventLogLines.Clear();
+            _mulliganReplacementIds.Clear();
+            _matchEndedNotified = false;
+            _aiOpponentEnabled = true;
+            _localPlayerSlot = 0;
+            _aiThinkTimer = _aiActionDelaySeconds;
+            ClearSelection();
 
             _gameState = _turnPhaseMachine.CreateMatch(
                 _cardDatabase,
-                Faction.Solara,
-                solaraDeck,
-                Faction.Umbral,
-                umbralDeck,
-                _defaultMatchSeed,
+                playerFaction,
+                playerDeck,
+                aiFaction,
+                aiDeck,
+                resolvedSeed,
                 out List<GameEvent> setupEvents);
 
             EnqueueEvents(setupEvents);
 
+            AudioManager audio = ResolveAudioManager();
+            if (audio != null)
+            {
+                audio.PlayMatchBgm();
+            }
+
             if (_autoResolveOpeningMulligan && _gameState.CurrentPhase == TurnPhase.Mulligan)
             {
-                SubmitPlayerAction(PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
-                SubmitPlayerAction(PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+                ConfirmHumanMulligan();
             }
 
             RefreshTabletopVisuals();
+            return true;
+        }
+
+        /// <summary>Gets the human player's current opening hand during Mulligan.</summary>
+        public IReadOnlyList<CardInstance> GetHumanOpeningHand()
+        {
+            if (_gameState == null)
+            {
+                return Array.Empty<CardInstance>();
+            }
+
+            return _gameState.GetPlayer(_localPlayerSlot).Hand;
+        }
+
+        /// <summary>Toggles whether an opening-hand card is marked for replacement during Mulligan (0..3).</summary>
+        public bool ToggleMulliganSelection(int cardInstanceId)
+        {
+            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Mulligan)
+            {
+                return false;
+            }
+
+            int idx = _mulliganReplacementIds.IndexOf(cardInstanceId);
+            if (idx >= 0)
+            {
+                _mulliganReplacementIds.RemoveAt(idx);
+                return false;
+            }
+
+            if (_mulliganReplacementIds.Count < 3)
+            {
+                _mulliganReplacementIds.Add(cardInstanceId);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns true if <paramref name="cardInstanceId"/> is queued for Mulligan replacement.</summary>
+        public bool IsSelectedForMulligan(int cardInstanceId)
+        {
+            return _mulliganReplacementIds.Contains(cardInstanceId);
+        }
+
+        /// <summary>
+        /// Submits the human player's Mulligan choice (0..3 replacements) and resolves the AI's Mulligan
+        /// through <see cref="TurnPhaseMachine"/>.
+        /// </summary>
+        public bool ConfirmHumanMulligan()
+        {
+            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Mulligan)
+            {
+                return false;
+            }
+
+            int[] humanReplacements = _mulliganReplacementIds.ToArray();
+            _mulliganReplacementIds.Clear();
+
+            bool ok = SubmitPlayerAction(PlayerAction.SubmitMulligan(_localPlayerSlot, humanReplacements));
+            if (!ok)
+            {
+                return false;
+            }
+
+            int aiSlot = 1 - _localPlayerSlot;
+            if (_gameState.CurrentPhase == TurnPhase.Mulligan)
+            {
+                PlayerAction aiMulligan = _aiAgent.DecideNextAction(_gameState, aiSlot);
+                SubmitPlayerAction(aiMulligan);
+            }
+
+            OnMulliganCompleted?.Invoke();
+            RefreshTabletopVisuals();
+            return true;
         }
 
         /// <summary>
@@ -188,9 +345,18 @@ namespace Aethercrown.Unity.Tabletop
             return true;
         }
 
+        /// <summary>Updates the read-only Card Inspector panel for hover/focus preview.</summary>
+        public void InspectCard(CardData card, bool isEvolved)
+        {
+            if (_cardInspectorView != null)
+            {
+                _cardInspectorView.ShowCard(card, isEvolved);
+            }
+        }
+
         private void HandleHandCardClicked(int cardInstanceId)
         {
-            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Main)
+            if (!CanHumanActInMainPhase())
             {
                 return;
             }
@@ -200,28 +366,95 @@ namespace Aethercrown.Unity.Tabletop
             if (_turnPhaseMachine.ValidateAction(_gameState, directPlay).IsValid)
             {
                 SubmitPlayerAction(directPlay);
+                return;
             }
-            else
+
+            // If card requires a Discard fodder (e.g., Pyroclast Discard(1)), try picking another hand card cleanly.
+            PlayerState activePlayer = _gameState.GetPlayer(activePlayerId);
+            CardInstance handCard = FindHandCard(activePlayer, cardInstanceId);
+            if (handCard != null && activePlayer.Hand.Count > 1)
             {
-                ActionValidationResult validation = _turnPhaseMachine.ValidateAction(_gameState, directPlay);
-                SetStatusHint(validation.Reason);
+                int discardCandidate = PickDefaultDiscardFodder(activePlayer, cardInstanceId);
+                if (discardCandidate != PlayerAction.NoTarget)
+                {
+                    PlayerAction withDiscard = PlayerAction.PlayCard(activePlayerId, cardInstanceId, discardCandidate);
+                    if (_turnPhaseMachine.ValidateAction(_gameState, withDiscard).IsValid)
+                    {
+                        SubmitPlayerAction(withDiscard);
+                        return;
+                    }
+                }
             }
+
+            // Otherwise check if targeting an enemy/ally board unit makes this card playable.
+            if (HasAnyValidBoardTargetForPlay(activePlayerId, cardInstanceId))
+            {
+                _interactionMode = InteractionMode.SelectPlayTarget;
+                _selectedSourceInstanceId = cardInstanceId;
+                SetStatusHint("Select a Unit on the battlefield as the target for " + (handCard != null ? handCard.Definition.CardName : "this card") + ".");
+                RefreshTabletopVisuals();
+                return;
+            }
+
+            ActionValidationResult validation = _turnPhaseMachine.ValidateAction(_gameState, directPlay);
+            SetStatusHint(validation.Reason);
         }
 
         private void HandleBoardSlotClicked(int ownerPlayerId, int slotIndex, int occupantInstanceId)
         {
-            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Main)
+            if (!CanHumanActInMainPhase())
             {
                 return;
             }
 
             int activeId = _gameState.ActivePlayerIndex;
 
+            if (_interactionMode == InteractionMode.SelectPlayTarget)
+            {
+                if (occupantInstanceId != PlayerAction.NoTarget)
+                {
+                    PlayerAction targetedPlay = PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, occupantInstanceId);
+                    if (_turnPhaseMachine.ValidateAction(_gameState, targetedPlay).IsValid)
+                    {
+                        SubmitPlayerAction(targetedPlay);
+                        return;
+                    }
+
+                    // Try combining with secondary discard fodder if required.
+                    PlayerState activePlayer = _gameState.GetPlayer(activeId);
+                    int discardFodder = PickDefaultDiscardFodder(activePlayer, _selectedSourceInstanceId);
+                    if (discardFodder != PlayerAction.NoTarget)
+                    {
+                        PlayerAction dualTargeted = PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, discardFodder, occupantInstanceId);
+                        if (_turnPhaseMachine.ValidateAction(_gameState, dualTargeted).IsValid)
+                        {
+                            SubmitPlayerAction(dualTargeted);
+                            return;
+                        }
+                    }
+                }
+
+                ClearSelection();
+                RefreshTabletopVisuals();
+                return;
+            }
+
             if (_interactionMode == InteractionMode.SelectEvolveUnit)
             {
                 if (ownerPlayerId == activeId && occupantInstanceId != PlayerAction.NoTarget)
                 {
-                    SubmitPlayerAction(PlayerAction.EvolveUnit(activeId, occupantInstanceId));
+                    PlayerAction evoAction = PlayerAction.EvolveUnit(activeId, occupantInstanceId);
+                    if (!_turnPhaseMachine.ValidateAction(_gameState, evoAction).IsValid)
+                    {
+                        // Auto-pick first valid enemy unit if OnEvolve requires an explicit target.
+                        int fallbackTarget = FindFirstBoardUnitInstanceId(_gameState.GetOpponent(activeId));
+                        if (fallbackTarget != PlayerAction.NoTarget)
+                        {
+                            evoAction = PlayerAction.EvolveUnit(activeId, occupantInstanceId, fallbackTarget);
+                        }
+                    }
+
+                    SubmitPlayerAction(evoAction);
                 }
                 else
                 {
@@ -259,7 +492,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleAttackEnemyLeaderClicked()
         {
-            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Main)
+            if (!CanHumanActInMainPhase())
             {
                 return;
             }
@@ -272,7 +505,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleEvolveModeClicked()
         {
-            if (_gameState == null || _gameState.CurrentPhase != TurnPhase.Main)
+            if (!CanHumanActInMainPhase())
             {
                 return;
             }
@@ -284,9 +517,16 @@ namespace Aethercrown.Unity.Tabletop
             }
             else
             {
+                PlayerState player = _gameState.GetPlayer(_gameState.ActivePlayerIndex);
+                if (!CanPlayerEvolve(player))
+                {
+                    SetStatusHint("Evolution not available right now (requires unlocked turn, >= 1 EP, and 1 evolve/turn).");
+                    return;
+                }
+
                 _interactionMode = InteractionMode.SelectEvolveUnit;
                 _selectedSourceInstanceId = PlayerAction.NoTarget;
-                SetStatusHint("Select an allied Unit on your board to Evolve (1 EP).");
+                SetStatusHint("EP Orb Active — Click an allied Unit on your board to Ascend (1 EP).");
             }
 
             RefreshTabletopVisuals();
@@ -294,7 +534,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleEndTurnClicked()
         {
-            if (_gameState == null)
+            if (!CanHumanActInMainPhase())
             {
                 return;
             }
@@ -304,12 +544,22 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleConcedeClicked()
         {
-            if (_gameState == null)
+            if (_gameState == null || _gameState.MatchResult != MatchResult.Ongoing)
             {
                 return;
             }
 
-            SubmitPlayerAction(PlayerAction.Concede(_gameState.ActivePlayerIndex));
+            SubmitPlayerAction(PlayerAction.Concede(_localPlayerSlot));
+        }
+
+        private bool CanHumanActInMainPhase()
+        {
+            if (_gameState == null || _gameState.MatchResult != MatchResult.Ongoing || _gameState.CurrentPhase != TurnPhase.Main)
+            {
+                return false;
+            }
+
+            return !_aiOpponentEnabled || _gameState.ActivePlayerIndex == _localPlayerSlot;
         }
 
         private void ClearSelection()
@@ -333,6 +583,26 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleEventPlayback(GameEvent evt)
         {
+            if (evt == null)
+            {
+                return;
+            }
+
+            // 1. Drive VFX & Game-Feel Juice from read-only state & slot anchors.
+            if (_vfxJuiceController != null)
+            {
+                ResolveEventAnchors(evt, out RectTransform sourceRect, out RectTransform targetRect);
+                _vfxJuiceController.HandleGameEvent(evt, _gameState, sourceRect, targetRect);
+            }
+
+            // 2. Drive SFX / BGM / Stingers through AudioManager.
+            AudioManager audio = ResolveAudioManager();
+            if (audio != null)
+            {
+                audio.HandleGameEvent(evt, _gameState, _localPlayerSlot);
+            }
+
+            // 3. Append readable match log line.
             string line = FormatEventForLog(evt);
             if (!string.IsNullOrEmpty(line))
             {
@@ -358,6 +628,90 @@ namespace Aethercrown.Unity.Tabletop
                     _eventLogText.text = sb.ToString();
                 }
             }
+
+            // 4. Notify flow controller once MatchEndedEvent plays out.
+            if (evt is MatchEndedEvent ended && !_matchEndedNotified)
+            {
+                _matchEndedNotified = true;
+                OnMatchEnded?.Invoke(ended.Result, ended.Reason);
+            }
+        }
+
+        private void ResolveEventAnchors(GameEvent evt, out RectTransform sourceRect, out RectTransform targetRect)
+        {
+            sourceRect = null;
+            targetRect = null;
+
+            switch (evt)
+            {
+                case CardDrawnEvent drawn:
+                    sourceRect = _player0DeckAnchor;
+                    targetRect = drawn.PlayerId == _localPlayerSlot ? _activePlayerHandContainer : _player1LeaderAnchor;
+                    break;
+
+                case AttackDeclaredEvent atk:
+                    sourceRect = FindSlotAnchorForInstance(atk.AttackerInstanceId);
+                    targetRect = atk.TargetInstanceId != PlayerAction.NoTarget
+                        ? FindSlotAnchorForInstance(atk.TargetInstanceId)
+                        : (atk.TargetPlayerId == 0 ? _player0LeaderAnchor : _player1LeaderAnchor);
+                    break;
+
+                case UnitDamagedEvent dmg:
+                    sourceRect = FindSlotAnchorForInstance(dmg.SourceInstanceId);
+                    targetRect = FindSlotAnchorForInstance(dmg.TargetInstanceId);
+                    break;
+
+                case LeaderDamagedEvent ld:
+                    sourceRect = FindSlotAnchorForInstance(ld.SourceInstanceId);
+                    targetRect = ld.TargetPlayerId == 0 ? _player0LeaderAnchor : _player1LeaderAnchor;
+                    break;
+
+                case LeaderHealedEvent lh:
+                    targetRect = lh.TargetPlayerId == 0 ? _player0LeaderAnchor : _player1LeaderAnchor;
+                    break;
+
+                case UnitHealedEvent uh:
+                    targetRect = FindSlotAnchorForInstance(uh.TargetInstanceId);
+                    break;
+
+                case BarrierBrokenEvent bb:
+                    targetRect = FindSlotAnchorForInstance(bb.UnitInstanceId);
+                    break;
+
+                case UnitEvolvedEvent evo:
+                    targetRect = FindSlotAnchorForInstance(evo.UnitInstanceId);
+                    break;
+
+                case CardDestroyedEvent dead:
+                    targetRect = FindSlotAnchorForInstance(dead.CardInstanceId);
+                    break;
+            }
+        }
+
+        private RectTransform FindSlotAnchorForInstance(int instanceId)
+        {
+            if (instanceId == PlayerAction.NoTarget)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _player0BoardSlots.Length; i++)
+            {
+                if (_player0BoardSlots[i] != null && _player0BoardSlots[i].OccupantInstanceId == instanceId)
+                {
+                    return _player0BoardSlots[i].CardAnchorRect;
+                }
+            }
+
+            for (int i = 0; i < _player1BoardSlots.Length; i++)
+            {
+                if (_player1BoardSlots[i] != null && _player1BoardSlots[i].OccupantInstanceId == instanceId)
+                {
+                    return _player1BoardSlots[i].CardAnchorRect;
+                }
+            }
+
+            return null;
         }
 
         private void RefreshTabletopVisuals()
@@ -370,7 +724,9 @@ namespace Aethercrown.Unity.Tabletop
             RefreshHudLabels();
             RefreshBoardSlots(_player0BoardSlots, _gameState.Player0);
             RefreshBoardSlots(_player1BoardSlots, _gameState.Player1);
-            RefreshActivePlayerHand(_gameState.ActivePlayer);
+            // Always show the human player's hand when playing vs. AI; fallback to active player in hotseat.
+            PlayerState handOwner = _aiOpponentEnabled ? _gameState.GetPlayer(_localPlayerSlot) : _gameState.ActivePlayer;
+            RefreshActivePlayerHand(handOwner);
         }
 
         private void RefreshHudLabels()
@@ -383,10 +739,14 @@ namespace Aethercrown.Unity.Tabletop
                 }
                 else
                 {
+                    string ownerLabel = _aiOpponentEnabled
+                        ? (_gameState.ActivePlayerIndex == _localPlayerSlot ? "YOUR TURN" : "AI TURN")
+                        : ("Player " + (_gameState.ActivePlayerIndex + 1).ToString(CultureInfo.InvariantCulture));
+
                     _turnBannerText.text = string.Format(
                         CultureInfo.InvariantCulture,
-                        "Player {0} Turn {1} ({2})",
-                        _gameState.ActivePlayerIndex + 1,
+                        "{0} — Turn {1} ({2})",
+                        ownerLabel,
                         _gameState.ActivePlayer.TurnNumber,
                         _gameState.CurrentPhase);
                 }
@@ -394,13 +754,54 @@ namespace Aethercrown.Unity.Tabletop
 
             if (_player0StatsText != null)
             {
-                _player0StatsText.text = FormatPlayerHud(_gameState.Player0);
+                _player0StatsText.text = FormatPlayerHud(_gameState.Player0, "YOU");
             }
 
             if (_player1StatsText != null)
             {
-                _player1StatsText.text = FormatPlayerHud(_gameState.Player1);
+                _player1StatsText.text = FormatPlayerHud(_gameState.Player1, _aiOpponentEnabled ? "AI" : "P2");
             }
+
+            PlayerState local = _gameState.GetPlayer(_localPlayerSlot);
+            if (_epOrbStatusText != null)
+            {
+                string stateTag = _interactionMode == InteractionMode.SelectEvolveUnit
+                    ? "SELECT UNIT"
+                    : (CanPlayerEvolve(local) ? "READY" : ("T" + local.EvoUnlockTurn.ToString(CultureInfo.InvariantCulture) + " UNLOCK"));
+
+                _epOrbStatusText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "EP {0}/{1}\n{2}",
+                    local.CurrentEP,
+                    local.MaxEP,
+                    stateTag);
+            }
+        }
+
+        private static bool CanPlayerEvolve(PlayerState player)
+        {
+            return player != null &&
+                   player.TurnNumber >= player.EvoUnlockTurn &&
+                   player.CurrentEP > 0 &&
+                   !player.HasManuallyEvolvedThisTurn;
+        }
+
+        private static CardInstance FindHandCard(PlayerState player, int cardInstanceId)
+        {
+            if (player == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < player.Hand.Count; i++)
+            {
+                if (player.Hand[i].InstanceId == cardInstanceId)
+                {
+                    return player.Hand[i];
+                }
+            }
+
+            return null;
         }
 
         private void RefreshBoardSlots(TabletopSlotView[] slotViews, PlayerState player)
@@ -424,7 +825,7 @@ namespace Aethercrown.Unity.Tabletop
             }
         }
 
-        private void RefreshActivePlayerHand(PlayerState activePlayer)
+        private void RefreshActivePlayerHand(PlayerState handOwner)
         {
             if (_activePlayerHandContainer == null || _cardViewPrefab == null)
             {
@@ -441,14 +842,79 @@ namespace Aethercrown.Unity.Tabletop
 
             _spawnedHandViews.Clear();
 
-            for (int i = 0; i < activePlayer.Hand.Count; i++)
+            for (int i = 0; i < handOwner.Hand.Count; i++)
             {
-                CardInstance handCard = activePlayer.Hand[i];
+                CardInstance handCard = handOwner.Hand[i];
                 CardVisualController view = Instantiate(_cardViewPrefab, _activePlayerHandContainer, false);
-                view.Bind(handCard, HandleHandCardClicked);
+                view.Bind(handCard, HandleHandCardClicked, InspectCard);
                 view.SetSelected(handCard.InstanceId == _selectedSourceInstanceId);
                 _spawnedHandViews.Add(view);
             }
+        }
+
+        private bool HasAnyValidBoardTargetForPlay(int playerId, int handCardInstanceId)
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                PlayerState side = _gameState.GetPlayer(p);
+                for (int i = 0; i < PlayerState.BoardCapacity; i++)
+                {
+                    CardInstance unit = side.Board[i];
+                    if (unit == null)
+                    {
+                        continue;
+                    }
+
+                    if (_turnPhaseMachine.ValidateAction(_gameState, PlayerAction.PlayCard(playerId, handCardInstanceId, unit.InstanceId)).IsValid)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static int PickDefaultDiscardFodder(PlayerState player, int excludedCardInstanceId)
+        {
+            int bestId = PlayerAction.NoTarget;
+            int bestCost = int.MaxValue;
+
+            for (int i = 0; i < player.Hand.Count; i++)
+            {
+                CardInstance c = player.Hand[i];
+                if (c.InstanceId == excludedCardInstanceId)
+                {
+                    continue;
+                }
+
+                if (c.CurrentManaCost < bestCost)
+                {
+                    bestCost = c.CurrentManaCost;
+                    bestId = c.InstanceId;
+                }
+            }
+
+            return bestId;
+        }
+
+        private static int FindFirstBoardUnitInstanceId(PlayerState player)
+        {
+            for (int i = 0; i < PlayerState.BoardCapacity; i++)
+            {
+                CardInstance unit = player.Board[i];
+                if (unit != null && unit.Definition.CardType == CardType.Unit && !unit.HasKeyword(KeywordMask.Stealth))
+                {
+                    return unit.InstanceId;
+                }
+            }
+
+            return PlayerAction.NoTarget;
+        }
+
+        private AudioManager ResolveAudioManager()
+        {
+            return _audioManager != null ? _audioManager : AudioManager.Instance;
         }
 
         private void WireButtons()
@@ -463,6 +929,11 @@ namespace Aethercrown.Unity.Tabletop
                 _evolveModeButton.onClick.AddListener(HandleEvolveModeClicked);
             }
 
+            if (_epOrbButton != null)
+            {
+                _epOrbButton.onClick.AddListener(HandleEvolveModeClicked);
+            }
+
             if (_attackEnemyLeaderButton != null)
             {
                 _attackEnemyLeaderButton.onClick.AddListener(HandleAttackEnemyLeaderClicked);
@@ -471,6 +942,34 @@ namespace Aethercrown.Unity.Tabletop
             if (_concedeButton != null)
             {
                 _concedeButton.onClick.AddListener(HandleConcedeClicked);
+            }
+        }
+
+        private void UnwireButtons()
+        {
+            if (_endTurnButton != null)
+            {
+                _endTurnButton.onClick.RemoveListener(HandleEndTurnClicked);
+            }
+
+            if (_evolveModeButton != null)
+            {
+                _evolveModeButton.onClick.RemoveListener(HandleEvolveModeClicked);
+            }
+
+            if (_epOrbButton != null)
+            {
+                _epOrbButton.onClick.RemoveListener(HandleEvolveModeClicked);
+            }
+
+            if (_attackEnemyLeaderButton != null)
+            {
+                _attackEnemyLeaderButton.onClick.RemoveListener(HandleAttackEnemyLeaderClicked);
+            }
+
+            if (_concedeButton != null)
+            {
+                _concedeButton.onClick.RemoveListener(HandleConcedeClicked);
             }
         }
 
@@ -485,7 +984,7 @@ namespace Aethercrown.Unity.Tabletop
             {
                 if (slots[i] != null)
                 {
-                    slots[i].Initialize(ownerPlayerId, i, HandleBoardSlotClicked);
+                    slots[i].Initialize(ownerPlayerId, i, HandleBoardSlotClicked, InspectCard);
                 }
             }
         }
@@ -511,36 +1010,12 @@ namespace Aethercrown.Unity.Tabletop
             return result.IsSuccess ? result.BuildDatabase() : null;
         }
 
-        private static List<string> BuildStarter40CardDeck(CardDatabase db, Faction mainFaction)
-        {
-            var deck = new List<string>(40);
-            IReadOnlyList<CardData> factionCards = db.GetByFaction(mainFaction, includeTokens: false);
-            for (int i = 0; i < factionCards.Count && deck.Count < 30; i++)
-            {
-                for (int c = 0; c < 3 && deck.Count < 30; c++)
-                {
-                    deck.Add(factionCards[i].CardId);
-                }
-            }
-
-            IReadOnlyList<CardData> neutralCards = db.GetByFaction(Faction.Neutral, includeTokens: false);
-            for (int i = 0; i < neutralCards.Count && deck.Count < 40; i++)
-            {
-                for (int c = 0; c < 3 && deck.Count < 40; c++)
-                {
-                    deck.Add(neutralCards[i].CardId);
-                }
-            }
-
-            return deck;
-        }
-
-        private static string FormatPlayerHud(PlayerState p)
+        private static string FormatPlayerHud(PlayerState p, string label)
         {
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "P{0} ({1}) | HP {2}/{3} | Mana {4}/{5} | EP {6}/{7} | Souls {8} | Deck {9} | Hand {10}",
-                p.PlayerId + 1,
+                "{0} ({1}) | HP {2}/{3} | Mana {4}/{5} | EP {6}/{7} | Souls {8} | Deck {9} | Hand {10}",
+                label,
                 p.MainFaction,
                 p.LeaderHealth,
                 p.MaxLeaderHealth,

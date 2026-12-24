@@ -20,6 +20,7 @@ namespace Aethercrown.Unity.Tabletop
         private CardVisualController _occupantView;
         private int _occupantInstanceId = PlayerAction.NoTarget;
         private Action<int, int, int> _onSlotClicked;
+        private Action<Aethercrown.Core.Cards.CardData, bool> _onCardHovered;
 
         /// <summary>Gets the seat index (0 or 1) that owns this slot.</summary>
         public int OwnerPlayerId => _ownerPlayerId;
@@ -29,6 +30,12 @@ namespace Aethercrown.Unity.Tabletop
 
         /// <summary>Gets the occupant's runtime InstanceId, or -1 if empty.</summary>
         public int OccupantInstanceId => _occupantInstanceId;
+
+        /// <summary>Gets the anchor RectTransform used for VFX lunges and popups.</summary>
+        public RectTransform CardAnchorRect => _cardAnchor;
+
+        /// <summary>Gets the currently bound card visual controller, or null when empty.</summary>
+        public CardVisualController OccupantView => _occupantView;
 
         private void Awake()
         {
@@ -49,11 +56,16 @@ namespace Aethercrown.Unity.Tabletop
         /// <summary>
         /// Initializes callback wiring for this tabletop slot.
         /// </summary>
-        public void Initialize(int ownerPlayerId, int slotIndex, Action<int, int, int> onSlotClicked)
+        public void Initialize(
+            int ownerPlayerId,
+            int slotIndex,
+            Action<int, int, int> onSlotClicked,
+            Action<Aethercrown.Core.Cards.CardData, bool> onCardHovered = null)
         {
             _ownerPlayerId = ownerPlayerId;
             _slotIndex = slotIndex;
             _onSlotClicked = onSlotClicked;
+            _onCardHovered = onCardHovered;
         }
 
         /// <summary>
@@ -84,7 +96,7 @@ namespace Aethercrown.Unity.Tabletop
 
             if (_occupantView != null)
             {
-                _occupantView.Bind(occupant, HandleCardClicked);
+                _occupantView.Bind(occupant, HandleCardClicked, _onCardHovered);
                 _occupantView.SetSelected(isSelected);
             }
 

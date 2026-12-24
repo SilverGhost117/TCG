@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Aethercrown.Core.Cards;
 using Aethercrown.Core.Simulation;
+using Aethercrown.Unity.Audio;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,8 +14,9 @@ namespace Aethercrown.Unity.Tabletop
     /// <summary>
     /// Presentation-only Unity UI controller for PF_CardView.prefab.
     /// Renders read-only projections of <see cref="CardInstance"/> / <see cref="CardData"/> with
-    /// holographic rarity foil (Common/Rare/Epic/Legendary), Legendary sparkle overlay,
-    /// Evolved aura + Ascended Gold trim, and automatic _evo art fallback to Base art.
+    /// holographic rarity foil (Common matte / Rare tilt sheen / Epic dual-wave / Legendary HSV+parallax+sparkles),
+    /// Evolved aura + Ascended Gold trim, automatic _evo art fallback to Base art, and graceful
+    /// faction-colored placeholder fallbacks when PNG portraits are not yet present in Assets/_Project/Art/Cards/.
     /// Never mutates Aethercrown.Core state.
     /// </summary>
     public sealed class CardVisualController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
@@ -48,16 +51,25 @@ namespace Aethercrown.Unity.Tabletop
 
         [Header("Trim & Aura Palette")]
         [SerializeField] private Color _baseTrimColor = new Color(0.58f, 0.54f, 0.48f, 1f);
-        [SerializeField] private Color _ascendedGoldTrimColor = new Color(1.0f, 0.84f, 0.35f, 1f);
-        [SerializeField] private Color _evolvedAuraColor = new Color(1.0f, 0.86f, 0.38f, 0.85f);
+        [SerializeField] private Color _ascendedGoldTrimColor = new Color(1.0f, 0.86f, 0.38f, 1f);
+        [SerializeField] private Color _evolvedAuraColor = new Color(1.0f, 0.92f, 0.55f, 0.90f);
 
         private Material _runtimeFoilMaterial;
         private int _boundInstanceId = PlayerAction.NoTarget;
+        private CardData _boundDefinition;
+        private bool _boundIsEvolved;
         private Action<int> _onCardClicked;
+        private Action<CardData, bool> _onCardHovered;
         private bool _isHovered;
 
         /// <summary>Gets the runtime InstanceId currently displayed by this card view.</summary>
         public int BoundInstanceId => _boundInstanceId;
+
+        /// <summary>Gets the read-only <see cref="CardData"/> currently displayed.</summary>
+        public CardData BoundDefinition => _boundDefinition;
+
+        /// <summary>Gets whether the bound view is currently displaying its Evolved state.</summary>
+        public bool BoundIsEvolved => _boundIsEvolved;
 
         private void Awake()
         {
@@ -86,7 +98,10 @@ namespace Aethercrown.Unity.Tabletop
         /// <summary>
         /// Binds this view to a read-only <see cref="CardInstance"/> snapshot from Aethercrown.Core.
         /// </summary>
-        public void Bind(CardInstance instance, Action<int> onCardClicked = null)
+        public void Bind(
+            CardInstance instance,
+            Action<int> onCardClicked = null,
+            Action<CardData, bool> onCardHovered = null)
         {
             if (instance == null)
             {
@@ -101,7 +116,8 @@ namespace Aethercrown.Unity.Tabletop
                 instance.CurrentAttack,
                 instance.CurrentHealth,
                 instance.ActiveKeywords,
-                onCardClicked);
+                onCardClicked,
+                onCardHovered);
         }
 
         /// <summary>
@@ -115,7 +131,8 @@ namespace Aethercrown.Unity.Tabletop
             int currentAttack,
             int currentHealth,
             KeywordMask activeKeywords,
-            Action<int> onCardClicked = null)
+            Action<int> onCardClicked = null,
+            Action<CardData, bool> onCardHovered = null)
         {
             if (definition == null)
             {
@@ -123,17 +140,26 @@ namespace Aethercrown.Unity.Tabletop
             }
 
             _boundInstanceId = instanceId;
+            _boundDefinition = definition;
+            _boundIsEvolved = isEvolved;
             _onCardClicked = onCardClicked;
+            _onCardHovered = onCardHovered;
 
             EnsureRuntimeFoilMaterial();
 
-            // 1. Artwork with automatic _evo fallback to Base ArtAssetPath
+            // 1. Artwork with automatic _evo -> Base -> graceful faction-colored placeholder fallback
             if (_artworkImage != null)
             {
                 Sprite loadedSprite = LoadCardSpriteWithEvoFallback(definition, isEvolved);
                 if (loadedSprite != null)
                 {
                     _artworkImage.sprite = loadedSprite;
+                    _artworkImage.color = Color.white;
+                }
+                else
+                {
+                    _artworkImage.sprite = null;
+                    _artworkImage.color = GetFactionPlaceholderColor(definition.Faction, isEvolved);
                 }
             }
 
@@ -154,7 +180,7 @@ namespace Aethercrown.Unity.Tabletop
                 _legendarySparkleOverlay.gameObject.SetActive(definition.Rarity == Rarity.Legendary);
             }
 
-            // 4. Evolved aura + Ascended Gold trim
+            // 4. Evolved aura + Ascended Gold trim (with faction-tinted base trim when not evolved)
             if (_evolvedAuraImage != null)
             {
                 _evolvedAuraImage.color = _evolvedAuraColor;
@@ -163,7 +189,9 @@ namespace Aethercrown.Unity.Tabletop
 
             if (_frameTrimImage != null)
             {
-                _frameTrimImage.color = isEvolved ? _ascendedGoldTrimColor : _baseTrimColor;
+                _frameTrimImage.color = isEvolved
+                    ? _ascendedGoldTrimColor
+                    : GetFactionFrameTrimColor(definition.Faction, _baseTrimColor);
             }
 
             // 5. Labels strictly from CardData.GetState(isEvolved)
@@ -228,7 +256,7 @@ namespace Aethercrown.Unity.Tabletop
         }
 
         /// <summary>
-        /// Toggles the visual selection border (e.g., when chosen as attacker or card to play).
+        /// Toggles the visual selection border (e.g., when chosen as attacker, mulligan target, or card to play).
         /// </summary>
         public void SetSelected(bool selected)
         {
@@ -300,6 +328,69 @@ namespace Aethercrown.Unity.Tabletop
         }
 
         /// <summary>
+        /// Returns a graceful faction-colored fallback tint matching GDD Section 8.2 when PNG artwork is missing.
+        /// </summary>
+        public static Color GetFactionPlaceholderColor(Faction faction, bool isEvolved)
+        {
+            Color baseColor;
+            switch (faction)
+            {
+                case Faction.Solara:
+                    baseColor = new Color(0.76f, 0.60f, 0.24f, 1f); // Burnished Gold / Sun Amber
+                    break;
+                case Faction.Umbral:
+                    baseColor = new Color(0.30f, 0.16f, 0.42f, 1f); // Obsidian Violet
+                    break;
+                case Faction.Sylvan:
+                    baseColor = new Color(0.16f, 0.48f, 0.30f, 1f); // Lush Emerald
+                    break;
+                case Faction.Pyroclast:
+                    baseColor = new Color(0.68f, 0.22f, 0.14f, 1f); // Molten Crimson
+                    break;
+                case Faction.Astral:
+                    baseColor = new Color(0.16f, 0.32f, 0.64f, 1f); // Deep Sapphire
+                    break;
+                default:
+                    baseColor = new Color(0.42f, 0.40f, 0.38f, 1f); // Slate Bronze
+                    break;
+            }
+
+            if (!isEvolved)
+            {
+                return baseColor;
+            }
+
+            // Brighten toward Ascended golden-white on Evolved fallback
+            return new Color(
+                Mathf.Clamp(baseColor.r + 0.22f, 0f, 1f),
+                Mathf.Clamp(baseColor.g + 0.20f, 0f, 1f),
+                Mathf.Clamp(baseColor.b + 0.12f, 0f, 1f),
+                1f);
+        }
+
+        /// <summary>
+        /// Returns a subtle faction-aligned metallic frame trim color for Base cards.
+        /// </summary>
+        public static Color GetFactionFrameTrimColor(Faction faction, Color defaultTrim)
+        {
+            switch (faction)
+            {
+                case Faction.Solara:
+                    return new Color(0.88f, 0.75f, 0.42f, 1f);
+                case Faction.Umbral:
+                    return new Color(0.58f, 0.35f, 0.72f, 1f);
+                case Faction.Sylvan:
+                    return new Color(0.36f, 0.72f, 0.48f, 1f);
+                case Faction.Pyroclast:
+                    return new Color(0.86f, 0.40f, 0.24f, 1f);
+                case Faction.Astral:
+                    return new Color(0.42f, 0.65f, 0.92f, 1f);
+                default:
+                    return defaultTrim;
+            }
+        }
+
+        /// <summary>
         /// Loads the Evolved sprite (&lt;ArtAssetPath&gt;_evo) when Evolved, falling back to Base ArtAssetPath
         /// if the Evolved portrait asset has not yet been authored.
         /// </summary>
@@ -329,6 +420,11 @@ namespace Aethercrown.Unity.Tabletop
         {
             _isHovered = true;
             UpdateTiltFromPointer(eventData);
+            AudioManager.Instance?.PlayCardHover();
+            if (_boundDefinition != null)
+            {
+                _onCardHovered?.Invoke(_boundDefinition, _boundIsEvolved);
+            }
         }
 
         /// <inheritdoc />

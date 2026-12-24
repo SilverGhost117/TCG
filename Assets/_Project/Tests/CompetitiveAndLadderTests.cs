@@ -152,5 +152,62 @@ namespace Aethercrown.Tests
             Assert.IsFalse(bannedRes.IsValid);
             Assert.IsTrue(bannedRes.Errors.Any(e => e.Code == DeckValidationErrorCode.CardNotInAllowedSet && e.CardId == "NEU_001"));
         }
+
+        [Test]
+        public void PracticeAiAgent_BuildStarterDeck_IsLegal40CardDeckForAll5Factions()
+        {
+            Faction[] factions = { Faction.Solara, Faction.Umbral, Faction.Sylvan, Faction.Pyroclast, Faction.Astral };
+            for (int i = 0; i < factions.Length; i++)
+            {
+                Faction f = factions[i];
+                IReadOnlyList<string> deck = PracticeAiAgent.BuildStarterDeck(_db, f);
+                Assert.AreEqual(40, deck.Count, "Starter deck for " + f + " must contain exactly 40 cards.");
+                DeckValidationResult res = DeckValidator.Validate(f, deck, _db);
+                Assert.IsTrue(res.IsValid, "Starter deck for " + f + " failed DeckValidator: " + string.Join("; ", res.Errors));
+            }
+        }
+
+        [Test]
+        public void PracticeAiAgent_OnePlyHeuristic_TakesLethalLeaderAttackAndClearsWardFirst()
+        {
+            var machine = new TurnPhaseMachine();
+            var ai = new PracticeAiAgent(machine);
+
+            IReadOnlyList<string> deck0 = PracticeAiAgent.BuildStarterDeck(_db, Faction.Solara);
+            IReadOnlyList<string> deck1 = PracticeAiAgent.BuildStarterDeck(_db, Faction.Umbral);
+            GameState state = machine.CreateMatch(_db, Faction.Solara, deck0, Faction.Umbral, deck1, 424242UL, out _, forcedFirstPlayerIndex: 0);
+
+            // Resolve opening mulligan cleanly.
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            // Place a ready 7/7 attacker (SOL_010) on P0 board and set Enemy Leader HP to 4 -> AI must take lethal!
+            CardData bigUnit = _db.GetCard("SOL_010");
+            CardInstance attacker = state.CreateCardInstance(0, bigUnit, CardZone.Board);
+            attacker.BoardSlotIndex = 0;
+            attacker.SummonedOnTurn = 0;
+            attacker.AttacksUsedThisTurn = 0;
+            state.Player0.BoardInternal[0] = attacker;
+            state.Player1.LeaderHealth = 4;
+
+            PlayerAction lethalAction = ai.DecideNextAction(state, 0);
+            Assert.AreEqual(PlayerActionType.DeclareAttack, lethalAction.ActionType);
+            Assert.AreEqual(attacker.InstanceId, lethalAction.SourceInstanceId);
+            Assert.AreEqual(PlayerAction.NoTarget, lethalAction.PrimaryTargetInstanceId);
+
+            // Now add an enemy Ward unit (with 0 mana left) -> 1-ply AI must clear the Ward blocker rather than pass!
+            state.Player0.CurrentMana = 0;
+            CardData wardUnit = _db.GetCard("SOL_003");
+            CardInstance blocker = state.CreateCardInstance(1, wardUnit, CardZone.Board);
+            blocker.BoardSlotIndex = 0;
+            blocker.SummonedOnTurn = 0;
+            state.Player1.BoardInternal[0] = blocker;
+
+            PlayerAction wardTradeAction = ai.DecideNextAction(state, 0);
+            Assert.AreEqual(PlayerActionType.DeclareAttack, wardTradeAction.ActionType);
+            Assert.AreEqual(attacker.InstanceId, wardTradeAction.SourceInstanceId);
+            Assert.AreEqual(blocker.InstanceId, wardTradeAction.PrimaryTargetInstanceId);
+        }
     }
 }
+

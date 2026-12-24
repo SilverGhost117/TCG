@@ -169,6 +169,7 @@ When an Evolution is declared, the engine executes these steps atomically in exa
 - **Theme & Palette:** Lich lords, bone legions, crimson blood-nobles, soul reapers (*Obsidian Violet, Ghostly Emerald, Crimson*).
 - **Core Mechanical Identity:** Treats the Graveyard (`SoulCount`) and Leader HP as expendable resources; excels at `OnDeath` recursion and `Bane`/`Drain` swings.
 - **Signature Keyword — `Soulcraft X`:** Spends `X` from `PlayerState.SoulCount` (Graveyard energy counter) to execute a stronger effect.
+  - *TODO (Post-Playtest): Evaluate making `SpendSoul` optional/modal (player choice to spend vs. bank Souls) for Umbral to improve Soulcraft agency and archetype win rate.*
 - **Unique Evolution Identity (*Dark Pact*):** Umbral Evolutions convert fodder or `SoulCount` into massive tempo reversals—sacrificing an ally to wipe enemies, reanimating dead high-cost units, or gaining `Drain` to recover spent HP.
 
 | Sub-Faction Archetype | Playstyle | Core Loop |
