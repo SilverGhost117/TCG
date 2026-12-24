@@ -110,8 +110,8 @@ GameObject:
   - component: {fileID: 200002}
   - component: {fileID: 200003}
   - component: {fileID: 200004}
-  - component: {fileID: 200614}
-  - component: {fileID: 200615}
+  - component: {fileID: 200640}
+  - component: {fileID: 200641}
   m_Layer: 5
   m_Name: MatchTabletopCanvas
   m_TagString: Untagged
@@ -895,9 +895,9 @@ GameObject:
   - component: {fileID: 200265}
   - component: {fileID: 200266}
   m_Layer: 5
-  m_Name: MainMenuPanel
+  m_Name: SoulcraftPromptPanel
   m_TagString: Untagged
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!1 &200267
 GameObject:
   m_ObjectHideFlags: 0
@@ -907,7 +907,7 @@ GameObject:
   - component: {fileID: 200269}
   - component: {fileID: 200270}
   m_Layer: 5
-  m_Name: MainMenuTitle
+  m_Name: SoulcraftPromptText
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200271
@@ -918,21 +918,21 @@ GameObject:
   - component: {fileID: 200272}
   - component: {fileID: 200273}
   - component: {fileID: 200274}
+  - component: {fileID: 200275}
   m_Layer: 5
-  m_Name: MainMenuSubtitle
+  m_Name: SoulcraftSpendButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200275
+--- !u!1 &200276
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200276}
   - component: {fileID: 200277}
   - component: {fileID: 200278}
   - component: {fileID: 200279}
   m_Layer: 5
-  m_Name: PlayVsAiButton
+  m_Name: SoulcraftSpendButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200280
@@ -943,21 +943,21 @@ GameObject:
   - component: {fileID: 200281}
   - component: {fileID: 200282}
   - component: {fileID: 200283}
+  - component: {fileID: 200284}
   m_Layer: 5
-  m_Name: PlayVsAiButton_Label
+  m_Name: SoulcraftSkipButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200284
+--- !u!1 &200285
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200285}
   - component: {fileID: 200286}
   - component: {fileID: 200287}
   - component: {fileID: 200288}
   m_Layer: 5
-  m_Name: DeckSelectButton
+  m_Name: SoulcraftSkipButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200289
@@ -969,7 +969,7 @@ GameObject:
   - component: {fileID: 200291}
   - component: {fileID: 200292}
   m_Layer: 5
-  m_Name: DeckSelectButton_Label
+  m_Name: MainMenuPanel
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200293
@@ -980,60 +980,60 @@ GameObject:
   - component: {fileID: 200294}
   - component: {fileID: 200295}
   - component: {fileID: 200296}
-  - component: {fileID: 200297}
   m_Layer: 5
-  m_Name: OpenPacksButton
+  m_Name: MainMenuTitle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200298
+--- !u!1 &200297
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200298}
   - component: {fileID: 200299}
   - component: {fileID: 200300}
-  - component: {fileID: 200301}
   m_Layer: 5
-  m_Name: OpenPacksButton_Label
+  m_Name: MainMenuSubtitle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200302
+--- !u!1 &200301
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200302}
   - component: {fileID: 200303}
   - component: {fileID: 200304}
   - component: {fileID: 200305}
-  - component: {fileID: 200306}
   m_Layer: 5
-  m_Name: SettingsButton
+  m_Name: PlayVsAiButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200307
+--- !u!1 &200306
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200307}
   - component: {fileID: 200308}
   - component: {fileID: 200309}
-  - component: {fileID: 200310}
   m_Layer: 5
-  m_Name: SettingsButton_Label
+  m_Name: PlayVsAiButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200311
+--- !u!1 &200310
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200311}
   - component: {fileID: 200312}
   - component: {fileID: 200313}
   - component: {fileID: 200314}
   m_Layer: 5
-  m_Name: DeckSelectPanel
+  m_Name: DeckSelectButton
   m_TagString: Untagged
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &200315
 GameObject:
   m_ObjectHideFlags: 0
@@ -1043,7 +1043,7 @@ GameObject:
   - component: {fileID: 200317}
   - component: {fileID: 200318}
   m_Layer: 5
-  m_Name: DeckSelectTitle
+  m_Name: DeckSelectButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200319
@@ -1056,7 +1056,7 @@ GameObject:
   - component: {fileID: 200322}
   - component: {fileID: 200323}
   m_Layer: 5
-  m_Name: FactionSolaraButton
+  m_Name: OpenPacksButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200324
@@ -1068,7 +1068,7 @@ GameObject:
   - component: {fileID: 200326}
   - component: {fileID: 200327}
   m_Layer: 5
-  m_Name: FactionSolaraButton_Label
+  m_Name: OpenPacksButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200328
@@ -1081,7 +1081,7 @@ GameObject:
   - component: {fileID: 200331}
   - component: {fileID: 200332}
   m_Layer: 5
-  m_Name: FactionUmbralButton
+  m_Name: SettingsButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200333
@@ -1093,7 +1093,7 @@ GameObject:
   - component: {fileID: 200335}
   - component: {fileID: 200336}
   m_Layer: 5
-  m_Name: FactionUmbralButton_Label
+  m_Name: SettingsButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200337
@@ -1104,83 +1104,83 @@ GameObject:
   - component: {fileID: 200338}
   - component: {fileID: 200339}
   - component: {fileID: 200340}
-  - component: {fileID: 200341}
   m_Layer: 5
-  m_Name: FactionSylvanButton
+  m_Name: DeckSelectPanel
   m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200342
+  m_IsActive: 0
+--- !u!1 &200341
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200342}
   - component: {fileID: 200343}
   - component: {fileID: 200344}
-  - component: {fileID: 200345}
   m_Layer: 5
-  m_Name: FactionSylvanButton_Label
+  m_Name: DeckSelectTitle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200346
+--- !u!1 &200345
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200346}
   - component: {fileID: 200347}
   - component: {fileID: 200348}
   - component: {fileID: 200349}
-  - component: {fileID: 200350}
   m_Layer: 5
-  m_Name: FactionPyroclastButton
+  m_Name: FactionSolaraButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200351
+--- !u!1 &200350
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200351}
   - component: {fileID: 200352}
   - component: {fileID: 200353}
-  - component: {fileID: 200354}
   m_Layer: 5
-  m_Name: FactionPyroclastButton_Label
+  m_Name: FactionSolaraButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200355
+--- !u!1 &200354
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200355}
   - component: {fileID: 200356}
   - component: {fileID: 200357}
   - component: {fileID: 200358}
-  - component: {fileID: 200359}
   m_Layer: 5
-  m_Name: FactionAstralButton
+  m_Name: FactionUmbralButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200360
+--- !u!1 &200359
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200360}
   - component: {fileID: 200361}
   - component: {fileID: 200362}
-  - component: {fileID: 200363}
   m_Layer: 5
-  m_Name: FactionAstralButton_Label
+  m_Name: FactionUmbralButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200364
+--- !u!1 &200363
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200364}
   - component: {fileID: 200365}
   - component: {fileID: 200366}
   - component: {fileID: 200367}
   m_Layer: 5
-  m_Name: DeckSummaryText
+  m_Name: FactionSylvanButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200368
@@ -1191,21 +1191,21 @@ GameObject:
   - component: {fileID: 200369}
   - component: {fileID: 200370}
   - component: {fileID: 200371}
-  - component: {fileID: 200372}
   m_Layer: 5
-  m_Name: CycleAiFactionButton
+  m_Name: FactionSylvanButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200373
+--- !u!1 &200372
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200373}
   - component: {fileID: 200374}
   - component: {fileID: 200375}
   - component: {fileID: 200376}
   m_Layer: 5
-  m_Name: CycleAiFactionButton_Label
+  m_Name: FactionPyroclastButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200377
@@ -1216,21 +1216,21 @@ GameObject:
   - component: {fileID: 200378}
   - component: {fileID: 200379}
   - component: {fileID: 200380}
-  - component: {fileID: 200381}
   m_Layer: 5
-  m_Name: DeckStartMatchButton
+  m_Name: FactionPyroclastButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200382
+--- !u!1 &200381
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200382}
   - component: {fileID: 200383}
   - component: {fileID: 200384}
   - component: {fileID: 200385}
   m_Layer: 5
-  m_Name: DeckStartMatchButton_Label
+  m_Name: FactionAstralButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200386
@@ -1241,36 +1241,35 @@ GameObject:
   - component: {fileID: 200387}
   - component: {fileID: 200388}
   - component: {fileID: 200389}
-  - component: {fileID: 200390}
   m_Layer: 5
-  m_Name: DeckBackButton
+  m_Name: FactionAstralButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200391
+--- !u!1 &200390
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200391}
   - component: {fileID: 200392}
   - component: {fileID: 200393}
-  - component: {fileID: 200394}
   m_Layer: 5
-  m_Name: DeckBackButton_Label
+  m_Name: DeckSummaryText
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200395
+--- !u!1 &200394
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200395}
   - component: {fileID: 200396}
   - component: {fileID: 200397}
   - component: {fileID: 200398}
-  - component: {fileID: 200437}
   m_Layer: 5
-  m_Name: PackOpeningPanel
+  m_Name: CycleAiFactionButton
   m_TagString: Untagged
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &200399
 GameObject:
   m_ObjectHideFlags: 0
@@ -1280,7 +1279,7 @@ GameObject:
   - component: {fileID: 200401}
   - component: {fileID: 200402}
   m_Layer: 5
-  m_Name: PackOpeningTitle
+  m_Name: CycleAiFactionButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200403
@@ -1291,29 +1290,21 @@ GameObject:
   - component: {fileID: 200404}
   - component: {fileID: 200405}
   - component: {fileID: 200406}
+  - component: {fileID: 200407}
   m_Layer: 5
-  m_Name: PackWalletText
+  m_Name: DeckStartMatchButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200407
+--- !u!1 &200408
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200408}
   - component: {fileID: 200409}
-  m_Layer: 5
-  m_Name: PackRevealSlotsRow
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200410
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200410}
   - component: {fileID: 200411}
   m_Layer: 5
-  m_Name: PackRevealSlot_0
+  m_Name: DeckStartMatchButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200412
@@ -1322,87 +1313,81 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 200413}
-  m_Layer: 5
-  m_Name: PackRevealSlot_1
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200414
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200414}
   - component: {fileID: 200415}
+  - component: {fileID: 200416}
   m_Layer: 5
-  m_Name: PackRevealSlot_2
+  m_Name: DeckBackButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200416
+--- !u!1 &200417
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200417}
-  m_Layer: 5
-  m_Name: PackRevealSlot_3
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200418
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200418}
   - component: {fileID: 200419}
+  - component: {fileID: 200420}
   m_Layer: 5
-  m_Name: PackRevealSlot_4
+  m_Name: DeckBackButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200420
+--- !u!1 &200421
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200421}
   - component: {fileID: 200422}
   - component: {fileID: 200423}
+  - component: {fileID: 200424}
+  - component: {fileID: 200463}
   m_Layer: 5
-  m_Name: PackRevealSummaryText
+  m_Name: PackOpeningPanel
   m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200424
+  m_IsActive: 0
+--- !u!1 &200425
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200425}
   - component: {fileID: 200426}
   - component: {fileID: 200427}
-  - component: {fileID: 200436}
+  - component: {fileID: 200428}
   m_Layer: 5
-  m_Name: PackOddsDisclosurePanel
+  m_Name: PackOpeningTitle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200428
+--- !u!1 &200429
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200429}
   - component: {fileID: 200430}
   - component: {fileID: 200431}
+  - component: {fileID: 200432}
   m_Layer: 5
-  m_Name: OddsPityText
+  m_Name: PackWalletText
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200432
+--- !u!1 &200433
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200433}
   - component: {fileID: 200434}
   - component: {fileID: 200435}
   m_Layer: 5
-  m_Name: OddsBodyText
+  m_Name: PackRevealSlotsRow
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200436
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200437}
+  m_Layer: 5
+  m_Name: PackRevealSlot_0
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200438
@@ -1411,112 +1396,127 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 200439}
-  - component: {fileID: 200440}
+  m_Layer: 5
+  m_Name: PackRevealSlot_1
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200440
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
   - component: {fileID: 200441}
-  - component: {fileID: 200442}
+  m_Layer: 5
+  m_Name: PackRevealSlot_2
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200442
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200443}
+  m_Layer: 5
+  m_Name: PackRevealSlot_3
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200444
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200445}
+  m_Layer: 5
+  m_Name: PackRevealSlot_4
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200446
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200447}
+  - component: {fileID: 200448}
+  - component: {fileID: 200449}
+  m_Layer: 5
+  m_Name: PackRevealSummaryText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200450
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200451}
+  - component: {fileID: 200452}
+  - component: {fileID: 200453}
+  - component: {fileID: 200462}
+  m_Layer: 5
+  m_Name: PackOddsDisclosurePanel
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200454
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200455}
+  - component: {fileID: 200456}
+  - component: {fileID: 200457}
+  m_Layer: 5
+  m_Name: OddsPityText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200458
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200459}
+  - component: {fileID: 200460}
+  - component: {fileID: 200461}
+  m_Layer: 5
+  m_Name: OddsBodyText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200464
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200465}
+  - component: {fileID: 200466}
+  - component: {fileID: 200467}
+  - component: {fileID: 200468}
   m_Layer: 5
   m_Name: OpenOnePackButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200443
+--- !u!1 &200469
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200444}
-  - component: {fileID: 200445}
-  - component: {fileID: 200446}
+  - component: {fileID: 200470}
+  - component: {fileID: 200471}
+  - component: {fileID: 200472}
   m_Layer: 5
   m_Name: OpenOnePackButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200447
+--- !u!1 &200473
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200448}
-  - component: {fileID: 200449}
-  - component: {fileID: 200450}
-  - component: {fileID: 200451}
-  m_Layer: 5
-  m_Name: BuyTenPacksMockButton
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200452
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200453}
-  - component: {fileID: 200454}
-  - component: {fileID: 200455}
-  m_Layer: 5
-  m_Name: BuyTenPacksMockButton_Label
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200456
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200457}
-  - component: {fileID: 200458}
-  - component: {fileID: 200459}
-  - component: {fileID: 200460}
-  m_Layer: 5
-  m_Name: ToggleOddsButton
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200461
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200462}
-  - component: {fileID: 200463}
-  - component: {fileID: 200464}
-  m_Layer: 5
-  m_Name: ToggleOddsButton_Label
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200465
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200466}
-  - component: {fileID: 200467}
-  - component: {fileID: 200468}
-  - component: {fileID: 200469}
-  m_Layer: 5
-  m_Name: PackBackButton
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200470
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200471}
-  - component: {fileID: 200472}
-  - component: {fileID: 200473}
-  m_Layer: 5
-  m_Name: PackBackButton_Label
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200474
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200474}
   - component: {fileID: 200475}
   - component: {fileID: 200476}
   - component: {fileID: 200477}
   m_Layer: 5
-  m_Name: SettingsPanel
+  m_Name: BuyTenPacksMockButton
   m_TagString: Untagged
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &200478
 GameObject:
   m_ObjectHideFlags: 0
@@ -1526,7 +1526,7 @@ GameObject:
   - component: {fileID: 200480}
   - component: {fileID: 200481}
   m_Layer: 5
-  m_Name: SettingsTitle
+  m_Name: BuyTenPacksMockButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200482
@@ -1535,65 +1535,48 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 200483}
-  - component: {fileID: 200504}
-  m_Layer: 5
-  m_Name: MasterVolumeSlider
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200484
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200484}
   - component: {fileID: 200485}
   - component: {fileID: 200486}
-  - component: {fileID: 200487}
   m_Layer: 5
-  m_Name: MasterVolumeSlider_Title
+  m_Name: ToggleOddsButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200488
+--- !u!1 &200487
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200488}
   - component: {fileID: 200489}
   - component: {fileID: 200490}
-  - component: {fileID: 200491}
   m_Layer: 5
-  m_Name: MasterVolumeSlider_Bg
+  m_Name: ToggleOddsButton_Label
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200492
+--- !u!1 &200491
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200492}
   - component: {fileID: 200493}
-  m_Layer: 5
-  m_Name: MasterVolumeSlider_FillArea
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200494
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200494}
   - component: {fileID: 200495}
-  - component: {fileID: 200496}
-  - component: {fileID: 200497}
   m_Layer: 5
-  m_Name: MasterVolumeSlider_Fill
+  m_Name: PackBackButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200498
+--- !u!1 &200496
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200497}
+  - component: {fileID: 200498}
   - component: {fileID: 200499}
   m_Layer: 5
-  m_Name: MasterVolumeSlider_HandleArea
+  m_Name: PackBackButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200500
@@ -1605,178 +1588,188 @@ GameObject:
   - component: {fileID: 200502}
   - component: {fileID: 200503}
   m_Layer: 5
-  m_Name: MasterVolumeSlider_Handle
+  m_Name: SettingsPanel
   m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200505
+  m_IsActive: 0
+--- !u!1 &200504
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200505}
   - component: {fileID: 200506}
+  - component: {fileID: 200507}
+  m_Layer: 5
+  m_Name: SettingsTitle
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200508
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200509}
+  - component: {fileID: 200530}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200510
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200511}
+  - component: {fileID: 200512}
+  - component: {fileID: 200513}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_Title
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200514
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200515}
+  - component: {fileID: 200516}
+  - component: {fileID: 200517}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_Bg
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200518
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200519}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_FillArea
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200520
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200521}
+  - component: {fileID: 200522}
+  - component: {fileID: 200523}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_Fill
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200524
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200525}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_HandleArea
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200526
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
   - component: {fileID: 200527}
+  - component: {fileID: 200528}
+  - component: {fileID: 200529}
+  m_Layer: 5
+  m_Name: MasterVolumeSlider_Handle
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200531
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200532}
+  - component: {fileID: 200553}
   m_Layer: 5
   m_Name: MusicVolumeSlider
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200507
+--- !u!1 &200533
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200508}
-  - component: {fileID: 200509}
-  - component: {fileID: 200510}
+  - component: {fileID: 200534}
+  - component: {fileID: 200535}
+  - component: {fileID: 200536}
   m_Layer: 5
   m_Name: MusicVolumeSlider_Title
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200511
+--- !u!1 &200537
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200512}
-  - component: {fileID: 200513}
-  - component: {fileID: 200514}
+  - component: {fileID: 200538}
+  - component: {fileID: 200539}
+  - component: {fileID: 200540}
   m_Layer: 5
   m_Name: MusicVolumeSlider_Bg
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200515
+--- !u!1 &200541
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200516}
+  - component: {fileID: 200542}
   m_Layer: 5
   m_Name: MusicVolumeSlider_FillArea
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200517
+--- !u!1 &200543
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200518}
-  - component: {fileID: 200519}
-  - component: {fileID: 200520}
+  - component: {fileID: 200544}
+  - component: {fileID: 200545}
+  - component: {fileID: 200546}
   m_Layer: 5
   m_Name: MusicVolumeSlider_Fill
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200521
+--- !u!1 &200547
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200522}
+  - component: {fileID: 200548}
   m_Layer: 5
   m_Name: MusicVolumeSlider_HandleArea
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200523
+--- !u!1 &200549
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200524}
-  - component: {fileID: 200525}
-  - component: {fileID: 200526}
+  - component: {fileID: 200550}
+  - component: {fileID: 200551}
+  - component: {fileID: 200552}
   m_Layer: 5
   m_Name: MusicVolumeSlider_Handle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200528
+--- !u!1 &200554
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200529}
-  - component: {fileID: 200550}
+  - component: {fileID: 200555}
+  - component: {fileID: 200576}
   m_Layer: 5
   m_Name: SfxVolumeSlider
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200530
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200531}
-  - component: {fileID: 200532}
-  - component: {fileID: 200533}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_Title
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200534
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200535}
-  - component: {fileID: 200536}
-  - component: {fileID: 200537}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_Bg
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200538
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200539}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_FillArea
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200540
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200541}
-  - component: {fileID: 200542}
-  - component: {fileID: 200543}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_Fill
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200544
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200545}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_HandleArea
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200546
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200547}
-  - component: {fileID: 200548}
-  - component: {fileID: 200549}
-  m_Layer: 5
-  m_Name: SfxVolumeSlider_Handle
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200551
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 200552}
-  - component: {fileID: 200553}
-  - component: {fileID: 200554}
-  - component: {fileID: 200555}
-  m_Layer: 5
-  m_Name: SettingsBackButton
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200556
@@ -1788,7 +1781,7 @@ GameObject:
   - component: {fileID: 200558}
   - component: {fileID: 200559}
   m_Layer: 5
-  m_Name: SettingsBackButton_Label
+  m_Name: SfxVolumeSlider_Title
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200560
@@ -1800,31 +1793,39 @@ GameObject:
   - component: {fileID: 200562}
   - component: {fileID: 200563}
   m_Layer: 5
-  m_Name: MulliganOverlayPanel
+  m_Name: SfxVolumeSlider_Bg
   m_TagString: Untagged
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!1 &200564
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
   - component: {fileID: 200565}
-  - component: {fileID: 200566}
-  - component: {fileID: 200567}
   m_Layer: 5
-  m_Name: MulliganTitle
+  m_Name: SfxVolumeSlider_FillArea
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200568
+--- !u!1 &200566
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200567}
+  - component: {fileID: 200568}
   - component: {fileID: 200569}
-  - component: {fileID: 200570}
+  m_Layer: 5
+  m_Name: SfxVolumeSlider_Fill
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200570
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
   - component: {fileID: 200571}
   m_Layer: 5
-  m_Name: MulliganHintText
+  m_Name: SfxVolumeSlider_HandleArea
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200572
@@ -1834,82 +1835,81 @@ GameObject:
   m_Component:
   - component: {fileID: 200573}
   - component: {fileID: 200574}
+  - component: {fileID: 200575}
   m_Layer: 5
-  m_Name: MulliganCardsContainer
+  m_Name: SfxVolumeSlider_Handle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200575
+--- !u!1 &200577
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200576}
-  - component: {fileID: 200577}
   - component: {fileID: 200578}
   - component: {fileID: 200579}
-  m_Layer: 5
-  m_Name: ConfirmMulliganButton
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200580
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200580}
   - component: {fileID: 200581}
-  - component: {fileID: 200582}
-  - component: {fileID: 200583}
   m_Layer: 5
-  m_Name: ConfirmMulliganButton_Label
+  m_Name: SettingsBackButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200584
+--- !u!1 &200582
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200583}
+  - component: {fileID: 200584}
   - component: {fileID: 200585}
-  - component: {fileID: 200586}
-  - component: {fileID: 200587}
   m_Layer: 5
-  m_Name: VictoryDefeatOverlayPanel
+  m_Name: SettingsBackButton_Label
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200586
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200587}
+  - component: {fileID: 200588}
+  - component: {fileID: 200589}
+  m_Layer: 5
+  m_Name: MulliganOverlayPanel
   m_TagString: Untagged
   m_IsActive: 0
---- !u!1 &200588
+--- !u!1 &200590
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200589}
-  - component: {fileID: 200590}
   - component: {fileID: 200591}
-  m_Layer: 5
-  m_Name: ResultHeadlineText
-  m_TagString: Untagged
-  m_IsActive: 1
---- !u!1 &200592
-GameObject:
-  m_ObjectHideFlags: 0
-  serializedVersion: 6
-  m_Component:
+  - component: {fileID: 200592}
   - component: {fileID: 200593}
-  - component: {fileID: 200594}
-  - component: {fileID: 200595}
   m_Layer: 5
-  m_Name: ResultReasonText
+  m_Name: MulliganTitle
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200596
+--- !u!1 &200594
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
+  - component: {fileID: 200595}
+  - component: {fileID: 200596}
   - component: {fileID: 200597}
-  - component: {fileID: 200598}
+  m_Layer: 5
+  m_Name: MulliganHintText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200598
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
   - component: {fileID: 200599}
   - component: {fileID: 200600}
   m_Layer: 5
-  m_Name: RematchButton
+  m_Name: MulliganCardsContainer
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200601
@@ -1920,21 +1920,21 @@ GameObject:
   - component: {fileID: 200602}
   - component: {fileID: 200603}
   - component: {fileID: 200604}
+  - component: {fileID: 200605}
   m_Layer: 5
-  m_Name: RematchButton_Label
+  m_Name: ConfirmMulliganButton
   m_TagString: Untagged
   m_IsActive: 1
---- !u!1 &200605
+--- !u!1 &200606
 GameObject:
   m_ObjectHideFlags: 0
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 200606}
   - component: {fileID: 200607}
   - component: {fileID: 200608}
   - component: {fileID: 200609}
   m_Layer: 5
-  m_Name: ResultMainMenuButton
+  m_Name: ConfirmMulliganButton_Label
   m_TagString: Untagged
   m_IsActive: 1
 --- !u!1 &200610
@@ -1945,6 +1945,80 @@ GameObject:
   - component: {fileID: 200611}
   - component: {fileID: 200612}
   - component: {fileID: 200613}
+  m_Layer: 5
+  m_Name: VictoryDefeatOverlayPanel
+  m_TagString: Untagged
+  m_IsActive: 0
+--- !u!1 &200614
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200615}
+  - component: {fileID: 200616}
+  - component: {fileID: 200617}
+  m_Layer: 5
+  m_Name: ResultHeadlineText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200618
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200619}
+  - component: {fileID: 200620}
+  - component: {fileID: 200621}
+  m_Layer: 5
+  m_Name: ResultReasonText
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200622
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200623}
+  - component: {fileID: 200624}
+  - component: {fileID: 200625}
+  - component: {fileID: 200626}
+  m_Layer: 5
+  m_Name: RematchButton
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200627
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200628}
+  - component: {fileID: 200629}
+  - component: {fileID: 200630}
+  m_Layer: 5
+  m_Name: RematchButton_Label
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200631
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200632}
+  - component: {fileID: 200633}
+  - component: {fileID: 200634}
+  - component: {fileID: 200635}
+  m_Layer: 5
+  m_Name: ResultMainMenuButton
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!1 &200636
+GameObject:
+  m_ObjectHideFlags: 0
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 200637}
+  - component: {fileID: 200638}
+  - component: {fileID: 200639}
   m_Layer: 5
   m_Name: ResultMainMenuButton_Label
   m_TagString: Untagged
@@ -1959,12 +2033,12 @@ RectTransform:
   m_Children: 
   - {fileID: 200006}
   - {fileID: 200012}
-  - {fileID: 200264}
-  - {fileID: 200312}
-  - {fileID: 200396}
-  - {fileID: 200475}
-  - {fileID: 200561}
-  - {fileID: 200585}
+  - {fileID: 200290}
+  - {fileID: 200338}
+  - {fileID: 200422}
+  - {fileID: 200501}
+  - {fileID: 200587}
+  - {fileID: 200611}
   m_Father: {fileID: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -2009,6 +2083,7 @@ RectTransform:
   - {fileID: 200215}
   - {fileID: 200224}
   - {fileID: 200253}
+  - {fileID: 200264}
   m_Father: {fileID: 200001}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -2939,15 +3014,12 @@ RectTransform:
   m_Children: 
   - {fileID: 200268}
   - {fileID: 200272}
-  - {fileID: 200276}
-  - {fileID: 200285}
-  - {fileID: 200294}
-  - {fileID: 200303}
-  m_Father: {fileID: 200001}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  - {fileID: 200281}
+  m_Father: {fileID: 200012}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -90, y: 60}
+  m_SizeDelta: {x: 540, y: 210}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200268
 RectTransform:
@@ -2958,10 +3030,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 200264}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 260}
-  m_SizeDelta: {x: 900, y: 90}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -64}
+  m_SizeDelta: {x: 500, y: 96}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200272
 RectTransform:
@@ -2970,27 +3042,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
+  m_Children: 
+  - {fileID: 200277}
   m_Father: {fileID: 200264}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 195}
-  m_SizeDelta: {x: 820, y: 40}
+  m_AnchoredPosition: {x: -118, y: -56}
+  m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200276
+--- !u!224 &200277
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200275}
+  m_GameObject: {fileID: 200276}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200281}
-  m_Father: {fileID: 200264}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 85}
-  m_SizeDelta: {x: 360, y: 66}
+  m_Children: []
+  m_Father: {fileID: 200272}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200281
 RectTransform:
@@ -2999,27 +3071,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200286}
+  m_Father: {fileID: 200264}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 118, y: -56}
+  m_SizeDelta: {x: 200, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200286
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200285}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200276}
+  m_Father: {fileID: 200281}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200285
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200284}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200290}
-  m_Father: {fileID: 200264}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 360, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200290
 RectTransform:
@@ -3028,8 +3100,14 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200285}
+  m_Children: 
+  - {fileID: 200294}
+  - {fileID: 200298}
+  - {fileID: 200302}
+  - {fileID: 200311}
+  - {fileID: 200320}
+  - {fileID: 200329}
+  m_Father: {fileID: 200001}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -3042,80 +3120,70 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200299}
-  m_Father: {fileID: 200264}
+  m_Children: []
+  m_Father: {fileID: 200290}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -78}
-  m_SizeDelta: {x: 360, y: 58}
+  m_AnchoredPosition: {x: 0, y: 260}
+  m_SizeDelta: {x: 900, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200299
+--- !u!224 &200298
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200298}
+  m_GameObject: {fileID: 200297}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200294}
+  m_Father: {fileID: 200290}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 195}
+  m_SizeDelta: {x: 820, y: 40}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200302
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200301}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200307}
+  m_Father: {fileID: 200290}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 85}
+  m_SizeDelta: {x: 360, y: 66}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200307
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200306}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200302}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200303
+--- !u!224 &200311
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200302}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200308}
-  m_Father: {fileID: 200264}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -156}
-  m_SizeDelta: {x: 360, y: 54}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200308
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200307}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200303}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200312
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200311}
+  m_GameObject: {fileID: 200310}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200316}
-  - {fileID: 200320}
-  - {fileID: 200329}
-  - {fileID: 200338}
-  - {fileID: 200347}
-  - {fileID: 200356}
-  - {fileID: 200365}
-  - {fileID: 200369}
-  - {fileID: 200378}
-  - {fileID: 200387}
-  m_Father: {fileID: 200001}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_Father: {fileID: 200290}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 360, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200316
 RectTransform:
@@ -3125,11 +3193,11 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200312}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -80}
-  m_SizeDelta: {x: 760, y: 60}
+  m_Father: {fileID: 200311}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200320
 RectTransform:
@@ -3140,11 +3208,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200325}
-  m_Father: {fileID: 200312}
+  m_Father: {fileID: 200290}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -460, y: 110}
-  m_SizeDelta: {x: 200, y: 74}
+  m_AnchoredPosition: {x: 0, y: -78}
+  m_SizeDelta: {x: 360, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200325
 RectTransform:
@@ -3169,11 +3237,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200334}
-  m_Father: {fileID: 200312}
+  m_Father: {fileID: 200290}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -230, y: 110}
-  m_SizeDelta: {x: 200, y: 74}
+  m_AnchoredPosition: {x: 0, y: -156}
+  m_SizeDelta: {x: 360, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200334
 RectTransform:
@@ -3197,98 +3265,108 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200343}
-  m_Father: {fileID: 200312}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 110}
-  m_SizeDelta: {x: 200, y: 74}
+  - {fileID: 200342}
+  - {fileID: 200346}
+  - {fileID: 200355}
+  - {fileID: 200364}
+  - {fileID: 200373}
+  - {fileID: 200382}
+  - {fileID: 200391}
+  - {fileID: 200395}
+  - {fileID: 200404}
+  - {fileID: 200413}
+  m_Father: {fileID: 200001}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200343
+--- !u!224 &200342
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200342}
+  m_GameObject: {fileID: 200341}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 200338}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -80}
+  m_SizeDelta: {x: 760, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200347
+--- !u!224 &200346
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200346}
+  m_GameObject: {fileID: 200345}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200352}
-  m_Father: {fileID: 200312}
+  - {fileID: 200351}
+  m_Father: {fileID: 200338}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 230, y: 110}
+  m_AnchoredPosition: {x: -460, y: 110}
   m_SizeDelta: {x: 200, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200352
+--- !u!224 &200351
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200351}
+  m_GameObject: {fileID: 200350}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200347}
+  m_Father: {fileID: 200346}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200356
+--- !u!224 &200355
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200355}
+  m_GameObject: {fileID: 200354}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200361}
-  m_Father: {fileID: 200312}
+  - {fileID: 200360}
+  m_Father: {fileID: 200338}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 460, y: 110}
+  m_AnchoredPosition: {x: -230, y: 110}
   m_SizeDelta: {x: 200, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200361
+--- !u!224 &200360
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200360}
+  m_GameObject: {fileID: 200359}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200356}
+  m_Father: {fileID: 200355}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200365
+--- !u!224 &200364
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200364}
+  m_GameObject: {fileID: 200363}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200312}
+  m_Children: 
+  - {fileID: 200369}
+  m_Father: {fileID: 200338}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -40}
-  m_SizeDelta: {x: 760, y: 130}
+  m_AnchoredPosition: {x: 0, y: 110}
+  m_SizeDelta: {x: 200, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200369
 RectTransform:
@@ -3297,27 +3375,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200374}
-  m_Father: {fileID: 200312}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -145}
-  m_SizeDelta: {x: 340, y: 52}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200374
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200373}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200369}
+  m_Father: {fileID: 200364}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200373
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200372}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200378}
+  m_Father: {fileID: 200338}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 230, y: 110}
+  m_SizeDelta: {x: 200, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200378
 RectTransform:
@@ -3326,27 +3404,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200383}
-  m_Father: {fileID: 200312}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 130, y: -235}
-  m_SizeDelta: {x: 240, y: 60}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200383
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200382}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200378}
+  m_Father: {fileID: 200373}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200382
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200381}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200387}
+  m_Father: {fileID: 200338}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 460, y: 110}
+  m_SizeDelta: {x: 200, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200387
 RectTransform:
@@ -3355,50 +3433,41 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200392}
-  m_Father: {fileID: 200312}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -130, y: -235}
-  m_SizeDelta: {x: 220, y: 60}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200392
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200391}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200387}
+  m_Father: {fileID: 200382}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200396
+--- !u!224 &200391
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200395}
+  m_GameObject: {fileID: 200390}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200338}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -40}
+  m_SizeDelta: {x: 760, y: 130}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200395
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200394}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200400}
-  - {fileID: 200404}
-  - {fileID: 200408}
-  - {fileID: 200421}
-  - {fileID: 200425}
-  - {fileID: 200439}
-  - {fileID: 200448}
-  - {fileID: 200457}
-  - {fileID: 200466}
-  m_Father: {fileID: 200001}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_Father: {fileID: 200338}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -145}
+  m_SizeDelta: {x: 340, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200400
 RectTransform:
@@ -3408,11 +3477,11 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -56}
-  m_SizeDelta: {x: 720, y: 54}
+  m_Father: {fileID: 200395}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200404
 RectTransform:
@@ -3421,45 +3490,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -108}
-  m_SizeDelta: {x: 900, y: 36}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200408
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200407}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200411}
-  - {fileID: 200413}
-  - {fileID: 200415}
-  - {fileID: 200417}
-  - {fileID: 200419}
-  m_Father: {fileID: 200396}
+  - {fileID: 200409}
+  m_Father: {fileID: 200338}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 60}
-  m_SizeDelta: {x: 1100, y: 260}
+  m_AnchoredPosition: {x: 130, y: -235}
+  m_SizeDelta: {x: 240, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200411
+--- !u!224 &200409
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200410}
+  m_GameObject: {fileID: 200408}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200408}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father: {fileID: 200404}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 250}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200413
 RectTransform:
@@ -3468,112 +3519,111 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200408}
+  m_Children: 
+  - {fileID: 200418}
+  m_Father: {fileID: 200338}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 250}
+  m_AnchoredPosition: {x: -130, y: -235}
+  m_SizeDelta: {x: 220, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200415
+--- !u!224 &200418
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200414}
+  m_GameObject: {fileID: 200417}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200408}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father: {fileID: 200413}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 250}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200417
+--- !u!224 &200422
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200416}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200408}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 250}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200419
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200418}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200408}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 185, y: 250}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200421
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200420}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -110}
-  m_SizeDelta: {x: 960, y: 40}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200425
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200424}
+  m_GameObject: {fileID: 200421}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200429}
-  - {fileID: 200433}
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 155}
-  m_SizeDelta: {x: 1240, y: 130}
+  - {fileID: 200426}
+  - {fileID: 200430}
+  - {fileID: 200434}
+  - {fileID: 200447}
+  - {fileID: 200451}
+  - {fileID: 200465}
+  - {fileID: 200474}
+  - {fileID: 200483}
+  - {fileID: 200492}
+  m_Father: {fileID: 200001}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200429
+--- !u!224 &200426
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200428}
+  m_GameObject: {fileID: 200425}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200425}
+  m_Father: {fileID: 200422}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -20}
-  m_SizeDelta: {x: 1200, y: 26}
+  m_AnchoredPosition: {x: 0, y: -56}
+  m_SizeDelta: {x: 720, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200433
+--- !u!224 &200430
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200432}
+  m_GameObject: {fileID: 200429}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200425}
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -108}
+  m_SizeDelta: {x: 900, y: 36}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200434
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200433}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200437}
+  - {fileID: 200439}
+  - {fileID: 200441}
+  - {fileID: 200443}
+  - {fileID: 200445}
+  m_Father: {fileID: 200422}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -14}
-  m_SizeDelta: {x: 1200, y: 88}
+  m_AnchoredPosition: {x: 0, y: 60}
+  m_SizeDelta: {x: 1100, y: 260}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200437
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200436}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200434}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 185, y: 250}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200439
 RectTransform:
@@ -3582,133 +3632,156 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200434}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 185, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200441
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200440}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200434}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 185, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200443
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200442}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200434}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 185, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200445
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200444}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200434}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 185, y: 250}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200447
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200446}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -110}
+  m_SizeDelta: {x: 960, y: 40}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200451
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200450}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200444}
-  m_Father: {fileID: 200396}
+  - {fileID: 200455}
+  - {fileID: 200459}
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 155}
+  m_SizeDelta: {x: 1240, y: 130}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200455
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200454}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200451}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -20}
+  m_SizeDelta: {x: 1200, y: 26}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200459
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200458}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200451}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -14}
+  m_SizeDelta: {x: 1200, y: 88}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200465
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200464}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200470}
+  m_Father: {fileID: 200422}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: -240, y: 52}
   m_SizeDelta: {x: 240, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200444
+--- !u!224 &200470
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200443}
+  m_GameObject: {fileID: 200469}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200439}
+  m_Father: {fileID: 200465}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200448
+--- !u!224 &200474
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200447}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200453}
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 20, y: 52}
-  m_SizeDelta: {x: 250, y: 54}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200453
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200452}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200448}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200457
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200456}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200462}
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 265, y: 52}
-  m_SizeDelta: {x: 190, y: 54}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200462
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200461}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200457}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200466
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200465}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200471}
-  m_Father: {fileID: 200396}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: -480, y: 52}
-  m_SizeDelta: {x: 170, y: 54}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200471
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200470}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200466}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200475
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200474}
+  m_GameObject: {fileID: 200473}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200479}
-  - {fileID: 200483}
-  - {fileID: 200506}
-  - {fileID: 200529}
-  - {fileID: 200552}
-  m_Father: {fileID: 200001}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 20, y: 52}
+  m_SizeDelta: {x: 250, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200479
 RectTransform:
@@ -3718,11 +3791,11 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200475}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 220}
-  m_SizeDelta: {x: 600, y: 60}
+  m_Father: {fileID: 200474}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200483
 RectTransform:
@@ -3732,87 +3805,55 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200485}
-  - {fileID: 200489}
-  - {fileID: 200493}
-  - {fileID: 200499}
-  m_Father: {fileID: 200475}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 80, y: 100}
-  m_SizeDelta: {x: 420, y: 34}
+  - {fileID: 200488}
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 265, y: 52}
+  m_SizeDelta: {x: 190, y: 54}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200485
+--- !u!224 &200488
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200484}
+  m_GameObject: {fileID: 200487}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 200483}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -140, y: 0}
-  m_SizeDelta: {x: 220, y: 36}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200489
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200488}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200483}
-  m_AnchorMin: {x: 0, y: 0.25}
-  m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200493
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200492}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200495}
-  m_Father: {fileID: 200483}
-  m_AnchorMin: {x: 0, y: 0.25}
-  m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200495
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200494}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200493}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200499
+--- !u!224 &200492
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200498}
+  m_GameObject: {fileID: 200491}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200501}
-  m_Father: {fileID: 200483}
+  - {fileID: 200497}
+  m_Father: {fileID: 200422}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: -480, y: 52}
+  m_SizeDelta: {x: 170, y: 54}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200497
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200496}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200492}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200501
 RectTransform:
@@ -3821,235 +3862,257 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200505}
+  - {fileID: 200509}
+  - {fileID: 200532}
+  - {fileID: 200555}
+  - {fileID: 200578}
+  m_Father: {fileID: 200001}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200505
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200504}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200499}
+  m_Father: {fileID: 200501}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 220}
+  m_SizeDelta: {x: 600, y: 60}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200509
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200508}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200511}
+  - {fileID: 200515}
+  - {fileID: 200519}
+  - {fileID: 200525}
+  m_Father: {fileID: 200501}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 80, y: 100}
+  m_SizeDelta: {x: 420, y: 34}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200511
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200510}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200509}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: -140, y: 0}
+  m_SizeDelta: {x: 220, y: 36}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200515
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200514}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200509}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200519
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200518}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200521}
+  m_Father: {fileID: 200509}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -16, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200521
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200520}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200519}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200525
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200524}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200527}
+  m_Father: {fileID: 200509}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -16, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200527
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200526}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200525}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 24, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200506
+--- !u!224 &200532
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200505}
+  m_GameObject: {fileID: 200531}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200508}
-  - {fileID: 200512}
-  - {fileID: 200516}
-  - {fileID: 200522}
-  m_Father: {fileID: 200475}
+  - {fileID: 200534}
+  - {fileID: 200538}
+  - {fileID: 200542}
+  - {fileID: 200548}
+  m_Father: {fileID: 200501}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 80, y: 20}
   m_SizeDelta: {x: 420, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200508
+--- !u!224 &200534
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200507}
+  m_GameObject: {fileID: 200533}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200506}
+  m_Father: {fileID: 200532}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: -140, y: 0}
   m_SizeDelta: {x: 220, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200512
+--- !u!224 &200538
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200511}
+  m_GameObject: {fileID: 200537}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200506}
+  m_Father: {fileID: 200532}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200516
+--- !u!224 &200542
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200515}
+  m_GameObject: {fileID: 200541}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200518}
-  m_Father: {fileID: 200506}
+  - {fileID: 200544}
+  m_Father: {fileID: 200532}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -16, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200518
+--- !u!224 &200544
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200517}
+  m_GameObject: {fileID: 200543}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200516}
+  m_Father: {fileID: 200542}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200522
+--- !u!224 &200548
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200521}
+  m_GameObject: {fileID: 200547}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200524}
-  m_Father: {fileID: 200506}
+  - {fileID: 200550}
+  m_Father: {fileID: 200532}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -16, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200524
+--- !u!224 &200550
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200523}
+  m_GameObject: {fileID: 200549}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200522}
+  m_Father: {fileID: 200548}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 24, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200529
+--- !u!224 &200555
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200528}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200531}
-  - {fileID: 200535}
-  - {fileID: 200539}
-  - {fileID: 200545}
-  m_Father: {fileID: 200475}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 80, y: -60}
-  m_SizeDelta: {x: 420, y: 34}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200531
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200530}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200529}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: -140, y: 0}
-  m_SizeDelta: {x: 220, y: 36}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200535
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200534}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200529}
-  m_AnchorMin: {x: 0, y: 0.25}
-  m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200539
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200538}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200541}
-  m_Father: {fileID: 200529}
-  m_AnchorMin: {x: 0, y: 0.25}
-  m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200541
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200540}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200539}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200545
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200544}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200547}
-  m_Father: {fileID: 200529}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200547
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200546}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200545}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 24, y: 34}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200552
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200551}
+  m_GameObject: {fileID: 200554}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
   - {fileID: 200557}
-  m_Father: {fileID: 200475}
+  - {fileID: 200561}
+  - {fileID: 200565}
+  - {fileID: 200571}
+  m_Father: {fileID: 200501}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -180}
-  m_SizeDelta: {x: 240, y: 56}
+  m_AnchoredPosition: {x: 80, y: -60}
+  m_SizeDelta: {x: 420, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200557
 RectTransform:
@@ -4059,11 +4122,11 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200552}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_Father: {fileID: 200555}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: -140, y: 0}
+  m_SizeDelta: {x: 220, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200561
 RectTransform:
@@ -4072,14 +4135,10 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200565}
-  - {fileID: 200569}
-  - {fileID: 200573}
-  - {fileID: 200576}
-  m_Father: {fileID: 200001}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_Children: []
+  m_Father: {fileID: 200555}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4090,26 +4149,42 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: []
-  m_Father: {fileID: 200561}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 240}
-  m_SizeDelta: {x: 760, y: 60}
+  m_Children: 
+  - {fileID: 200567}
+  m_Father: {fileID: 200555}
+  m_AnchorMin: {x: 0, y: 0.25}
+  m_AnchorMax: {x: 1, y: 0.75}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -16, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200569
+--- !u!224 &200567
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200568}
+  m_GameObject: {fileID: 200566}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200561}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 180}
-  m_SizeDelta: {x: 880, y: 40}
+  m_Father: {fileID: 200565}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200571
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200570}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200573}
+  m_Father: {fileID: 200555}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -16, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200573
 RectTransform:
@@ -4119,101 +4194,100 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200561}
+  m_Father: {fileID: 200571}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 10}
-  m_SizeDelta: {x: 760, y: 250}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 24, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200576
+--- !u!224 &200578
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200575}
+  m_GameObject: {fileID: 200577}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200581}
-  m_Father: {fileID: 200561}
+  - {fileID: 200583}
+  m_Father: {fileID: 200501}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -195}
-  m_SizeDelta: {x: 300, y: 62}
+  m_AnchoredPosition: {x: 0, y: -180}
+  m_SizeDelta: {x: 240, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200581
+--- !u!224 &200583
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200580}
+  m_GameObject: {fileID: 200582}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200576}
+  m_Father: {fileID: 200578}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200585
+--- !u!224 &200587
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200584}
+  m_GameObject: {fileID: 200586}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: 
-  - {fileID: 200589}
-  - {fileID: 200593}
-  - {fileID: 200597}
-  - {fileID: 200606}
+  - {fileID: 200591}
+  - {fileID: 200595}
+  - {fileID: 200599}
+  - {fileID: 200602}
   m_Father: {fileID: 200001}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200589
+--- !u!224 &200591
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200588}
+  m_GameObject: {fileID: 200590}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200585}
+  m_Father: {fileID: 200587}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 120}
-  m_SizeDelta: {x: 800, y: 90}
+  m_AnchoredPosition: {x: 0, y: 240}
+  m_SizeDelta: {x: 760, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200593
+--- !u!224 &200595
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200592}
+  m_GameObject: {fileID: 200594}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200585}
+  m_Father: {fileID: 200587}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 35}
-  m_SizeDelta: {x: 860, y: 48}
+  m_AnchoredPosition: {x: 0, y: 180}
+  m_SizeDelta: {x: 880, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200597
+--- !u!224 &200599
 RectTransform:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200596}
+  m_GameObject: {fileID: 200598}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200602}
-  m_Father: {fileID: 200585}
+  m_Children: []
+  m_Father: {fileID: 200587}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: -85}
-  m_SizeDelta: {x: 240, y: 62}
+  m_AnchoredPosition: {x: 0, y: 10}
+  m_SizeDelta: {x: 760, y: 250}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200602
 RectTransform:
@@ -4222,27 +4296,27 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200607}
+  m_Father: {fileID: 200587}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -195}
+  m_SizeDelta: {x: 300, y: 62}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200607
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200606}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200597}
+  m_Father: {fileID: 200602}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!224 &200606
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200605}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_Children: 
-  - {fileID: 200611}
-  m_Father: {fileID: 200585}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 150, y: -85}
-  m_SizeDelta: {x: 240, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &200611
 RectTransform:
@@ -4251,8 +4325,98 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200615}
+  - {fileID: 200619}
+  - {fileID: 200623}
+  - {fileID: 200632}
+  m_Father: {fileID: 200001}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200615
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200614}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
-  m_Father: {fileID: 200606}
+  m_Father: {fileID: 200611}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 120}
+  m_SizeDelta: {x: 800, y: 90}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200619
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200618}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200611}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 35}
+  m_SizeDelta: {x: 860, y: 48}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200623
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200622}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200628}
+  m_Father: {fileID: 200611}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -150, y: -85}
+  m_SizeDelta: {x: 240, y: 62}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200628
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200627}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200623}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200632
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200631}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: 
+  - {fileID: 200637}
+  m_Father: {fileID: 200611}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 150, y: -85}
+  m_SizeDelta: {x: 240, y: 62}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!224 &200637
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200636}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 200632}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -6130,8 +6294,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.05, g: 0.06, b: 0.11, a: 1.0}
-  m_RaycastTarget: 0
+  m_Color: {r: 0.1, g: 0.06, b: 0.16, a: 0.96}
+  m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
   m_Type: 0
@@ -6146,6 +6310,218 @@ CanvasRenderer:
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_GameObject: {fileID: 200267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.82, g: 0.98, b: 0.88, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "SOULCRAFT\nSpend Souls for bonus effect, or Save Souls?" 
+--- !u!222 &200273
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200271}
+  m_CullTransparentMesh: 1
+--- !u!114 &200274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.24, g: 0.58, b: 0.42, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!114 &200275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 200274}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!222 &200278
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200276}
+  m_CullTransparentMesh: 1
+--- !u!114 &200279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "SPEND SOULS" 
+--- !u!222 &200282
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200280}
+  m_CullTransparentMesh: 1
+--- !u!114 &200283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.3, g: 0.22, b: 0.42, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!114 &200284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 200283}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!222 &200287
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200285}
+  m_CullTransparentMesh: 1
+--- !u!114 &200288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "SAVE SOULS" 
+--- !u!222 &200291
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200289}
+  m_CullTransparentMesh: 1
+--- !u!114 &200292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.05, g: 0.06, b: 0.11, a: 1.0}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!222 &200295
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200293}
+  m_CullTransparentMesh: 1
+--- !u!114 &200296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200293}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6169,15 +6545,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "AETHERCROWN: ASCENSION" 
---- !u!222 &200273
+--- !u!222 &200299
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200271}
+  m_GameObject: {fileID: 200297}
   m_CullTransparentMesh: 1
---- !u!114 &200274
+--- !u!114 &200300
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200271}
+  m_GameObject: {fileID: 200297}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6201,15 +6577,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Playable Vertical Slice — 1v1 Tactical TCG vs. 1-Ply Heuristic AI" 
---- !u!222 &200277
+--- !u!222 &200303
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200275}
+  m_GameObject: {fileID: 200301}
   m_CullTransparentMesh: 1
---- !u!114 &200278
+--- !u!114 &200304
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200275}
+  m_GameObject: {fileID: 200301}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -6223,10 +6599,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200279
+--- !u!114 &200305
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200275}
+  m_GameObject: {fileID: 200301}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -6244,19 +6620,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200278}
+  m_TargetGraphic: {fileID: 200304}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200282
+--- !u!222 &200308
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200280}
+  m_GameObject: {fileID: 200306}
   m_CullTransparentMesh: 1
---- !u!114 &200283
+--- !u!114 &200309
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200280}
+  m_GameObject: {fileID: 200306}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6280,15 +6656,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "PLAY VS. AI" 
---- !u!222 &200286
+--- !u!222 &200312
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200284}
+  m_GameObject: {fileID: 200310}
   m_CullTransparentMesh: 1
---- !u!114 &200287
+--- !u!114 &200313
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200284}
+  m_GameObject: {fileID: 200310}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -6302,10 +6678,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200288
+--- !u!114 &200314
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200284}
+  m_GameObject: {fileID: 200310}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -6323,19 +6699,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200287}
+  m_TargetGraphic: {fileID: 200313}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200291
+--- !u!222 &200317
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200289}
+  m_GameObject: {fileID: 200315}
   m_CullTransparentMesh: 1
---- !u!114 &200292
+--- !u!114 &200318
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200289}
+  m_GameObject: {fileID: 200315}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6359,218 +6735,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "DECK SELECT (5 FACTIONS)" 
---- !u!222 &200295
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200293}
-  m_CullTransparentMesh: 1
---- !u!114 &200296
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200293}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.34, g: 0.18, b: 0.46, a: 1}
-  m_RaycastTarget: 1
-  m_Maskable: 1
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
---- !u!114 &200297
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200293}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Navigation:
-    m_Mode: 3
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
-    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
-    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 200296}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!222 &200300
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200298}
-  m_CullTransparentMesh: 1
---- !u!114 &200301
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200298}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
-  m_RaycastTarget: 0
-  m_Maskable: 1
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 20
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 48
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: "OPEN PACKS" 
---- !u!222 &200304
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200302}
-  m_CullTransparentMesh: 1
---- !u!114 &200305
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200302}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.2, g: 0.22, b: 0.28, a: 1}
-  m_RaycastTarget: 1
-  m_Maskable: 1
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
---- !u!114 &200306
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200302}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Navigation:
-    m_Mode: 3
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
-    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
-    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 200305}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!222 &200309
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200307}
-  m_CullTransparentMesh: 1
---- !u!114 &200310
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200307}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
-  m_RaycastTarget: 0
-  m_Maskable: 1
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 20
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 48
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: "SETTINGS" 
---- !u!222 &200313
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200311}
-  m_CullTransparentMesh: 1
---- !u!114 &200314
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.06, g: 0.07, b: 0.12, a: 1.0}
-  m_RaycastTarget: 0
-  m_Maskable: 1
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
---- !u!222 &200317
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200315}
-  m_CullTransparentMesh: 1
---- !u!114 &200318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
-  m_Color: {r: 1.0, g: 0.88, b: 0.48, a: 1}
-  m_RaycastTarget: 0
-  m_Maskable: 1
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 34
-    m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 48
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: "SELECT YOUR FACTION DECK" 
 --- !u!222 &200321
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6586,7 +6750,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.76, g: 0.6, b: 0.2, a: 1}
+  m_Color: {r: 0.34, g: 0.18, b: 0.46, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -6638,7 +6802,7 @@ MonoBehaviour:
   m_Maskable: 1
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 18
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -6649,7 +6813,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "SOLARA\n(Order)" 
+  m_Text: "OPEN PACKS" 
 --- !u!222 &200330
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6665,7 +6829,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.34, g: 0.16, b: 0.5, a: 1}
+  m_Color: {r: 0.2, g: 0.22, b: 0.28, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -6717,7 +6881,7 @@ MonoBehaviour:
   m_Maskable: 1
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 18
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -6728,7 +6892,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "UMBRAL\n(Soulcraft)" 
+  m_Text: "SETTINGS" 
 --- !u!222 &200339
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6744,17 +6908,71 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.16, g: 0.48, b: 0.28, a: 1}
+  m_Color: {r: 0.06, g: 0.07, b: 0.12, a: 1.0}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!222 &200343
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200341}
+  m_CullTransparentMesh: 1
+--- !u!114 &200344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1.0, g: 0.88, b: 0.48, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 34
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "SELECT YOUR FACTION DECK" 
+--- !u!222 &200347
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200345}
+  m_CullTransparentMesh: 1
+--- !u!114 &200348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.76, g: 0.6, b: 0.2, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200341
+--- !u!114 &200349
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200337}
+  m_GameObject: {fileID: 200345}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -6772,19 +6990,177 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200340}
+  m_TargetGraphic: {fileID: 200348}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200344
+--- !u!222 &200352
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200342}
+  m_GameObject: {fileID: 200350}
   m_CullTransparentMesh: 1
---- !u!114 &200345
+--- !u!114 &200353
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200342}
+  m_GameObject: {fileID: 200350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "SOLARA\n(Order)" 
+--- !u!222 &200356
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200354}
+  m_CullTransparentMesh: 1
+--- !u!114 &200357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.34, g: 0.16, b: 0.5, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!114 &200358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 200357}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!222 &200361
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200359}
+  m_CullTransparentMesh: 1
+--- !u!114 &200362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.98, g: 0.96, b: 0.9, a: 1}
+  m_RaycastTarget: 0
+  m_Maskable: 1
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 48
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "UMBRAL\n(Soulcraft)" 
+--- !u!222 &200365
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200363}
+  m_CullTransparentMesh: 1
+--- !u!114 &200366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.16, g: 0.48, b: 0.28, a: 1}
+  m_RaycastTarget: 1
+  m_Maskable: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+--- !u!114 &200367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.96, g: 0.93, b: 0.80, a: 1}
+    m_PressedColor: {r: 0.78, g: 0.72, b: 0.56, a: 1}
+    m_SelectedColor: {r: 0.96, g: 0.96, b: 0.96, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 200366}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!222 &200370
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200368}
+  m_CullTransparentMesh: 1
+--- !u!114 &200371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 200368}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6808,15 +7184,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "SYLVAN\n(Flourish)" 
---- !u!222 &200348
+--- !u!222 &200374
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200346}
+  m_GameObject: {fileID: 200372}
   m_CullTransparentMesh: 1
---- !u!114 &200349
+--- !u!114 &200375
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200346}
+  m_GameObject: {fileID: 200372}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -6830,10 +7206,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200350
+--- !u!114 &200376
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200346}
+  m_GameObject: {fileID: 200372}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -6851,19 +7227,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200349}
+  m_TargetGraphic: {fileID: 200375}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200353
+--- !u!222 &200379
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200351}
+  m_GameObject: {fileID: 200377}
   m_CullTransparentMesh: 1
---- !u!114 &200354
+--- !u!114 &200380
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200351}
+  m_GameObject: {fileID: 200377}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6887,15 +7263,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "PYROCLAST\n(Apex/Burn)" 
---- !u!222 &200357
+--- !u!222 &200383
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200355}
+  m_GameObject: {fileID: 200381}
   m_CullTransparentMesh: 1
---- !u!114 &200358
+--- !u!114 &200384
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200355}
+  m_GameObject: {fileID: 200381}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -6909,10 +7285,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200359
+--- !u!114 &200385
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200355}
+  m_GameObject: {fileID: 200381}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -6930,19 +7306,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200358}
+  m_TargetGraphic: {fileID: 200384}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200362
+--- !u!222 &200388
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200360}
+  m_GameObject: {fileID: 200386}
   m_CullTransparentMesh: 1
---- !u!114 &200363
+--- !u!114 &200389
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200360}
+  m_GameObject: {fileID: 200386}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6966,15 +7342,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "ASTRAL\n(Attune)" 
---- !u!222 &200366
+--- !u!222 &200392
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200364}
+  m_GameObject: {fileID: 200390}
   m_CullTransparentMesh: 1
---- !u!114 &200367
+--- !u!114 &200393
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200364}
+  m_GameObject: {fileID: 200390}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -6998,15 +7374,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Selected Deck: Solara Starter\nLEGAL (40/40)" 
---- !u!222 &200370
+--- !u!222 &200396
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200368}
+  m_GameObject: {fileID: 200394}
   m_CullTransparentMesh: 1
---- !u!114 &200371
+--- !u!114 &200397
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200368}
+  m_GameObject: {fileID: 200394}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7020,10 +7396,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200372
+--- !u!114 &200398
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200368}
+  m_GameObject: {fileID: 200394}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7041,19 +7417,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200371}
+  m_TargetGraphic: {fileID: 200397}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200375
+--- !u!222 &200401
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200373}
+  m_GameObject: {fileID: 200399}
   m_CullTransparentMesh: 1
---- !u!114 &200376
+--- !u!114 &200402
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200373}
+  m_GameObject: {fileID: 200399}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7077,15 +7453,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "AI Opponent: Umbral" 
---- !u!222 &200379
+--- !u!222 &200405
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200377}
+  m_GameObject: {fileID: 200403}
   m_CullTransparentMesh: 1
---- !u!114 &200380
+--- !u!114 &200406
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200377}
+  m_GameObject: {fileID: 200403}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7099,10 +7475,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200381
+--- !u!114 &200407
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200377}
+  m_GameObject: {fileID: 200403}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7120,19 +7496,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200380}
+  m_TargetGraphic: {fileID: 200406}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200384
+--- !u!222 &200410
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200382}
+  m_GameObject: {fileID: 200408}
   m_CullTransparentMesh: 1
---- !u!114 &200385
+--- !u!114 &200411
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200382}
+  m_GameObject: {fileID: 200408}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7156,15 +7532,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "START MATCH" 
---- !u!222 &200388
+--- !u!222 &200414
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200386}
+  m_GameObject: {fileID: 200412}
   m_CullTransparentMesh: 1
---- !u!114 &200389
+--- !u!114 &200415
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200386}
+  m_GameObject: {fileID: 200412}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7178,10 +7554,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200390
+--- !u!114 &200416
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200386}
+  m_GameObject: {fileID: 200412}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7199,19 +7575,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200389}
+  m_TargetGraphic: {fileID: 200415}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200393
+--- !u!222 &200419
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200391}
+  m_GameObject: {fileID: 200417}
   m_CullTransparentMesh: 1
---- !u!114 &200394
+--- !u!114 &200420
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200391}
+  m_GameObject: {fileID: 200417}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7235,15 +7611,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "BACK" 
---- !u!222 &200397
+--- !u!222 &200423
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200395}
+  m_GameObject: {fileID: 200421}
   m_CullTransparentMesh: 1
---- !u!114 &200398
+--- !u!114 &200424
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200395}
+  m_GameObject: {fileID: 200421}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7257,15 +7633,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200401
+--- !u!222 &200427
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200399}
+  m_GameObject: {fileID: 200425}
   m_CullTransparentMesh: 1
---- !u!114 &200402
+--- !u!114 &200428
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200399}
+  m_GameObject: {fileID: 200425}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7289,15 +7665,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "ASCENSION PACK VAULT" 
---- !u!222 &200405
+--- !u!222 &200431
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200403}
+  m_GameObject: {fileID: 200429}
   m_CullTransparentMesh: 1
---- !u!114 &200406
+--- !u!114 &200432
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200403}
+  m_GameObject: {fileID: 200429}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7321,10 +7697,10 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Packs: 5 | Gold: 1000 | Dust: 400" 
---- !u!114 &200409
+--- !u!114 &200435
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200407}
+  m_GameObject: {fileID: 200433}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
@@ -7341,15 +7717,15 @@ MonoBehaviour:
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
---- !u!222 &200422
+--- !u!222 &200448
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200420}
+  m_GameObject: {fileID: 200446}
   m_CullTransparentMesh: 1
---- !u!114 &200423
+--- !u!114 &200449
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200420}
+  m_GameObject: {fileID: 200446}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7373,15 +7749,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Click OPEN 1 PACK to reveal 5 cards with Rare+ Slot 5 & foil shaders." 
---- !u!222 &200426
+--- !u!222 &200452
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200424}
+  m_GameObject: {fileID: 200450}
   m_CullTransparentMesh: 1
---- !u!114 &200427
+--- !u!114 &200453
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200424}
+  m_GameObject: {fileID: 200450}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7395,15 +7771,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200430
+--- !u!222 &200456
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200428}
+  m_GameObject: {fileID: 200454}
   m_CullTransparentMesh: 1
---- !u!114 &200431
+--- !u!114 &200457
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200428}
+  m_GameObject: {fileID: 200454}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7427,15 +7803,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Epic Pity: 0/10 | Legendary Pity: 0/30" 
---- !u!222 &200434
+--- !u!222 &200460
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200432}
+  m_GameObject: {fileID: 200458}
   m_CullTransparentMesh: 1
---- !u!114 &200435
+--- !u!114 &200461
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200432}
+  m_GameObject: {fileID: 200458}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7459,40 +7835,40 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Loading drop-rate disclosure from Docs/PACK_ECONOMY.md..." 
---- !u!114 &200436
+--- !u!114 &200462
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200424}
+  m_GameObject: {fileID: 200450}
   m_Enabled: 1
   m_Script: {fileID: 11500000, guid: a1e7c00c00004000800000000000000c, type: 3}
-  _disclosureBodyText: {fileID: 200435}
-  _pitySummaryText: {fileID: 200431}
-  _panelRoot: {fileID: 200424}
---- !u!114 &200437
+  _disclosureBodyText: {fileID: 200461}
+  _pitySummaryText: {fileID: 200457}
+  _panelRoot: {fileID: 200450}
+--- !u!114 &200463
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200395}
+  m_GameObject: {fileID: 200421}
   m_Enabled: 1
   m_Script: {fileID: 11500000, guid: a1e7c00b00004000800000000000000b, type: 3}
   _cardViewPrefab: {fileID: 100061, guid: a1e7c006000040008000000000000006, type: 3}
   _cardRevealSlots:
-  - {fileID: 200411}
-  - {fileID: 200413}
-  - {fileID: 200415}
-  - {fileID: 200417}
-  - {fileID: 200419}
-  _fallbackContainer: {fileID: 200408}
-  _revealSummaryText: {fileID: 200423}
-  _oddsDisclosureView: {fileID: 200436}
---- !u!222 &200440
+  - {fileID: 200437}
+  - {fileID: 200439}
+  - {fileID: 200441}
+  - {fileID: 200443}
+  - {fileID: 200445}
+  _fallbackContainer: {fileID: 200434}
+  _revealSummaryText: {fileID: 200449}
+  _oddsDisclosureView: {fileID: 200462}
+--- !u!222 &200466
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200438}
+  m_GameObject: {fileID: 200464}
   m_CullTransparentMesh: 1
---- !u!114 &200441
+--- !u!114 &200467
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200438}
+  m_GameObject: {fileID: 200464}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7506,10 +7882,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200442
+--- !u!114 &200468
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200438}
+  m_GameObject: {fileID: 200464}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7527,19 +7903,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200441}
+  m_TargetGraphic: {fileID: 200467}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200445
+--- !u!222 &200471
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200443}
+  m_GameObject: {fileID: 200469}
   m_CullTransparentMesh: 1
---- !u!114 &200446
+--- !u!114 &200472
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200443}
+  m_GameObject: {fileID: 200469}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7563,15 +7939,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "OPEN 1 PACK" 
---- !u!222 &200449
+--- !u!222 &200475
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200447}
+  m_GameObject: {fileID: 200473}
   m_CullTransparentMesh: 1
---- !u!114 &200450
+--- !u!114 &200476
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200447}
+  m_GameObject: {fileID: 200473}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7585,10 +7961,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200451
+--- !u!114 &200477
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200447}
+  m_GameObject: {fileID: 200473}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7606,19 +7982,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200450}
+  m_TargetGraphic: {fileID: 200476}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200454
+--- !u!222 &200480
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200452}
+  m_GameObject: {fileID: 200478}
   m_CullTransparentMesh: 1
---- !u!114 &200455
+--- !u!114 &200481
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200452}
+  m_GameObject: {fileID: 200478}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7642,15 +8018,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "BUY 10 PACKS (MOCK)" 
---- !u!222 &200458
+--- !u!222 &200484
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200456}
+  m_GameObject: {fileID: 200482}
   m_CullTransparentMesh: 1
---- !u!114 &200459
+--- !u!114 &200485
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200456}
+  m_GameObject: {fileID: 200482}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7664,10 +8040,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200460
+--- !u!114 &200486
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200456}
+  m_GameObject: {fileID: 200482}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7685,19 +8061,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200459}
+  m_TargetGraphic: {fileID: 200485}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200463
+--- !u!222 &200489
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200461}
+  m_GameObject: {fileID: 200487}
   m_CullTransparentMesh: 1
---- !u!114 &200464
+--- !u!114 &200490
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200461}
+  m_GameObject: {fileID: 200487}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7721,15 +8097,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "TOGGLE ODDS" 
---- !u!222 &200467
+--- !u!222 &200493
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200465}
+  m_GameObject: {fileID: 200491}
   m_CullTransparentMesh: 1
---- !u!114 &200468
+--- !u!114 &200494
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200465}
+  m_GameObject: {fileID: 200491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7743,10 +8119,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200469
+--- !u!114 &200495
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200465}
+  m_GameObject: {fileID: 200491}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -7764,19 +8140,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200468}
+  m_TargetGraphic: {fileID: 200494}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200472
+--- !u!222 &200498
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200470}
+  m_GameObject: {fileID: 200496}
   m_CullTransparentMesh: 1
---- !u!114 &200473
+--- !u!114 &200499
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200470}
+  m_GameObject: {fileID: 200496}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7800,15 +8176,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "BACK" 
---- !u!222 &200476
+--- !u!222 &200502
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200474}
+  m_GameObject: {fileID: 200500}
   m_CullTransparentMesh: 1
---- !u!114 &200477
+--- !u!114 &200503
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200474}
+  m_GameObject: {fileID: 200500}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7822,15 +8198,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200480
+--- !u!222 &200506
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200478}
+  m_GameObject: {fileID: 200504}
   m_CullTransparentMesh: 1
---- !u!114 &200481
+--- !u!114 &200507
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200478}
+  m_GameObject: {fileID: 200504}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7854,15 +8230,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "AUDIO SETTINGS" 
---- !u!222 &200486
+--- !u!222 &200512
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200484}
+  m_GameObject: {fileID: 200510}
   m_CullTransparentMesh: 1
---- !u!114 &200487
+--- !u!114 &200513
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200484}
+  m_GameObject: {fileID: 200510}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -7886,15 +8262,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Master Volume" 
---- !u!222 &200490
+--- !u!222 &200516
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200488}
+  m_GameObject: {fileID: 200514}
   m_CullTransparentMesh: 1
---- !u!114 &200491
+--- !u!114 &200517
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200488}
+  m_GameObject: {fileID: 200514}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7908,15 +8284,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200496
+--- !u!222 &200522
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200494}
+  m_GameObject: {fileID: 200520}
   m_CullTransparentMesh: 1
---- !u!114 &200497
+--- !u!114 &200523
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200494}
+  m_GameObject: {fileID: 200520}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7930,15 +8306,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200502
+--- !u!222 &200528
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200500}
+  m_GameObject: {fileID: 200526}
   m_CullTransparentMesh: 1
---- !u!114 &200503
+--- !u!114 &200529
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200500}
+  m_GameObject: {fileID: 200526}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -7952,10 +8328,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200504
+--- !u!114 &200530
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200482}
+  m_GameObject: {fileID: 200508}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
@@ -7965,9 +8341,9 @@ MonoBehaviour:
     m_Mode: 3
   m_Transition: 1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200503}
-  m_FillRect: {fileID: 200495}
-  m_HandleRect: {fileID: 200501}
+  m_TargetGraphic: {fileID: 200529}
+  m_FillRect: {fileID: 200521}
+  m_HandleRect: {fileID: 200527}
   m_Direction: 0
   m_MinValue: 0
   m_MaxValue: 1
@@ -7976,15 +8352,15 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200509
+--- !u!222 &200535
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200507}
+  m_GameObject: {fileID: 200533}
   m_CullTransparentMesh: 1
---- !u!114 &200510
+--- !u!114 &200536
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200507}
+  m_GameObject: {fileID: 200533}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8008,15 +8384,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Music Volume" 
---- !u!222 &200513
+--- !u!222 &200539
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200511}
+  m_GameObject: {fileID: 200537}
   m_CullTransparentMesh: 1
---- !u!114 &200514
+--- !u!114 &200540
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200511}
+  m_GameObject: {fileID: 200537}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8030,15 +8406,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200519
+--- !u!222 &200545
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200517}
+  m_GameObject: {fileID: 200543}
   m_CullTransparentMesh: 1
---- !u!114 &200520
+--- !u!114 &200546
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200517}
+  m_GameObject: {fileID: 200543}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8052,15 +8428,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200525
+--- !u!222 &200551
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200523}
+  m_GameObject: {fileID: 200549}
   m_CullTransparentMesh: 1
---- !u!114 &200526
+--- !u!114 &200552
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200523}
+  m_GameObject: {fileID: 200549}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8074,10 +8450,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200527
+--- !u!114 &200553
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200505}
+  m_GameObject: {fileID: 200531}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
@@ -8087,9 +8463,9 @@ MonoBehaviour:
     m_Mode: 3
   m_Transition: 1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200526}
-  m_FillRect: {fileID: 200518}
-  m_HandleRect: {fileID: 200524}
+  m_TargetGraphic: {fileID: 200552}
+  m_FillRect: {fileID: 200544}
+  m_HandleRect: {fileID: 200550}
   m_Direction: 0
   m_MinValue: 0
   m_MaxValue: 1
@@ -8098,15 +8474,15 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200532
+--- !u!222 &200558
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200530}
+  m_GameObject: {fileID: 200556}
   m_CullTransparentMesh: 1
---- !u!114 &200533
+--- !u!114 &200559
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200530}
+  m_GameObject: {fileID: 200556}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8130,15 +8506,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "SFX Volume" 
---- !u!222 &200536
+--- !u!222 &200562
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200534}
+  m_GameObject: {fileID: 200560}
   m_CullTransparentMesh: 1
---- !u!114 &200537
+--- !u!114 &200563
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200534}
+  m_GameObject: {fileID: 200560}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8152,15 +8528,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200542
+--- !u!222 &200568
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200540}
+  m_GameObject: {fileID: 200566}
   m_CullTransparentMesh: 1
---- !u!114 &200543
+--- !u!114 &200569
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200540}
+  m_GameObject: {fileID: 200566}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8174,15 +8550,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200548
+--- !u!222 &200574
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200546}
+  m_GameObject: {fileID: 200572}
   m_CullTransparentMesh: 1
---- !u!114 &200549
+--- !u!114 &200575
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200546}
+  m_GameObject: {fileID: 200572}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8196,10 +8572,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200550
+--- !u!114 &200576
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200528}
+  m_GameObject: {fileID: 200554}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
@@ -8209,9 +8585,9 @@ MonoBehaviour:
     m_Mode: 3
   m_Transition: 1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200549}
-  m_FillRect: {fileID: 200541}
-  m_HandleRect: {fileID: 200547}
+  m_TargetGraphic: {fileID: 200575}
+  m_FillRect: {fileID: 200567}
+  m_HandleRect: {fileID: 200573}
   m_Direction: 0
   m_MinValue: 0
   m_MaxValue: 1
@@ -8220,15 +8596,15 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200553
+--- !u!222 &200579
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200551}
+  m_GameObject: {fileID: 200577}
   m_CullTransparentMesh: 1
---- !u!114 &200554
+--- !u!114 &200580
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200551}
+  m_GameObject: {fileID: 200577}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8242,10 +8618,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200555
+--- !u!114 &200581
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200551}
+  m_GameObject: {fileID: 200577}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -8263,19 +8639,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200554}
+  m_TargetGraphic: {fileID: 200580}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200558
+--- !u!222 &200584
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200556}
+  m_GameObject: {fileID: 200582}
   m_CullTransparentMesh: 1
---- !u!114 &200559
+--- !u!114 &200585
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200556}
+  m_GameObject: {fileID: 200582}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8299,15 +8675,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "BACK TO MENU" 
---- !u!222 &200562
+--- !u!222 &200588
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200560}
+  m_GameObject: {fileID: 200586}
   m_CullTransparentMesh: 1
---- !u!114 &200563
+--- !u!114 &200589
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200560}
+  m_GameObject: {fileID: 200586}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8321,15 +8697,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200566
+--- !u!222 &200592
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200564}
+  m_GameObject: {fileID: 200590}
   m_CullTransparentMesh: 1
---- !u!114 &200567
+--- !u!114 &200593
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200564}
+  m_GameObject: {fileID: 200590}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8353,15 +8729,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "OPENING MULLIGAN (0–3)" 
---- !u!222 &200570
+--- !u!222 &200596
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200568}
+  m_GameObject: {fileID: 200594}
   m_CullTransparentMesh: 1
---- !u!114 &200571
+--- !u!114 &200597
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200568}
+  m_GameObject: {fileID: 200594}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8385,10 +8761,10 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Click 0–3 opening cards to replace, then click Confirm Mulligan." 
---- !u!114 &200574
+--- !u!114 &200600
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200572}
+  m_GameObject: {fileID: 200598}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
@@ -8405,15 +8781,15 @@ MonoBehaviour:
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
---- !u!222 &200577
+--- !u!222 &200603
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200575}
+  m_GameObject: {fileID: 200601}
   m_CullTransparentMesh: 1
---- !u!114 &200578
+--- !u!114 &200604
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200575}
+  m_GameObject: {fileID: 200601}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8427,10 +8803,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200579
+--- !u!114 &200605
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200575}
+  m_GameObject: {fileID: 200601}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -8448,19 +8824,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200578}
+  m_TargetGraphic: {fileID: 200604}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200582
+--- !u!222 &200608
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200580}
+  m_GameObject: {fileID: 200606}
   m_CullTransparentMesh: 1
---- !u!114 &200583
+--- !u!114 &200609
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200580}
+  m_GameObject: {fileID: 200606}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8484,15 +8860,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "CONFIRM MULLIGAN" 
---- !u!222 &200586
+--- !u!222 &200612
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200584}
+  m_GameObject: {fileID: 200610}
   m_CullTransparentMesh: 1
---- !u!114 &200587
+--- !u!114 &200613
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200584}
+  m_GameObject: {fileID: 200610}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8506,15 +8882,15 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!222 &200590
+--- !u!222 &200616
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200588}
+  m_GameObject: {fileID: 200614}
   m_CullTransparentMesh: 1
---- !u!114 &200591
+--- !u!114 &200617
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200588}
+  m_GameObject: {fileID: 200614}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8538,15 +8914,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "VICTORY!" 
---- !u!222 &200594
+--- !u!222 &200620
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200592}
+  m_GameObject: {fileID: 200618}
   m_CullTransparentMesh: 1
---- !u!114 &200595
+--- !u!114 &200621
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200592}
+  m_GameObject: {fileID: 200618}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8570,15 +8946,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "" 
---- !u!222 &200598
+--- !u!222 &200624
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200596}
+  m_GameObject: {fileID: 200622}
   m_CullTransparentMesh: 1
---- !u!114 &200599
+--- !u!114 &200625
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200596}
+  m_GameObject: {fileID: 200622}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8592,10 +8968,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200600
+--- !u!114 &200626
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200596}
+  m_GameObject: {fileID: 200622}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -8613,19 +8989,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200599}
+  m_TargetGraphic: {fileID: 200625}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200603
+--- !u!222 &200629
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200601}
+  m_GameObject: {fileID: 200627}
   m_CullTransparentMesh: 1
---- !u!114 &200604
+--- !u!114 &200630
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200601}
+  m_GameObject: {fileID: 200627}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8649,15 +9025,15 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "REMATCH" 
---- !u!222 &200607
+--- !u!222 &200633
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200605}
+  m_GameObject: {fileID: 200631}
   m_CullTransparentMesh: 1
---- !u!114 &200608
+--- !u!114 &200634
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200605}
+  m_GameObject: {fileID: 200631}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -8671,10 +9047,10 @@ MonoBehaviour:
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
---- !u!114 &200609
+--- !u!114 &200635
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200605}
+  m_GameObject: {fileID: 200631}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
@@ -8692,19 +9068,19 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 200608}
+  m_TargetGraphic: {fileID: 200634}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!222 &200612
+--- !u!222 &200638
 CanvasRenderer:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200610}
+  m_GameObject: {fileID: 200636}
   m_CullTransparentMesh: 1
---- !u!114 &200613
+--- !u!114 &200639
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_GameObject: {fileID: 200610}
+  m_GameObject: {fileID: 200636}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
@@ -8728,7 +9104,7 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "MAIN MENU" 
---- !u!114 &200614
+--- !u!114 &200640
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_GameObject: {fileID: 200000}
@@ -8771,51 +9147,56 @@ MonoBehaviour:
   _epOrbButton: {fileID: 200182}
   _attackEnemyLeaderButton: {fileID: 200200}
   _concedeButton: {fileID: 200218}
---- !u!114 &200615
+  _promptHumanForSoulcraft: 1
+  _soulcraftPromptPanel: {fileID: 200263}
+  _soulcraftPromptText: {fileID: 200270}
+  _soulcraftSpendButton: {fileID: 200275}
+  _soulcraftSkipButton: {fileID: 200284}
+--- !u!114 &200641
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_GameObject: {fileID: 200000}
   m_Enabled: 1
   m_Script: {fileID: 11500000, guid: a1e7c00a00004000800000000000000a, type: 3}
-  _matchController: {fileID: 200614}
+  _matchController: {fileID: 200640}
   _audioManager: {fileID: 200010}
-  _packRevealController: {fileID: 200437}
-  _packOddsDisclosureView: {fileID: 200436}
+  _packRevealController: {fileID: 200463}
+  _packOddsDisclosureView: {fileID: 200462}
   _cardViewPrefab: {fileID: 100061, guid: a1e7c006000040008000000000000006, type: 3}
-  _mainMenuPanel: {fileID: 200263}
-  _deckSelectPanel: {fileID: 200311}
-  _packOpeningPanel: {fileID: 200395}
-  _settingsPanel: {fileID: 200474}
-  _mulliganOverlayPanel: {fileID: 200560}
+  _mainMenuPanel: {fileID: 200289}
+  _deckSelectPanel: {fileID: 200337}
+  _packOpeningPanel: {fileID: 200421}
+  _settingsPanel: {fileID: 200500}
+  _mulliganOverlayPanel: {fileID: 200586}
   _matchTabletopPanel: {fileID: 200011}
-  _victoryDefeatOverlayPanel: {fileID: 200584}
-  _playVsAiButton: {fileID: 200279}
-  _deckSelectButton: {fileID: 200288}
-  _openPacksButton: {fileID: 200297}
-  _settingsButton: {fileID: 200306}
-  _selectSolaraButton: {fileID: 200323}
-  _selectUmbralButton: {fileID: 200332}
-  _selectSylvanButton: {fileID: 200341}
-  _selectPyroclastButton: {fileID: 200350}
-  _selectAstralButton: {fileID: 200359}
-  _cycleAiFactionButton: {fileID: 200372}
-  _deckStartMatchButton: {fileID: 200381}
-  _deckBackButton: {fileID: 200390}
-  _deckSummaryText: {fileID: 200367}
-  _aiFactionText: {fileID: 200376}
-  _openOnePackButton: {fileID: 200442}
-  _buyTenPacksMockButton: {fileID: 200451}
-  _toggleOddsButton: {fileID: 200460}
-  _packBackButton: {fileID: 200469}
-  _packWalletText: {fileID: 200406}
-  _masterVolumeSlider: {fileID: 200504}
-  _musicVolumeSlider: {fileID: 200527}
-  _sfxVolumeSlider: {fileID: 200550}
-  _settingsBackButton: {fileID: 200555}
-  _mulliganCardsContainer: {fileID: 200573}
-  _mulliganHintText: {fileID: 200571}
-  _confirmMulliganButton: {fileID: 200579}
-  _resultHeadlineText: {fileID: 200591}
-  _resultReasonText: {fileID: 200595}
-  _rematchButton: {fileID: 200600}
-  _resultMainMenuButton: {fileID: 200609}
+  _victoryDefeatOverlayPanel: {fileID: 200610}
+  _playVsAiButton: {fileID: 200305}
+  _deckSelectButton: {fileID: 200314}
+  _openPacksButton: {fileID: 200323}
+  _settingsButton: {fileID: 200332}
+  _selectSolaraButton: {fileID: 200349}
+  _selectUmbralButton: {fileID: 200358}
+  _selectSylvanButton: {fileID: 200367}
+  _selectPyroclastButton: {fileID: 200376}
+  _selectAstralButton: {fileID: 200385}
+  _cycleAiFactionButton: {fileID: 200398}
+  _deckStartMatchButton: {fileID: 200407}
+  _deckBackButton: {fileID: 200416}
+  _deckSummaryText: {fileID: 200393}
+  _aiFactionText: {fileID: 200402}
+  _openOnePackButton: {fileID: 200468}
+  _buyTenPacksMockButton: {fileID: 200477}
+  _toggleOddsButton: {fileID: 200486}
+  _packBackButton: {fileID: 200495}
+  _packWalletText: {fileID: 200432}
+  _masterVolumeSlider: {fileID: 200530}
+  _musicVolumeSlider: {fileID: 200553}
+  _sfxVolumeSlider: {fileID: 200576}
+  _settingsBackButton: {fileID: 200581}
+  _mulliganCardsContainer: {fileID: 200599}
+  _mulliganHintText: {fileID: 200597}
+  _confirmMulliganButton: {fileID: 200605}
+  _resultHeadlineText: {fileID: 200617}
+  _resultReasonText: {fileID: 200621}
+  _rematchButton: {fileID: 200626}
+  _resultMainMenuButton: {fileID: 200635}

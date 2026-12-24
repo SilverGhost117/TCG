@@ -47,6 +47,7 @@ namespace Aethercrown.Unity.Netcode
                 writer.Write(action.PrimaryTargetInstanceId);
                 writer.Write(action.SecondaryTargetInstanceId);
                 writer.Write(action.DiscardCardInstanceId);
+                writer.Write(action.SpendSoulChoice);
                 writer.Write(action.MulliganCardInstanceIds.Count);
                 for (int i = 0; i < action.MulliganCardInstanceIds.Count; i++)
                 {
@@ -80,6 +81,7 @@ namespace Aethercrown.Unity.Netcode
                 int primaryTarget = reader.ReadInt32();
                 int secondaryTarget = reader.ReadInt32();
                 int discardId = reader.ReadInt32();
+                bool spendSoulChoice = reader.ReadBoolean();
                 int mullCount = reader.ReadInt32();
                 int[] mullIds = mullCount > 0 ? new int[mullCount] : Array.Empty<int>();
                 for (int i = 0; i < mullCount; i++)
@@ -94,6 +96,7 @@ namespace Aethercrown.Unity.Netcode
                     primaryTarget,
                     secondaryTarget,
                     discardId,
+                    spendSoulChoice,
                     mullIds);
 
                 return new MatchCommandEnvelope(matchId, seq, playerSlot, action, expectedHash);
@@ -107,6 +110,7 @@ namespace Aethercrown.Unity.Netcode
             int primaryTarget,
             int secondaryTarget,
             int discardId,
+            bool spendSoulChoice,
             int[] mullIds)
         {
             switch (actionType)
@@ -114,9 +118,9 @@ namespace Aethercrown.Unity.Netcode
                 case PlayerActionType.SubmitMulligan:
                     return PlayerAction.SubmitMulligan(playerId, mullIds);
                 case PlayerActionType.PlayCard:
-                    return PlayerAction.PlayCard(playerId, sourceId, primaryTarget, secondaryTarget, discardId);
+                    return PlayerAction.PlayCard(playerId, sourceId, primaryTarget, secondaryTarget, discardId, spendSoulChoice);
                 case PlayerActionType.EvolveUnit:
-                    return PlayerAction.EvolveUnit(playerId, sourceId, primaryTarget, secondaryTarget);
+                    return PlayerAction.EvolveUnit(playerId, sourceId, primaryTarget, secondaryTarget, spendSoulChoice);
                 case PlayerActionType.DeclareAttack:
                     return PlayerAction.DeclareAttack(playerId, sourceId, primaryTarget);
                 case PlayerActionType.EndTurn:

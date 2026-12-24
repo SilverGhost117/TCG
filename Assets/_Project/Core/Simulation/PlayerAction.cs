@@ -56,6 +56,12 @@ namespace Aethercrown.Core.Simulation
         /// <summary>Gets the optional card InstanceId in Hand to discard for Discard(X) effects (-1 for deterministic fallback).</summary>
         public int DiscardCardInstanceId { get; }
 
+        /// <summary>
+        /// Gets whether the player elects to pay optional Soulcraft (<c>SpendSoul(X)</c>) gates triggered by this action.
+        /// Defaults to <c>true</c> for backwards compatibility with automated bots, replays, and BalanceSim.
+        /// </summary>
+        public bool SpendSoulChoice { get; }
+
         /// <summary>Gets the read-only list of opening hand InstanceIds selected to replace during Mulligan.</summary>
         public IReadOnlyList<int> MulliganCardInstanceIds { get; }
 
@@ -66,7 +72,8 @@ namespace Aethercrown.Core.Simulation
             int primaryTargetInstanceId,
             int secondaryTargetInstanceId,
             int discardCardInstanceId,
-            int[] mulliganCardInstanceIds)
+            int[] mulliganCardInstanceIds,
+            bool spendSoulChoice = true)
         {
             ActionType = actionType;
             PlayerId = playerId;
@@ -74,6 +81,7 @@ namespace Aethercrown.Core.Simulation
             PrimaryTargetInstanceId = primaryTargetInstanceId;
             SecondaryTargetInstanceId = secondaryTargetInstanceId;
             DiscardCardInstanceId = discardCardInstanceId;
+            SpendSoulChoice = spendSoulChoice;
             _mulliganCardInstanceIds = mulliganCardInstanceIds ?? Array.Empty<int>();
             MulliganCardInstanceIds = Array.AsReadOnly(_mulliganCardInstanceIds);
         }
@@ -102,7 +110,8 @@ namespace Aethercrown.Core.Simulation
                 NoTarget,
                 NoTarget,
                 NoTarget,
-                copy);
+                copy,
+                true);
         }
 
         /// <summary>Creates a <see cref="PlayerActionType.PlayCard"/> command.</summary>
@@ -111,7 +120,8 @@ namespace Aethercrown.Core.Simulation
             int cardInstanceId,
             int primaryTargetInstanceId = NoTarget,
             int secondaryTargetInstanceId = NoTarget,
-            int discardCardInstanceId = NoTarget)
+            int discardCardInstanceId = NoTarget,
+            bool spendSoulChoice = true)
         {
             return new PlayerAction(
                 PlayerActionType.PlayCard,
@@ -120,7 +130,8 @@ namespace Aethercrown.Core.Simulation
                 primaryTargetInstanceId,
                 secondaryTargetInstanceId,
                 discardCardInstanceId,
-                Array.Empty<int>());
+                Array.Empty<int>(),
+                spendSoulChoice);
         }
 
         /// <summary>Creates a manual <see cref="PlayerActionType.EvolveUnit"/> command.</summary>
@@ -128,7 +139,8 @@ namespace Aethercrown.Core.Simulation
             int playerId,
             int unitInstanceId,
             int primaryTargetInstanceId = NoTarget,
-            int secondaryTargetInstanceId = NoTarget)
+            int secondaryTargetInstanceId = NoTarget,
+            bool spendSoulChoice = true)
         {
             return new PlayerAction(
                 PlayerActionType.EvolveUnit,
@@ -137,7 +149,8 @@ namespace Aethercrown.Core.Simulation
                 primaryTargetInstanceId,
                 secondaryTargetInstanceId,
                 NoTarget,
-                Array.Empty<int>());
+                Array.Empty<int>(),
+                spendSoulChoice);
         }
 
         /// <summary>
@@ -153,7 +166,8 @@ namespace Aethercrown.Core.Simulation
                 targetInstanceId,
                 NoTarget,
                 NoTarget,
-                Array.Empty<int>());
+                Array.Empty<int>(),
+                true);
         }
 
         /// <summary>Creates a <see cref="PlayerActionType.EndTurn"/> command.</summary>
@@ -166,7 +180,8 @@ namespace Aethercrown.Core.Simulation
                 NoTarget,
                 NoTarget,
                 NoTarget,
-                Array.Empty<int>());
+                Array.Empty<int>(),
+                true);
         }
 
         /// <summary>Creates a <see cref="PlayerActionType.Concede"/> command.</summary>
@@ -179,7 +194,8 @@ namespace Aethercrown.Core.Simulation
                 NoTarget,
                 NoTarget,
                 NoTarget,
-                Array.Empty<int>());
+                Array.Empty<int>(),
+                true);
         }
     }
 }

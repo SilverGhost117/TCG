@@ -61,6 +61,46 @@ namespace Aethercrown.Core.Net
                 MixInt32(ref hash, t.DiscardCardInstanceId);
                 MixInt32(ref hash, t.PriorCardsPlayedThisTurn);
                 MixInt32(ref hash, t.ClauseOrderInBatch);
+                MixBool(ref hash, t.SpendSoulChoice);
+            }
+
+            return hash == 0UL ? 1UL : hash;
+        }
+
+        /// <summary>
+        /// Computes a deterministic 64-bit FNV-1a hash of a <see cref="MatchCommandEnvelope"/>,
+        /// covering MatchId, Seq, PlayerSlot, ExpectedStateHash, and all <see cref="PlayerAction"/> fields
+        /// including <see cref="PlayerAction.SpendSoulChoice"/> so PvP peers and replay logs stay 1:1.
+        /// </summary>
+        public static ulong ComputeEnvelopeHash(MatchCommandEnvelope envelope)
+        {
+            if (envelope == null)
+            {
+                return 0UL;
+            }
+
+            ulong hash = FnvOffsetBasis;
+            MixString(ref hash, envelope.MatchId);
+            MixInt32(ref hash, envelope.Seq);
+            MixInt32(ref hash, envelope.PlayerSlot);
+            MixUInt64(ref hash, envelope.ExpectedStateHash);
+
+            PlayerAction action = envelope.PlayerAction;
+            if (action != null)
+            {
+                MixInt32(ref hash, (int)action.ActionType);
+                MixInt32(ref hash, action.PlayerId);
+                MixInt32(ref hash, action.SourceInstanceId);
+                MixInt32(ref hash, action.PrimaryTargetInstanceId);
+                MixInt32(ref hash, action.SecondaryTargetInstanceId);
+                MixInt32(ref hash, action.DiscardCardInstanceId);
+                MixBool(ref hash, action.SpendSoulChoice);
+
+                MixInt32(ref hash, action.MulliganCardInstanceIds.Count);
+                for (int i = 0; i < action.MulliganCardInstanceIds.Count; i++)
+                {
+                    MixInt32(ref hash, action.MulliganCardInstanceIds[i]);
+                }
             }
 
             return hash == 0UL ? 1UL : hash;

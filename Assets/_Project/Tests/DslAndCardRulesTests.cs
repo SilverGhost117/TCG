@@ -530,6 +530,168 @@ namespace Aethercrown.Tests
             return count;
         }
 
+        [Test]
+        public void OptionalSpendSoul_AcceptDeclineAndUnaffordable_PreservesGatingAndEmitsTypedPayloads()
+        {
+            GameState state = _machine.CreateMatch(
+                _db,
+                Faction.Umbral,
+                TestDatabaseHelper.BuildFixedDeck("UMB_005", 40),
+                Faction.Solara,
+                TestDatabaseHelper.BuildFixedDeck("SOL_001", 40),
+                5150UL,
+                out _,
+                forcedFirstPlayerIndex: 0,
+                shuffleDecks: false);
+            _machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            _machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            state.Player0.MaxMana = 10;
+            state.Player0.CurrentMana = 10;
+            state.Player0.TurnNumber = 5;
+            state.Player0.CurrentEP = 2;
+
+            // Place an enemy target unit (7/7 SOL_010) on P1 board.
+            CardInstance enemyUnit = state.CreateCardInstance(1, _db.GetCard("SOL_010"), CardZone.Board);
+            enemyUnit.BoardSlotIndex = 0;
+            state.Player1.BoardInternal[0] = enemyUnit;
+
+            // 1. DECLINE Soulcraft on UMB_005 (OnPlay:DamageUnit(3)|OnPlay:SpendSoul(3);DamageLeader(3))
+            //    Must deal 3 to enemy unit, BANK Souls (plus +1 when spell enters Graveyard), and skip DamageLeader(3)!
+            state.Player0.SoulCount = 5;
+            CardInstance soulRend1 = state.Player0.Hand[0];
+            List<GameEvent> declineEvents = _machine.ExecuteAction(
+                state,
+                PlayerAction.PlayCard(0, soulRend1.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId, spendSoulChoice: false));
+
+            Assert.AreEqual(4, enemyUnit.CurrentHealth, "Independent DamageUnit(3) clause must still execute when Soulcraft is declined.");
+            Assert.AreEqual(20, state.Player1.LeaderHealth, "Chained DamageLeader(3) must abort when SpendSoul(3) is declined.");
+            Assert.AreEqual(6, state.Player0.SoulCount, "Souls must be banked (5 intact + 1 from resolved Spell entering Graveyard).");
+            EffectCommandResolvedEvent declineEvt = declineEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
+            Assert.IsFalse(declineEvt.GatePassed);
+            Assert.AreEqual(SpendSoulOutcome.Declined, declineEvt.SpendSoulOutcome);
+            Assert.AreEqual(3, declineEvt.SoulCost);
+
+            // 2. ACCEPT Soulcraft (default spendSoulChoice = true) on second UMB_005
+            //    Must spend 3 Souls, deal 3 to enemy unit AND 3 to enemy Leader!
+            CardInstance soulRend2 = state.Player0.Hand[0];
+            List<GameEvent> acceptEvents = _machine.ExecuteAction(
+                state,
+                PlayerAction.PlayCard(0, soulRend2.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId));
+
+            Assert.AreEqual(1, enemyUnit.CurrentHealth);
+            Assert.AreEqual(17, state.Player1.LeaderHealth, "Accepted SpendSoul(3) must execute chained DamageLeader(3).");
+            Assert.AreEqual(4, state.Player0.SoulCount, "6 - 3 spent + 1 resolved Spell = 4 Souls.");
+            EffectCommandResolvedEvent acceptEvt = acceptEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
+            Assert.IsTrue(acceptEvt.GatePassed);
+            Assert.AreEqual(SpendSoulOutcome.Accepted, acceptEvt.SpendSoulOutcome);
+            Assert.AreEqual(3, acceptEvt.SoulCost);
+
+            // 3. UNAFFORDABLE Soulcraft (SoulCount = 2 < 3, spendSoulChoice = true) -> aborts cleanly with Unaffordable outcome.
+            state.Player0.SoulCount = 2;
+            CardInstance soulRend3 = state.Player0.Hand[0];
+            List<GameEvent> unaffordableEvents = _machine.ExecuteAction(
+                state,
+                PlayerAction.PlayCard(0, soulRend3.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId, spendSoulChoice: true));
+
+            Assert.AreEqual(17, state.Player1.LeaderHealth, "Unaffordable SpendSoul(3) must abort DamageLeader(3).");
+            Assert.AreEqual(3, state.Player0.SoulCount, "2 intact + 1 resolved Spell = 3 Souls.");
+            EffectCommandResolvedEvent unaffordableEvt = unaffordableEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
+            Assert.IsFalse(unaffordableEvt.GatePassed);
+            Assert.AreEqual(SpendSoulOutcome.Unaffordable, unaffordableEvt.SpendSoulOutcome);
+            Assert.AreEqual(3, unaffordableEvt.SoulCost);
+
+            // 4. Optional SpendSoul on Manual Evolve: UMB_007 (OnEvolve:SpendSoul(4);DestroyUnit())
+            CardInstance enemyUnit2 = state.CreateCardInstance(1, _db.GetCard("SOL_010"), CardZone.Board);
+            enemyUnit2.BoardSlotIndex = 0;
+            state.Player1.BoardInternal[0] = enemyUnit2;
+
+            CardInstance harvester = state.CreateCardInstance(0, _db.GetCard("UMB_007"), CardZone.Board);
+            harvester.BoardSlotIndex = 0;
+            state.Player0.BoardInternal[0] = harvester;
+            state.Player0.SoulCount = 4;
+
+            // Decline on Evolve -> unit still evolves to 6/6 Bane+Rush, but banks all 4 Souls and leaves enemyUnit2 alive!
+            GameState acceptBranch = state.DeepClone();
+            List<GameEvent> evoDeclineEvents = _machine.ExecuteAction(
+                state,
+                PlayerAction.EvolveUnit(0, harvester.InstanceId, primaryTargetInstanceId: enemyUnit2.InstanceId, spendSoulChoice: false));
+
+            Assert.IsTrue(harvester.IsEvolved);
+            Assert.AreEqual(4, state.Player0.SoulCount);
+            Assert.AreEqual(CardZone.Board, enemyUnit2.CurrentZone);
+            Assert.IsTrue(evoDeclineEvents.OfType<EffectCommandResolvedEvent>().Any(e => e.CommandName == "SpendSoul" && e.SpendSoulOutcome == SpendSoulOutcome.Declined));
+
+            // Accept on cloned branch -> spends 4 Souls and destroys enemyUnit2!
+            List<GameEvent> evoAcceptEvents = _machine.ExecuteAction(
+                acceptBranch,
+                PlayerAction.EvolveUnit(0, harvester.InstanceId, primaryTargetInstanceId: enemyUnit2.InstanceId, spendSoulChoice: true));
+
+            Assert.AreEqual(0, acceptBranch.Player0.SoulCount);
+            Assert.IsNull(acceptBranch.Player1.Board[0]);
+            Assert.IsTrue(evoAcceptEvents.OfType<EffectCommandResolvedEvent>().Any(e => e.CommandName == "SpendSoul" && e.SpendSoulOutcome == SpendSoulOutcome.Accepted));
+        }
+
+        [Test]
+        public void OptionalSpendSoul_MidStackDeepCloneAndEnvelopeHash_PreserveExactDecisionParity()
+        {
+            GameState stateDecline = _machine.CreateMatch(
+                _db,
+                Faction.Umbral,
+                TestDatabaseHelper.BuildFixedDeck("UMB_005", 40),
+                Faction.Solara,
+                TestDatabaseHelper.BuildFixedDeck("SOL_001", 40),
+                8080UL,
+                out _,
+                forcedFirstPlayerIndex: 0,
+                shuffleDecks: false);
+            _machine.ExecuteAction(stateDecline, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            _machine.ExecuteAction(stateDecline, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            stateDecline.Player0.SoulCount = 6;
+            GameState stateAccept = stateDecline.DeepClone();
+
+            CardInstance spellDecline = stateDecline.Player0.Hand[0];
+            CardInstance spellAccept = stateAccept.Player0.Hand[0];
+
+            // Enqueue OnPlay triggers mid-stack BEFORE draining (one with false, one with true).
+            _machine.TriggerStack.EnqueueCardTriggers(stateDecline, spellDecline, TriggerType.OnPlay, false, spendSoulChoice: false);
+            _machine.TriggerStack.EnqueueCardTriggers(stateAccept, spellAccept, TriggerType.OnPlay, false, spendSoulChoice: true);
+
+            // Mid-stack DeepClone must preserve QueuedTrigger.SpendSoulChoice and identical GameStateHash!
+            GameState midStackClone = stateDecline.DeepClone();
+            ulong declineMidHash = Aethercrown.Core.Net.GameStateHasher.ComputeHash(stateDecline);
+            ulong cloneMidHash = Aethercrown.Core.Net.GameStateHasher.ComputeHash(midStackClone);
+            ulong acceptMidHash = Aethercrown.Core.Net.GameStateHasher.ComputeHash(stateAccept);
+
+            Assert.AreEqual(declineMidHash, cloneMidHash, "Mid-stack DeepClone must match pre-drain state hash.");
+            Assert.IsTrue(declineMidHash != acceptMidHash, "Mid-stack hash must distinguish QueuedTrigger.SpendSoulChoice.");
+
+            // Drain original and mid-stack clone -> 100% identical post-drain hash, SoulCount, LeaderHealth, and events!
+            var evtsOriginal = new List<GameEvent>();
+            var evtsClone = new List<GameEvent>();
+            _machine.TriggerStack.Drain(stateDecline, evtsOriginal);
+            _machine.TriggerStack.Drain(midStackClone, evtsClone);
+
+            Assert.AreEqual(
+                Aethercrown.Core.Net.GameStateHasher.ComputeHash(stateDecline),
+                Aethercrown.Core.Net.GameStateHasher.ComputeHash(midStackClone));
+            Assert.AreEqual(6, stateDecline.Player0.SoulCount);
+            Assert.AreEqual(6, midStackClone.Player0.SoulCount);
+            Assert.AreEqual(evtsOriginal.Count, evtsClone.Count);
+            Assert.AreEqual(
+                evtsOriginal.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul").SpendSoulOutcome,
+                evtsClone.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul").SpendSoulOutcome);
+
+            // MatchCommandEnvelope.EnvelopeHash must distinguish accept vs. decline for the same PlayCard / EvolveUnit!
+            var envAccept = new Aethercrown.Core.Net.MatchCommandEnvelope(
+                "M_SOUL", 1, 0, PlayerAction.PlayCard(0, spellDecline.InstanceId, spendSoulChoice: true), declineMidHash);
+            var envDecline = new Aethercrown.Core.Net.MatchCommandEnvelope(
+                "M_SOUL", 1, 0, PlayerAction.PlayCard(0, spellDecline.InstanceId, spendSoulChoice: false), declineMidHash);
+
+            Assert.IsTrue(envAccept.EnvelopeHash != envDecline.EnvelopeHash);
+        }
+
         private static void CollectCommands(EffectClause[] clauses, HashSet<EffectCommandType> seen)
         {
             for (int i = 0; i < clauses.Length; i++)
