@@ -250,6 +250,56 @@ namespace Aethercrown.Unity.Tabletop
         }
 
         /// <summary>
+        /// Triggers pack-opening foil and aura reveal emphasis for high-rarity pulls (Epic/Legendary)
+        /// without altering the card's Base printed stats or rules text.
+        /// </summary>
+        public void PlayPackPullReveal(Rarity pulledRarity)
+        {
+            EnsureRuntimeFoilMaterial();
+
+            if (pulledRarity == Rarity.Legendary)
+            {
+                if (_runtimeFoilMaterial != null)
+                {
+                    _runtimeFoilMaterial.SetFloat(RarityTierPropertyId, (float)(int)Rarity.Legendary);
+                    _runtimeFoilMaterial.SetFloat(EvoGlowPropertyId, 0.85f);
+                    _runtimeFoilMaterial.SetVector(HoloTiltPropertyId, new Vector4(0.35f, 0.25f, 0f, 0f));
+                }
+
+                if (_legendarySparkleOverlay != null)
+                {
+                    _legendarySparkleOverlay.gameObject.SetActive(true);
+                }
+
+                if (_evolvedAuraImage != null)
+                {
+                    _evolvedAuraImage.color = _evolvedAuraColor;
+                    _evolvedAuraImage.gameObject.SetActive(true);
+                }
+
+                if (_frameTrimImage != null)
+                {
+                    _frameTrimImage.color = _ascendedGoldTrimColor;
+                }
+            }
+            else if (pulledRarity == Rarity.Epic)
+            {
+                if (_runtimeFoilMaterial != null)
+                {
+                    _runtimeFoilMaterial.SetFloat(RarityTierPropertyId, (float)(int)Rarity.Epic);
+                    _runtimeFoilMaterial.SetFloat(EvoGlowPropertyId, 0.35f);
+                    _runtimeFoilMaterial.SetVector(HoloTiltPropertyId, new Vector4(0.25f, -0.20f, 0f, 0f));
+                }
+
+                if (_evolvedAuraImage != null)
+                {
+                    _evolvedAuraImage.color = new Color(0.68f, 0.35f, 1.0f, 0.65f);
+                    _evolvedAuraImage.gameObject.SetActive(true);
+                }
+            }
+        }
+
+        /// <summary>
         /// Loads the Evolved sprite (&lt;ArtAssetPath&gt;_evo) when Evolved, falling back to Base ArtAssetPath
         /// if the Evolved portrait asset has not yet been authored.
         /// </summary>
