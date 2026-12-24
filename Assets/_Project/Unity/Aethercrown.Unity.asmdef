@@ -2,7 +2,8 @@
     "name": "Aethercrown.Unity",
     "rootNamespace": "Aethercrown.Unity",
     "references": [
-        "Aethercrown.Core"
+        "Aethercrown.Core",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
