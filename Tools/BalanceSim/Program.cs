@@ -33,15 +33,19 @@ namespace Aethercrown.BalanceSim
             {
                 return PackMonteCarlo.Run(args);
             }
+            if (mode == "archetypes")
+            {
+                return ArchetypeSim.Run(args);
+            }
             if (mode != "balance")
             {
-                Console.Error.WriteLine("Usage: BalanceSim [balance|pack-montecarlo] [options]");
+                Console.Error.WriteLine("Usage: BalanceSim [balance|archetypes|pack-montecarlo] [options]");
                 return 2;
             }
             return RunBalance(args);
         }
 
-        private static string GetArg(string[] args, string name, string fallback)
+        internal static string GetArg(string[] args, string name, string fallback)
         {
             for (int i = 0; i + 1 < args.Length; i++)
             {
@@ -116,7 +120,7 @@ namespace Aethercrown.BalanceSim
             return 0;
         }
 
-        private static string FindRepoFile(string relative)
+        internal static string FindRepoFile(string relative)
         {
             // Walk up from the working directory and from the binary location.
             string[] starts = { Directory.GetCurrentDirectory(), AppContext.BaseDirectory };
@@ -164,7 +168,7 @@ namespace Aethercrown.BalanceSim
             public int ActionCapHits;
         }
 
-        private static MatchOutcome PlayMatch(TurnPhaseMachine machine, CardDatabase db,
+        internal static MatchOutcome PlayMatch(TurnPhaseMachine machine, CardDatabase db,
             Faction factionA, List<string> deckA, Faction factionB, List<string> deckB,
             bool aGoesFirst, ulong seed)
         {
@@ -265,6 +269,7 @@ namespace Aethercrown.BalanceSim
                 if (candidate.ActionType == PlayerActionType.PlayCard) score += 0.05;
                 if (candidate.ActionType == PlayerActionType.EvolveUnit) score += 0.04;
                 if (candidate.ActionType == PlayerActionType.DeclareAttack) score += 0.30;
+                score -= SpendSoulPenalty(state, me, candidate);
                 if (score > bestScore + 1e-9)
                 {
                     bestScore = score;
@@ -278,6 +283,55 @@ namespace Aethercrown.BalanceSim
                 return PlayerAction.EndTurn(me);
             }
             return best;
+        }
+
+        /// <summary>
+        /// Skill rule for Soulcraft: do not burn Souls on a small payoff when
+        /// they are being saved for a bigger one. Penalizes paying a gate when
+        /// (a) a larger SpendSoul payoff is in hand (or on a board unit's
+        /// Evolution) and paying now would leave it unaffordable, or
+        /// (b) the payoff is face damage only, the enemy Leader is healthy,
+        /// and it is early — that damage is a finisher, not tempo.
+        /// Lethal lines are never penalized (Evaluate already scores them
+        /// as wins), and surplus Souls (7+) are free to spend.
+        /// </summary>
+        private static double SpendSoulPenalty(GameState state, int me, PlayerAction candidate)
+        {
+            if (!candidate.SpendSoulChoice) return 0;
+            PlayerState mine = state.GetPlayer(me);
+            if (mine.SoulCount >= 7) return 0;
+            string script = null;
+            foreach (CardInstance c in mine.Hand)
+                if (c.InstanceId == candidate.SourceInstanceId)
+                    script = string.Join("|", c.Definition.BaseEffectScripts);
+            if (script == null)
+                foreach (CardInstance c in mine.Board)
+                    if (c != null && c.InstanceId == candidate.SourceInstanceId)
+                        script = string.Join("|", c.Definition.EvoEffectScripts);
+            if (script == null) return 0;
+            int cost = SpendSoulCost(script);
+            if (cost == 0 || mine.SoulCount < cost) return 0;
+
+            double penalty = 0;
+            int remaining = mine.SoulCount - cost;
+            foreach (CardInstance c in mine.Hand)
+            {
+                if (c.InstanceId == candidate.SourceInstanceId) continue;
+                int bigger = SpendSoulCost(string.Join("|", c.Definition.BaseEffectScripts));
+                if (bigger > cost && remaining < bigger) penalty = Math.Max(penalty, 2.5);
+            }
+            foreach (CardInstance c in mine.Board)
+            {
+                if (c == null || c.IsEvolved || c.InstanceId == candidate.SourceInstanceId) continue;
+                int bigger = SpendSoulCost(string.Join("|", c.Definition.EvoEffectScripts));
+                if (bigger > cost && remaining < bigger) penalty = Math.Max(penalty, 2.5);
+            }
+            bool faceOnly = script.Contains("DamageLeader(")
+                            && !script.Contains("DestroyUnit(")
+                            && !script.Contains("Draw(");
+            if (faceOnly && state.GetOpponent(me).LeaderHealth > 12 && mine.TurnNumber < 6)
+                penalty = Math.Max(penalty, 3.0);
+            return penalty;
         }
 
         private static double EvaluateAfter(TurnPhaseMachine machine, GameState state,
@@ -305,7 +359,7 @@ namespace Aethercrown.BalanceSim
             score += (mine.Deck.Count - theirs.Deck.Count) * 0.05;
             score += (mine.MaxMana - theirs.MaxMana) * 1.5;
             score += (mine.CurrentEP - theirs.CurrentEP) * 1.0;
-            score += (mine.SoulCount - theirs.SoulCount) * 0.3;
+            score += SoulValue(mine.SoulCount) - SoulValue(theirs.SoulCount);
             int enemyAttack = 0, myAttack = 0;
             foreach (CardInstance c in theirs.Board)
                 if (c != null && c.Definition.CardType == CardType.Unit) enemyAttack += c.CurrentAttack;
@@ -314,6 +368,21 @@ namespace Aethercrown.BalanceSim
             if (enemyAttack >= mine.LeaderHealth) score -= 15; // respect lethal on board
             if (myAttack >= theirs.LeaderHealth) score += 6;
             return score;
+        }
+
+        /// <summary>
+        /// Option value of banked Souls. The first three unlock the 3-Soul
+        /// payoffs (Soul Rend, Requiem of Ashes), the fourth unlocks Grim
+        /// Harvester's Destroy, and value falls off once every gate is
+        /// already affordable — surplus Souls should be spent, not hoarded.
+        /// </summary>
+        private static double SoulValue(int souls)
+        {
+            double[] marginal = { 1.0, 1.0, 1.0, 1.4, 0.6, 0.6 };
+            double v = 0;
+            for (int i = 0; i < souls; i++)
+                v += i < marginal.Length ? marginal[i] : 0.2;
+            return v;
         }
 
         private static double BoardValue(PlayerState p)
@@ -360,8 +429,12 @@ namespace Aethercrown.BalanceSim
                 }
                 foreach (int[] targets in TargetVariants(script, state, me, card.InstanceId))
                 {
-                    var a = PlayerAction.PlayCard(me, card.InstanceId, targets[0], targets[1], discardId);
-                    if (machine.ValidateAction(state, a).IsValid) actions.Add(a);
+                    foreach (bool spend in SoulChoices(script, mine))
+                    {
+                        var a = PlayerAction.PlayCard(me, card.InstanceId, targets[0], targets[1],
+                            discardId, spend);
+                        if (machine.ValidateAction(state, a).IsValid) actions.Add(a);
+                    }
                 }
             }
 
@@ -372,8 +445,11 @@ namespace Aethercrown.BalanceSim
                 string script = string.Join("|", unit.Definition.EvoEffectScripts);
                 foreach (int[] targets in TargetVariants(script, state, me, unit.InstanceId))
                 {
-                    var a = PlayerAction.EvolveUnit(me, unit.InstanceId, targets[0], targets[1]);
-                    if (machine.ValidateAction(state, a).IsValid) actions.Add(a);
+                    foreach (bool spend in SoulChoices(script, mine))
+                    {
+                        var a = PlayerAction.EvolveUnit(me, unit.InstanceId, targets[0], targets[1], spend);
+                        if (machine.ValidateAction(state, a).IsValid) actions.Add(a);
+                    }
                 }
             }
 
@@ -391,6 +467,42 @@ namespace Aethercrown.BalanceSim
                 }
             }
             return actions;
+        }
+
+        /// <summary>
+        /// Soulcraft is optional in Core (PlayerAction.SpendSoulChoice): when a
+        /// script has a SpendSoul gate the bot can afford, try both paying it
+        /// (tempo / finisher now) and holding the Souls (bigger payoff later).
+        /// The position score plus SpendSoulPenalty decides.
+        /// </summary>
+        private static IEnumerable<bool> SoulChoices(string script, PlayerState mine)
+        {
+            int cost = SpendSoulCost(script);
+            if (cost > 0 && mine.SoulCount >= cost)
+            {
+                yield return true;
+                yield return false;
+            }
+            else
+            {
+                yield return true; // no affordable gate: choice is moot
+            }
+        }
+
+        /// <summary>Largest SpendSoul(n) gate in a script, or 0 if none.</summary>
+        internal static int SpendSoulCost(string script)
+        {
+            int best = 0, at = 0;
+            while ((at = script.IndexOf("SpendSoul(", at, StringComparison.Ordinal)) >= 0)
+            {
+                int start = at + "SpendSoul(".Length;
+                int end = script.IndexOf(')', start);
+                if (end > start && int.TryParse(script.Substring(start, end - start),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out int n))
+                    best = Math.Max(best, n);
+                at = start;
+            }
+            return best;
         }
 
         /// <summary>Returns (primary, secondary) target pairs worth trying for a script.</summary>
