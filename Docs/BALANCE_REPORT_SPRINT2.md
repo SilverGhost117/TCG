@@ -86,3 +86,47 @@ Explicitly **not** proposed: EP/unlock changes (P1/P2 is at parity), `SYL_006`/`
 1. Apply the six CSV changes above; re-run both seeds; target every faction inside 45–55%.
 2. Add a second bot policy (e.g. lower Leader-damage weight, Relic-aware valuation) as a sensitivity check before any larger tuning — Umbral and Solara are the factions most likely to be underrated by this bot.
 3. Human playtest `AST_005` and the Soulcraft-choice question, which this bot cannot evaluate.
+
+---
+
+## Addendum: tuning applied — before/after (2,500 matches, same matrix)
+
+The six proposals above were applied to `Docs/CARD_DATABASE.csv` (exactly six
+rows changed; schema audit clean, 65 rows, RFC 4180 quoting preserved; zero
+engine rule changes) and the identical run was repeated:
+`dotnet run --project Tools/BalanceSim -- balance --matches-per-cell 100 --seed 20261224`,
+plus the `777001` replication. Before/after below combines both seeds
+(5,000 matches each side; per-seed P1 was 50.0%/49.4% before, 51.6%/48.4% after).
+
+| Metric | Before | After | Change |
+| :--- | :---: | :---: | :---: |
+| **P1 (first player) win rate** | 49.7% | **50.0%** | +0.3 — inside the 47–53% target band |
+| Astral | 68.7% | 63.4% | −5.4 |
+| Pyroclast | 58.0% | 55.8% | −2.2 |
+| Sylvan | 52.0% | 51.2% | −0.8 |
+| Solara | 40.8% | 48.8% | **+8.0** |
+| Umbral | 30.6% | 31.0% | +0.3 |
+| Faction spread (max − min) | 38.1 pts | 32.4 pts | −5.7 |
+| Avg game length | 13.3 player-turns | 13.3 player-turns | — |
+
+### Reading the result
+
+- **P1/P2 held.** 51.6% on the primary seed, 50.0% combined — comfortably
+  inside the 47–53% band. The tuning did not disturb turn-order balance.
+- **Solara is fixed** (40.8% → 48.8%). `SOL_003` Aegis Initiate at 1 Attack
+  (37.7% → 48.4% win when played, primary seed) did most of the work;
+  `SOL_008` Banner improved but remains weak (18.1% → 25.0%).
+- **Astral came down but is still the outlier** (63.4%). `AST_006` remains at
+  69.1% win when played and `AST_009` at 72.8%; the next Astral lever, if
+  needed, is `AST_006` ManaCost 4→5 rather than further effect trimming.
+- **Umbral did not move** (30.6% → 31.0%, within noise). The two buffs were
+  too small to matter: `UMB_003` Grave Lantern is still the worst card in the
+  set (29.3% win when played) because an extra Soul tick has little value
+  while Soulcraft auto-spends, and `UMB_004`'s extra Health only nudged it
+  (34.7% → 36.7%). Umbral needs a structural answer, not stat points:
+  settle the Soulcraft-choice question in Core/UX first, then re-measure
+  before buffing further. If a CSV-only lever is required before that,
+  candidates are `UMB_002` Crimson Thrall losing its self-damage and
+  `UMB_005` Soul Rend's Soulcraft cost 3→2 — proposed here, not applied.
+- Sylvan and Pyroclast stayed in or near the healthy band with no direct
+  changes, as expected.
