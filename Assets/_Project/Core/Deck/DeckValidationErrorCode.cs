@@ -21,6 +21,9 @@ namespace Aethercrown.Core.Deck
         IllegalFaction = 4,
 
         /// <summary>Deck contains more than 3 copies of a unique CardId.</summary>
-        CopyLimitExceeded = 5
+        CopyLimitExceeded = 5,
+
+        /// <summary>Deck includes a card outside the active seasonal set-rotation allowlist or on the banlist.</summary>
+        CardNotInAllowedSet = 6
     }
 }

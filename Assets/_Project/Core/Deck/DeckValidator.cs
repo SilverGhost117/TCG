@@ -43,6 +43,19 @@ namespace Aethercrown.Core.Deck
             IReadOnlyList<string> cardIds,
             CardDatabase database)
         {
+            return Validate(mainFaction, cardIds, database, null);
+        }
+
+        /// <summary>
+        /// Validates a deck specified by <paramref name="cardIds"/> against <paramref name="database"/>
+        /// and an optional seasonal <paramref name="setAllowlist"/>.
+        /// </summary>
+        public static DeckValidationResult Validate(
+            Faction mainFaction,
+            IReadOnlyList<string> cardIds,
+            CardDatabase database,
+            CardSetAllowlist setAllowlist)
+        {
             if (cardIds == null)
             {
                 throw new ArgumentNullException(nameof(cardIds));
@@ -83,7 +96,7 @@ namespace Aethercrown.Core.Deck
                 resolvedCards.Add(card);
             }
 
-            ValidateResolvedCards(mainFaction, mainFactionValid, resolvedCards, errors);
+            ValidateResolvedCards(mainFaction, mainFactionValid, resolvedCards, setAllowlist, errors);
             return new DeckValidationResult(errors);
         }
 
@@ -93,6 +106,18 @@ namespace Aethercrown.Core.Deck
         public static DeckValidationResult Validate(
             Faction mainFaction,
             IReadOnlyList<CardData> cards)
+        {
+            return Validate(mainFaction, cards, null);
+        }
+
+        /// <summary>
+        /// Validates a deck specified directly as <see cref="CardData"/> entries against an optional
+        /// seasonal <paramref name="setAllowlist"/>.
+        /// </summary>
+        public static DeckValidationResult Validate(
+            Faction mainFaction,
+            IReadOnlyList<CardData> cards,
+            CardSetAllowlist setAllowlist)
         {
             if (cards == null)
             {
@@ -126,7 +151,7 @@ namespace Aethercrown.Core.Deck
                 nonNullCards.Add(card);
             }
 
-            ValidateResolvedCards(mainFaction, mainFactionValid, nonNullCards, errors);
+            ValidateResolvedCards(mainFaction, mainFactionValid, nonNullCards, setAllowlist, errors);
             return new DeckValidationResult(errors);
         }
 
@@ -166,6 +191,7 @@ namespace Aethercrown.Core.Deck
             Faction mainFaction,
             bool mainFactionValid,
             List<CardData> cards,
+            CardSetAllowlist setAllowlist,
             List<DeckValidationError> errors)
         {
             var copyCounts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -228,6 +254,19 @@ namespace Aethercrown.Core.Deck
                             card.Rarity,
                             copies,
                             DeckRules.MaxCopiesPerCard)));
+                }
+
+                if (setAllowlist != null && !setAllowlist.IsCardAllowed(card.CardId))
+                {
+                    errors.Add(new DeckValidationError(
+                        DeckValidationErrorCode.CardNotInAllowedSet,
+                        card.CardId,
+                        string.Format(
+                            CultureInfo.InvariantCulture,
+                            "Card '{0}' is not legal in format '{1}' for season '{2}'.",
+                            card.CardId,
+                            setAllowlist.FormatId,
+                            setAllowlist.SeasonId)));
                 }
             }
         }
