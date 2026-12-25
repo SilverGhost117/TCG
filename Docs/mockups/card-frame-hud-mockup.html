@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Aethercrown — Card Frame & HUD Mockup</title>
+<style>
+body{background:#14161c;color:#f5efe2;font-family:Georgia,serif;margin:24px}
+h2{font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:#c9b98a}
+.row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:28px}
+.card{width:190px;height:253px;position:relative;padding:10px;box-sizing:border-box;
+ display:flex;flex-direction:column;justify-content:space-between}
+.crest{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:30px;
+ text-shadow:0 2px 6px #000;z-index:2}
+.mana{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;
+ border:2px solid #0008;z-index:2}
+.name{text-align:center;font-weight:bold;font-size:15px;margin-top:14px;
+ text-shadow:0 1px 4px #000}
+.art{flex:1;display:flex;align-items:center;justify-content:center;font-size:52px;opacity:.9}
+.scrim{background:linear-gradient(transparent,rgba(10,10,14,.92) 30%);
+ margin:0 -10px -10px;padding:18px 12px 10px;font-size:12px;line-height:1.35}
+.type{font-style:italic;color:#d8cfae;border-bottom:1px solid #fff3;padding-bottom:3px}
+.stats{display:flex;justify-content:space-between;margin-top:6px}
+.atk,.hp{width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+ font-weight:bold;font-size:17px;color:#fff;border:2px solid #0009}
+.atk{background:#3a3f4a;clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%)}
+.hp{background:#7a1f24;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.sol{background:linear-gradient(160deg,#8a6a1f,#d9b45b 40%,#3d5a80);
+ clip-path:polygon(0 12%,15% 3%,50% 0,85% 3%,100% 12%,100% 100%,0 100%)}
+.umb{background:linear-gradient(160deg,#241433,#4b2a6b 45%,#0e3a3a);
+ clip-path:polygon(50% 0,88% 6%,100% 14%,96% 100%,4% 100%,0 14%,12% 6%)}
+.syl{background:linear-gradient(160deg,#123d24,#1f6b3a 45%,#8a6a1f);
+ border-radius:46% 54% 52% 48%/8% 8% 6% 6%}
+.pyr{background:linear-gradient(160deg,#1a1a1a,#5c1610 55%,#b34700);
+ clip-path:polygon(4% 6%,22% 0,45% 5%,70% 0,96% 7%,100% 30%,97% 100%,60% 96%,30% 100%,0 97%,2% 40%)}
+.ast{background:linear-gradient(160deg,#0d1b3d,#1d3a7a 50%,#4b2a6b);
+ clip-path:polygon(12% 0,88% 0,100% 9%,100% 91%,88% 100%,12% 100%,0 91%,0 9%)}
+.neu{background:linear-gradient(160deg,#3c4148,#5a5348 55%,#8a7a5a);border-radius:14px}
+.evo{outline:3px solid #ffe9a8;outline-offset:-7px}
+.crown{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font-size:26px;color:#ffe9a8}
+.aura{width:210px;height:36px;margin:-8px auto 0;border-radius:50%;
+ background:radial-gradient(ellipse,#ffd76a88,transparent 70%)}
+.hud{position:relative;width:960px;height:540px;background:#1c1f27;border:2px solid #444;
+ font-family:Arial,sans-serif;font-size:12px}
+.hud div{position:absolute;border:1px dashed #8a7a5a88;padding:4px;box-sizing:border-box;text-align:center}
+.slot{width:84px;height:112px;background:#262a35}
+</style></head><body>
+<h2>Faction frames — silhouette + color + crest</h2>
+<div class="row">
+ <div class="card sol"><div class="crest">☀️</div><div class="mana" style="background:#d9a521">3</div>
+  <div class="name">Dawnblade Captain</div><div class="art">🛡️</div>
+  <div class="scrim"><div class="type">Unit — Dawnblade ⚔</div><b>Ward.</b> On Play: Summon a 1/1 Sun Squire.
+  <div class="stats"><span class="atk">2</span><span class="hp">3</span></div></div></div>
+ <div class="card umb"><div class="crest">🌙</div><div class="mana" style="background:#5b2a86">4</div>
+  <div class="name">Crimson Duchess</div><div class="art">🍷</div>
+  <div class="scrim"><div class="type">Unit — Crimson Court ♛</div>On Play: Deal <b>1</b> damage to your Leader. Draw 1.
+  <div class="stats"><span class="atk">4</span><span class="hp">4</span></div></div></div>
+ <div class="card syl"><div class="crest">🌿</div><div class="mana" style="background:#1f7a3a">4</div>
+  <div class="name">Thornweaver Adept</div><div class="art">🌱</div>
+  <div class="scrim"><div class="type">Unit — Thornweaver ♧</div>On Play: Deal <b>2</b> damage to an enemy unit.
+  <div class="stats"><span class="atk">3</span><span class="hp">3</span></div></div></div>
+ <div class="card pyr"><div class="crest">🔥</div><div class="mana" style="background:#b34700">8</div>
+  <div class="name">Ignivar Apex Dragon</div><div class="art">🐉</div>
+  <div class="scrim"><div class="type">Unit — Cinderwing ♨</div><b>Haste.</b> On Play: Deal <b>2</b> to all enemy units.
+  <div class="stats"><span class="atk">7</span><span class="hp">6</span></div></div></div>
+ <div class="card ast"><div class="crest">🪐</div><div class="mana" style="background:#1d4a9a">5</div>
+  <div class="name">Chrono Warden</div><div class="art">⏳</div>
+  <div class="scrim"><div class="type">Unit — Chrono Spire ⌛</div><b>Ward.</b> On Play: Return an enemy unit to hand.
+  <div class="stats"><span class="atk">3</span><span class="hp">4</span></div></div></div>
+ <div class="card neu"><div class="crest">◆</div><div class="mana" style="background:#6b6250">4</div>
+  <div class="name">Ascension Rite</div><div class="art">🗼</div>
+  <div class="scrim"><div class="type">Spell — Neutral</div>Evolve an allied unit for free.
+  <div class="stats"><span></span><span></span></div></div></div>
+</div>
+<h2>Evolved state — crown notch + white-gold rim + slot aura</h2>
+<div class="row"><div>
+ <div class="card umb evo"><div class="crown">♛♛♛</div><div class="crest">🌙</div>
+  <div class="mana" style="background:#5b2a86">4</div>
+  <div class="name">Crimson Duchess ✦</div><div class="art">🍷</div>
+  <div class="scrim"><div class="type">Unit — Crimson Court ♛</div><b>Drain.</b> On Evolve: Deal <b>3</b> damage to an enemy unit.
+  <div class="stats"><span class="atk" style="outline:2px solid #ffe9a8">5⌃</span>
+  <span class="hp" style="outline:2px solid #ffe9a8">5⌃</span></div></div></div>
+ <div class="aura"></div></div></div>
+<h2>HUD wireframe — 1920×1080 (shown at 50%)</h2>
+<div class="hud">
+ <div style="left:12px;top:12px;width:90px;height:70px">Enemy Hero<br>♥ 20<br>EP ●●○ 🔒T5</div>
+ <div style="left:330px;top:12px;width:300px;height:44px">Enemy hand (backs) ×5</div>
+ <div style="right:12px;top:12px;width:110px;height:44px">Enemy Mana 4/6</div>
+ <div style="right:12px;top:64px;width:110px;height:60px">Deck 31 · GY 9<br>Soul 🔥 2</div>
+ <div class="slot" style="left:240px;top:120px">slot</div><div class="slot" style="left:340px;top:120px">slot</div>
+ <div class="slot" style="left:440px;top:120px">slot</div><div class="slot" style="left:540px;top:120px">slot</div>
+ <div class="slot" style="left:640px;top:120px">slot</div>
+ <div style="left:200px;top:248px;width:560px;border:none;border-top:1px solid #8a7a5a">battle line</div>
+ <div style="right:12px;top:240px;width:110px;height:40px;background:#8a6a1f;color:#000;font-weight:bold">END TURN</div>
+ <div class="slot" style="left:240px;top:290px">slot</div><div class="slot" style="left:340px;top:290px">slot</div>
+ <div class="slot" style="left:440px;top:290px">slot ✦aura</div><div class="slot" style="left:540px;top:290px">slot</div>
+ <div class="slot" style="left:640px;top:290px">slot</div>
+ <div style="left:12px;bottom:12px;width:110px;height:80px">Hero ♥ 20<br>EP ●●<br>Soul 🔥 4</div>
+ <div style="left:134px;bottom:12px;width:150px;height:44px">Mana ◆◆◆◇◇ 3/5</div>
+ <div style="left:330px;bottom:12px;width:300px;height:64px">Hand fan (hover = inspect)</div>
+ <div style="right:12px;bottom:12px;width:110px;height:60px">Deck 28 · GY 12<br>timer ring</div>
+</div>
+<p style="color:#999;font-size:12px">Concept mockup for Docs/CARD_FRAME_AND_HUD_SPEC.md — silhouettes via CSS clip-path; final frames are painted sprites.</p>
+</body></html>
