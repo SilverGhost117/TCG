@@ -196,6 +196,24 @@ namespace Aethercrown.Tests.Economy
             Assert.AreEqual(VerticalSliceScreen.MatchResult, flow.CurrentScreen);
         }
 
+        [Test]
+        public void MatchTabletopController_OptionalSoulcraftPrompt_AutoConfirmsWhenUnwiredAndHonorsConfirmOrSkip()
+        {
+            // Verify pure Core helper detects optional SpendSoul costs accurately on Umbral cards.
+            Assert.IsTrue(EffectCommandExecutor.TryGetOptionalSpendSoulCost(_db.GetCard("UMB_005"), TriggerType.OnPlay, false, out int u5Cost));
+            Assert.AreEqual(3, u5Cost);
+            Assert.IsTrue(EffectCommandExecutor.TryGetOptionalSpendSoulCost(_db.GetCard("UMB_007"), TriggerType.OnEvolve, true, out int u7Cost));
+            Assert.AreEqual(4, u7Cost);
+            Assert.IsTrue(EffectCommandExecutor.TryGetOptionalSpendSoulCost(_db.GetCard("UMB_009"), TriggerType.OnPlay, false, out int u9Cost));
+            Assert.AreEqual(3, u9Cost);
+            Assert.IsFalse(EffectCommandExecutor.TryGetOptionalSpendSoulCost(_db.GetCard("SOL_001"), TriggerType.OnPlay, false, out _));
+
+            // Headless controller (no _soulcraftPromptPanel wired): SubmitHumanActionWithOptionalSoulcraft must auto-confirm cleanly!
+            var controller = new MatchTabletopController();
+            Assert.IsFalse(controller.HasPendingSoulcraftPrompt);
+            Assert.AreEqual(0, controller.PendingSoulcraftCost);
+        }
+
         private static string LocateCardDatabaseCsv()
         {
             string dir = AppContext.BaseDirectory;

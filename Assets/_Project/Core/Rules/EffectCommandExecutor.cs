@@ -66,6 +66,46 @@ namespace Aethercrown.Core.Rules
         }
 
         /// <summary>
+        /// Inspects <paramref name="card"/>'s active state (<c>GetState(isEvolved)</c>) for a matching
+        /// <paramref name="triggerType"/> clause containing <c>SpendSoul(amount)</c>.
+        /// Returns <c>true</c> and outputs the Soul cost if an optional Soulcraft gate exists.
+        /// </summary>
+        public static bool TryGetOptionalSpendSoulCost(
+            CardData card,
+            TriggerType triggerType,
+            bool isEvolved,
+            out int soulCost)
+        {
+            soulCost = 0;
+            if (card == null)
+            {
+                return false;
+            }
+
+            IReadOnlyList<string> scripts = card.GetState(isEvolved).EffectScripts;
+            for (int i = 0; i < scripts.Count; i++)
+            {
+                string rawClause = scripts[i];
+                if (!EffectScriptParser.ClauseMatchesTrigger(rawClause, triggerType))
+                {
+                    continue;
+                }
+
+                EffectClause parsed = EffectScriptParser.ParseClause(rawClause);
+                for (int c = 0; c < parsed.Commands.Count; c++)
+                {
+                    if (parsed.Commands[c].CommandType == EffectCommandType.SpendSoul)
+                    {
+                        soulCost = parsed.Commands[c].IntArg0;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Draws <paramref name="count"/> cards sequentially for <paramref name="player"/>,
         /// enforcing Empty Deck Loss (Reaper Rule) and the 9-card Hand cap (Burn to Graveyard).
         /// </summary>
@@ -292,18 +332,51 @@ namespace Aethercrown.Core.Rules
                     return true;
                 }
 
-                // TODO (Post-Playtest): Evaluate optional/modal SpendSoul choice for Umbral (spend vs. bank Souls).
                 case EffectCommandType.SpendSoul:
                 {
+                    if (!trigger.SpendSoulChoice)
+                    {
+                        // Player/bot explicitly declined optional Soulcraft: bank Souls and abort chained clause commands.
+                        events.Add(new EffectCommandResolvedEvent(
+                            trigger.SourceInstanceId,
+                            owner.PlayerId,
+                            cmd.CommandName,
+                            PlayerAction.NoTarget,
+                            PlayerAction.NoTarget,
+                            false,
+                            false,
+                            SpendSoulOutcome.Declined,
+                            cmd.IntArg0));
+                        return false;
+                    }
+
                     if (owner.SoulCount < cmd.IntArg0)
                     {
-                        EmitNonTargetedResolution(trigger, cmd, events, false);
+                        events.Add(new EffectCommandResolvedEvent(
+                            trigger.SourceInstanceId,
+                            owner.PlayerId,
+                            cmd.CommandName,
+                            PlayerAction.NoTarget,
+                            PlayerAction.NoTarget,
+                            false,
+                            false,
+                            SpendSoulOutcome.Unaffordable,
+                            cmd.IntArg0));
                         return false;
                     }
 
                     owner.SoulCount -= cmd.IntArg0;
                     events.Add(new SoulChangedEvent(owner.PlayerId, owner.SoulCount, -cmd.IntArg0));
-                    EmitNonTargetedResolution(trigger, cmd, events, true);
+                    events.Add(new EffectCommandResolvedEvent(
+                        trigger.SourceInstanceId,
+                        owner.PlayerId,
+                        cmd.CommandName,
+                        PlayerAction.NoTarget,
+                        PlayerAction.NoTarget,
+                        false,
+                        true,
+                        SpendSoulOutcome.Accepted,
+                        cmd.IntArg0));
                     return true;
                 }
 

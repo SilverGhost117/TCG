@@ -37,7 +37,8 @@ namespace Aethercrown.Core.Rules
             int primaryTargetInstanceId = PlayerAction.NoTarget,
             int secondaryTargetInstanceId = PlayerAction.NoTarget,
             int discardCardInstanceId = PlayerAction.NoTarget,
-            int priorCardsPlayedThisTurn = 0)
+            int priorCardsPlayedThisTurn = 0,
+            bool spendSoulChoice = true)
         {
             if (state == null || source == null)
             {
@@ -66,7 +67,8 @@ namespace Aethercrown.Core.Rules
                     secondaryTargetInstanceId,
                     discardCardInstanceId,
                     priorCardsPlayedThisTurn,
-                    clauseOrder));
+                    clauseOrder,
+                    spendSoulChoice));
                 clauseOrder++;
             }
         }
@@ -81,7 +83,8 @@ namespace Aethercrown.Core.Rules
             GameState state,
             CardInstance evolvedUnit,
             int primaryTargetInstanceId = PlayerAction.NoTarget,
-            int secondaryTargetInstanceId = PlayerAction.NoTarget)
+            int secondaryTargetInstanceId = PlayerAction.NoTarget,
+            bool spendSoulChoice = true)
         {
             if (state == null || evolvedUnit == null)
             {
@@ -97,7 +100,8 @@ namespace Aethercrown.Core.Rules
                 primaryTargetInstanceId,
                 secondaryTargetInstanceId,
                 PlayerAction.NoTarget,
-                0);
+                0,
+                spendSoulChoice);
 
             // 2. Allied board OnAllyEvolve (Slot 0 -> 4).
             PlayerState owner = state.GetPlayer(evolvedUnit.OwnerPlayerId);

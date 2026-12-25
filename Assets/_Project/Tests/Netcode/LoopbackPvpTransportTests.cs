@@ -242,6 +242,39 @@ namespace Aethercrown.Tests.Netcode
             Assert.AreEqual(11, decoded.PlayerAction.PrimaryTargetInstanceId);
             Assert.AreEqual(12, decoded.PlayerAction.SecondaryTargetInstanceId);
             Assert.AreEqual(5, decoded.PlayerAction.DiscardCardInstanceId);
+            Assert.IsTrue(decoded.PlayerAction.SpendSoulChoice);
+            Assert.AreEqual(env.EnvelopeHash, decoded.EnvelopeHash);
+
+            // Verify explicit SpendSoulChoice = false round-trips bit-for-bit on PlayCard and EvolveUnit with distinct EnvelopeHash!
+            var declinePlayEnv = new MatchCommandEnvelope(
+                "WIRE_SOUL",
+                8,
+                0,
+                PlayerAction.PlayCard(0, 77, primaryTargetInstanceId: 10, spendSoulChoice: false),
+                0x1122334455667788UL);
+            MatchCommandEnvelope decodedDeclinePlay = MatchEnvelopeWireSerializer.DeserializeEnvelope(
+                MatchEnvelopeWireSerializer.SerializeEnvelope(declinePlayEnv));
+            Assert.IsFalse(decodedDeclinePlay.PlayerAction.SpendSoulChoice);
+            Assert.AreEqual(declinePlayEnv.EnvelopeHash, decodedDeclinePlay.EnvelopeHash);
+
+            var acceptPlayEnv = new MatchCommandEnvelope(
+                "WIRE_SOUL",
+                8,
+                0,
+                PlayerAction.PlayCard(0, 77, primaryTargetInstanceId: 10, spendSoulChoice: true),
+                0x1122334455667788UL);
+            Assert.IsTrue(acceptPlayEnv.EnvelopeHash != declinePlayEnv.EnvelopeHash);
+
+            var declineEvoEnv = new MatchCommandEnvelope(
+                "WIRE_SOUL",
+                9,
+                0,
+                PlayerAction.EvolveUnit(0, 88, primaryTargetInstanceId: 15, spendSoulChoice: false),
+                0x1122334455667788UL);
+            MatchCommandEnvelope decodedDeclineEvo = MatchEnvelopeWireSerializer.DeserializeEnvelope(
+                MatchEnvelopeWireSerializer.SerializeEnvelope(declineEvoEnv));
+            Assert.IsFalse(decodedDeclineEvo.PlayerAction.SpendSoulChoice);
+            Assert.AreEqual(declineEvoEnv.EnvelopeHash, decodedDeclineEvo.EnvelopeHash);
 
             // NGO+Relay adapter compiles cleanly without NGO/Relay packages and surfaces diagnostic error via OnTransportError.
             var ngoTransport = new UnityNgoRelayMatchTransport();
@@ -250,6 +283,157 @@ namespace Aethercrown.Tests.Netcode
             ngoTransport.Connect("MATCH_NGO", 0);
             Assert.AreEqual("UnityNGO+Relay", ngoTransport.TransportName);
             Assert.IsFalse(string.IsNullOrEmpty(error));
+        }
+
+        [Test]
+        public void LoopbackPeers_OptionalSpendSoul_AcceptAndDeclineStayDeterministicAcrossPeers()
+        {
+            var network = new LoopbackMatchNetwork();
+            network.ConnectBoth("PVP_SOUL_001");
+
+            // Build deterministic 40-card decks: 2x UMB_003 (Grave Lantern) on top to legally generate Souls,
+            // followed by UMB_005 (Soul Rend, 3 Mana, SpendSoul(3);DamageLeader(3)).
+            var umbralDeck = new List<string>(40) { "UMB_003", "UMB_003" };
+            var solaraDeck = new List<string>(40);
+            while (umbralDeck.Count < 40)
+            {
+                umbralDeck.Add("UMB_005");
+            }
+
+            for (int i = 0; i < 40; i++)
+            {
+                solaraDeck.Add("SOL_001");
+            }
+
+            GameState initial = _machine.CreateMatch(
+                _db,
+                Faction.Umbral,
+                umbralDeck,
+                Faction.Solara,
+                solaraDeck,
+                990011UL,
+                out _,
+                forcedFirstPlayerIndex: 0,
+                shuffleDecks: false);
+
+            var hostAuthority = new AuthoritativeMatchHost("PVP_SOUL_001", initial, new TurnPhaseMachine());
+            var hostReplica = new MatchReplicaClient("PVP_SOUL_001", 0, initial, new TurnPhaseMachine());
+            var guestReplica = new MatchReplicaClient("PVP_SOUL_001", 1, initial, new TurnPhaseMachine());
+
+            var hostEvents = new List<GameEvent>();
+            var guestEvents = new List<GameEvent>();
+
+            using (var hostSession = new PvpMatchSessionCoordinator(network.HostEndpoint, hostReplica, hostAuthority))
+            using (var guestSession = new PvpMatchSessionCoordinator(network.GuestEndpoint, guestReplica))
+            {
+                hostSession.OnEventsCommitted += evts => hostEvents.AddRange(evts);
+                guestSession.OnEventsCommitted += evts => guestEvents.AddRange(evts);
+
+                // Resolve opening mulligans cleanly over loopback.
+                hostSession.SubmitLocalAction(PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+                network.PumpAll();
+                guestSession.SubmitLocalAction(PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+                network.PumpAll();
+
+                Assert.AreEqual(hostReplica.LocalStateHash, guestReplica.LocalStateHash);
+
+                // Advance legally through Turns 1..5, playing both UMB_003 Grave Lanterns on Turns 2 & 3
+                // so P0 reaches Turn 6 with 6 Mana and >= 6 Souls strictly via legal PvP actions!
+                for (int turn = 1; turn <= 5; turn++)
+                {
+                    if (turn == 2 || turn == 3)
+                    {
+                        PlayerState p0 = hostReplica.LocalState.Player0;
+                        for (int h = 0; h < p0.Hand.Count; h++)
+                        {
+                            if (p0.Hand[h].Definition.CardId == "UMB_003")
+                            {
+                                hostSession.SubmitLocalAction(PlayerAction.PlayCard(0, p0.Hand[h].InstanceId));
+                                network.PumpAll();
+                                break;
+                            }
+                        }
+                    }
+
+                    hostSession.SubmitLocalAction(PlayerAction.EndTurn(0));
+                    network.PumpAll();
+                    guestSession.SubmitLocalAction(PlayerAction.EndTurn(1));
+                    network.PumpAll();
+                }
+
+                int soulsBeforeSpells = hostReplica.LocalState.Player0.SoulCount;
+                Assert.IsTrue(soulsBeforeSpells >= 6, "Expected >= 6 Souls from two Grave Lanterns by Turn 6.");
+                Assert.AreEqual(6, hostReplica.LocalState.Player0.CurrentMana);
+                Assert.AreEqual(hostReplica.LocalStateHash, guestReplica.LocalStateHash);
+
+                // Find two UMB_005 cards in P0's hand.
+                int firstSpellId = PlayerAction.NoTarget;
+                int secondSpellId = PlayerAction.NoTarget;
+                for (int h = 0; h < hostReplica.LocalState.Player0.Hand.Count; h++)
+                {
+                    CardInstance c = hostReplica.LocalState.Player0.Hand[h];
+                    if (c.Definition.CardId == "UMB_005")
+                    {
+                        if (firstSpellId == PlayerAction.NoTarget)
+                        {
+                            firstSpellId = c.InstanceId;
+                        }
+                        else
+                        {
+                            secondSpellId = c.InstanceId;
+                            break;
+                        }
+                    }
+                }
+
+                Assert.IsTrue(firstSpellId != PlayerAction.NoTarget && secondSpellId != PlayerAction.NoTarget);
+
+                // 1. Play 1st UMB_005 DECLINING Soulcraft (spendSoulChoice: false) -> banks Souls (+1 Spell to Graveyard), enemy stays 20 HP!
+                hostSession.SubmitLocalAction(PlayerAction.PlayCard(0, firstSpellId, spendSoulChoice: false));
+                network.PumpAll();
+
+                Assert.AreEqual(hostAuthority.CurrentStateHash, hostReplica.LocalStateHash);
+                Assert.AreEqual(hostReplica.LocalStateHash, guestReplica.LocalStateHash);
+                Assert.AreEqual(soulsBeforeSpells + 1, hostReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(soulsBeforeSpells + 1, guestReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(20, guestReplica.LocalState.Player1.LeaderHealth);
+
+                // 2. Play 2nd UMB_005 ACCEPTING Soulcraft (spendSoulChoice: true) -> spends 3 Souls (+1 Spell = net -2), enemy drops to 17 HP!
+                hostSession.SubmitLocalAction(PlayerAction.PlayCard(0, secondSpellId, spendSoulChoice: true));
+                network.PumpAll();
+
+                Assert.AreEqual(hostAuthority.CurrentStateHash, hostReplica.LocalStateHash);
+                Assert.AreEqual(hostReplica.LocalStateHash, guestReplica.LocalStateHash);
+                Assert.AreEqual(soulsBeforeSpells - 1, hostReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(soulsBeforeSpells - 1, guestReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(17, hostReplica.LocalState.Player1.LeaderHealth);
+                Assert.AreEqual(17, guestReplica.LocalState.Player1.LeaderHealth);
+
+                // Verify identical SpendSoul outcomes across both peers' GameEvent streams!
+                Assert.AreEqual(hostEvents.Count, guestEvents.Count);
+                var hostSoulOutcomes = new List<SpendSoulOutcome>();
+                var guestSoulOutcomes = new List<SpendSoulOutcome>();
+                for (int i = 0; i < hostEvents.Count; i++)
+                {
+                    Assert.AreEqual(hostEvents[i].EventType, guestEvents[i].EventType);
+                    if (hostEvents[i] is EffectCommandResolvedEvent hEvt && hEvt.CommandName == "SpendSoul")
+                    {
+                        hostSoulOutcomes.Add(hEvt.SpendSoulOutcome);
+                    }
+
+                    if (guestEvents[i] is EffectCommandResolvedEvent gEvt && gEvt.CommandName == "SpendSoul")
+                    {
+                        guestSoulOutcomes.Add(gEvt.SpendSoulOutcome);
+                    }
+                }
+
+                Assert.AreEqual(2, hostSoulOutcomes.Count);
+                Assert.AreEqual(2, guestSoulOutcomes.Count);
+                Assert.AreEqual(SpendSoulOutcome.Declined, hostSoulOutcomes[0]);
+                Assert.AreEqual(SpendSoulOutcome.Declined, guestSoulOutcomes[0]);
+                Assert.AreEqual(SpendSoulOutcome.Accepted, hostSoulOutcomes[1]);
+                Assert.AreEqual(SpendSoulOutcome.Accepted, guestSoulOutcomes[1]);
+            }
         }
 
         private static CardDatabase LoadMasterDatabase()

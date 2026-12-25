@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Aethercrown BalanceSim: headless AI-vs-AI balance simulator.
+    Compiles the pure C# Aethercrown.Core sources directly (zero Unity dependencies,
+    per Docs/STUDIO_RULES.md Section 1). Gameplay rules are NOT duplicated here:
+    every simulated action goes through TurnPhaseMachine.ValidateAction/ExecuteAction.
+    Usage:
+      dotnet run (project Tools/BalanceSim) balance, options: matches-per-cell, seed, out
+      dotnet run (project Tools/BalanceSim) pack-montecarlo, options: players, seed, variant
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Aethercrown.BalanceSim</AssemblyName>
+    <RootNamespace>Aethercrown.BalanceSim</RootNamespace>
+    <!-- Core's AssemblyInfo.cs declares InternalsVisibleTo("Aethercrown.Tests");
+         suppress SDK-generated assembly info to avoid duplicate attributes. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Assets\_Project\Core\**\*.cs" LinkBase="Core" />
+  </ItemGroup>
+
+</Project>

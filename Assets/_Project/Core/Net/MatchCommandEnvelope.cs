@@ -29,6 +29,12 @@ namespace Aethercrown.Core.Net
         public ulong ExpectedStateHash { get; }
 
         /// <summary>
+        /// Gets the deterministic 64-bit FNV-1a hash of this envelope and its full <see cref="PlayerAction"/>
+        /// payload (including <see cref="PlayerAction.SpendSoulChoice"/>).
+        /// </summary>
+        public ulong EnvelopeHash { get; }
+
+        /// <summary>
         /// Initializes a new immutable <see cref="MatchCommandEnvelope"/>.
         /// </summary>
         public MatchCommandEnvelope(
@@ -53,6 +59,7 @@ namespace Aethercrown.Core.Net
             PlayerSlot = playerSlot;
             PlayerAction = playerAction;
             ExpectedStateHash = expectedStateHash;
+            EnvelopeHash = GameStateHasher.ComputeEnvelopeHash(this);
         }
     }
 }

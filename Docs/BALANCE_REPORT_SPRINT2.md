@@ -130,3 +130,128 @@ plus the `777001` replication. Before/after below combines both seeds
   `UMB_005` Soul Rend's Soulcraft cost 3→2 — proposed here, not applied.
 - Sylvan and Pyroclast stayed in or near the healthy band with no direct
   changes, as expected.
+
+---
+
+## Addendum 2: skill-first archetype pass (optional SpendSoul)
+
+Run on top of `feat/optional-spend-soul` (Core `PlayerAction.SpendSoulChoice`).
+No engine rules were changed in this pass; changes are the BalanceSim bot,
+archetype decklists, and `Docs/CARD_DATABASE.csv` tuning (21 rows, schema
+audit clean, RFC 4180 quoting preserved).
+
+### Bot upgrade (`Tools/BalanceSim`)
+
+- **Soulcraft decisions:** when a play/Evolution script has an affordable
+  `SpendSoul(n)` gate, the bot now generates both the pay and hold variants
+  and chooses by position score. Banked Souls are valued by threshold
+  (first 3 unlock the 3-Soul payoffs, the 4th unlocks Grim Harvester's
+  Destroy, surplus beyond 6 is near-worthless), plus a reserve rule: do not
+  burn Souls on a small payoff when a larger `SpendSoul` payoff in hand (or
+  on a board unit's Evolution) would become unaffordable, and do not spend
+  a face-damage payoff into a healthy Leader early — that is a finisher.
+- **Archetype decks:** new `archetypes` mode builds 15 legal 40-card decks
+  (one per sub-faction): 3 copies of each focus sub-faction card, 2 copies
+  of each other faction card, fixed Neutral package to 40. Every unordered
+  archetype pairing plays 22 matches, alternating who goes first
+  (2,640 matches per seed; archetype win rates below are vs. other
+  factions, n=264 per seed, 528 combined).
+  Reproduce: `dotnet run --project Tools/BalanceSim -- archetypes --matches-per-pair 22 --seed 20261224`
+
+### Before / after
+
+"Before" is the upgraded bot + archetype decks on the pre-pass CSV
+(seed `20261224`, 2,640 matches). "After" combines seeds `20261224` and
+`777001` (5,280 matches). P1 win rate: 50.3% before, **50.5% after**
+(50.2% / 50.7% per seed) — inside the 47–53% band throughout.
+
+| Faction | Before | After |
+| :--- | :---: | :---: |
+| Solara | 52.0% | 49.5% |
+| Umbral | 31.7% | **51.8%** |
+| Sylvan | 48.9% | 48.1% |
+| Pyroclast | 58.7% | 50.0% |
+| Astral | 58.7% | 50.5% |
+
+All five factions land inside the 47–53% target band after tuning.
+
+| Archetype | Before | After |
+| :--- | :---: | :---: |
+| Solara/DawnbladeVanguard | 51.5% | 48.7% |
+| Solara/AegisCitadel | 49.2% | 48.7% |
+| Solara/RadiantChoir | 55.3% | 51.1% |
+| Umbral/OssuaryLegion | 38.6% | 55.3% |
+| Umbral/CrimsonCourt | 25.4% | 50.0% |
+| Umbral/GrimHarvest | 31.1% | 50.2% |
+| Sylvan/FaeZephyr | 46.6% | 46.6% |
+| Sylvan/GrovebornTitans | 45.5% | 43.5% |
+| Sylvan/ThornweaverCircle | 54.5% | 54.3% |
+| Pyroclast/CinderwingBrood | 60.2% | 52.2% |
+| Pyroclast/EmberforgeArsenal | 54.9% | 45.8% |
+| Pyroclast/ObsidianVanguard | 61.0% | 52.0% |
+| Astral/StarweaverOrder | 55.7% | 54.1% |
+| Astral/ClockworkFoundry | 57.2% | 46.8% |
+| Astral/ChronoSpire | 63.3% | 50.4% |
+
+Archetype spread tightened from 25.4–63.3% to 43.5–55.3%. Remaining
+outliers: GrovebornTitans (43.5%, ramp/Relic value the 1-ply bot
+underplays) and OssuaryLegion (55.3%). At n=528 the archetype noise band
+is roughly ±4.3 pts, so further archetype tuning should wait for human
+playtest data rather than chase sim noise.
+
+### Tuning applied (identity preserved)
+
+- **Umbral payoff curve:** Soul Rend Soulcraft 3→2 and unit damage 3→4;
+  Grim Harvester Soulcraft 4→3, Health 5→6 (Evo 6→7); Grave Lantern death
+  payout +2 Souls; Bone Picker Health 1→2; Sepulcher Titan Attack 5→6.
+  Crimson Court self-damage relief: Crimson Thrall loses its self-damage
+  (Evo Health 4→5), Crimson Duchess self-damage 2→1 and Health 3→4,
+  Vespera self-damage 3→1. Drain/Soulcraft identity untouched — the faction
+  still pays life and Souls, just at rates the payoffs justify.
+- **Astral draw/bounce ceiling:** Chrono Warden ManaCost 4→5; Chrono Adept
+  Health 2→1; Starweaver Oracle loses base Draw (Evolution keeps it);
+  Celestine base Draw 2→1. Bounce/Attune identity untouched.
+- **Pyroclast trims:** Obsidian Brute Health 4→3, Magma Bulwark Health 6→5,
+  Cinderwing Drake Health 4→3, Obsidian Eruption AoE 4→3.
+- **Sylvan floor/ceiling:** Zephyr Sprite Health 1→2 (Evo 2→3), Grove
+  Tender Health 3→4, Elder Worldtree Attack 6→7, Heartwood Shrine
+  Countdown 4→6; Thornweaver Adept Health 4→3 (Evo Health 6→5).
+
+Note: `Tools/BalanceSim/BalanceSim.csproj` was restored (removed in
+`cf85b0e`; the Unity `.gitignore` ignores `*.csproj`, so a scoped
+`!BalanceSim.csproj` exception was added in `Tools/BalanceSim/.gitignore`).
+Without the project file the sim cannot be built or run.
+
+---
+
+## Addendum 3: 77-card integration (main + optional SpendSoul + archetype pass)
+
+Main grew the set from 65 to 77 cards (12 new: SOL_011/012, UMB_011/012,
+SYL_011/012, PYR_011/012, AST_011/012, NEU_009/010) while the archetype
+pass was in review, so the two lines were reconciled: main's 77-card CSV
+as base, the archetype-pass tuning deltas re-applied where they did not
+collide, main's deliberate redesigns kept (UMB_002/UMB_003 soul income),
+then two measured tuning rounds on the new cards. Archetype deck recipe
+unchanged in shape (3x focus, 2x other faction, Neutral fill); with
+12-card factions the Neutral fill is 11–12 cards.
+
+Before (reconciled CSV, pre-tuning, both seeds, 5,280 matches) vs after:
+
+| Faction | Before | After |
+| :--- | :---: | :---: |
+| Solara | 55.1% | 50.8% |
+| Umbral | 46.4% | 50.0% |
+| Sylvan | 47.1% | 47.5% |
+| Pyroclast | 46.0% | 50.7% |
+| Astral | 55.4% | 51.0% |
+
+P1 win rate 51.3% before, **50.9% after** (51.6% / 50.2% per seed).
+All five factions inside the 47–53% band. Archetype spread after:
+41.1% (FaeZephyr) to 56.5% (RadiantChoir); FaeZephyr is the remaining
+outlier and the next tuning target if human playtest agrees.
+
+77-card tuning applied: SOL_012 Health 5→4 and base heal removed;
+AST_006 stats reverted to 3/4→5/6 at 5 Mana; AST_012 Health 5→4;
+SYL_005 Health 2→3; SYL_011 EvoHealth 4→3; PYR_001 Health 1→2;
+PYR_003 Health 2→3; PYR_004 damage 4→5; PYR_006 Countdown 3→4;
+UMB_012 Soulcraft 3→2.

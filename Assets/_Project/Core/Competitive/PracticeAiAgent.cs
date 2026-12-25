@@ -289,13 +289,27 @@ namespace Aethercrown.Core.Competitive
                 List<int> primaryTargets = new List<int>(3);
                 List<int> secondaryTargets = new List<int>(3);
                 BuildTargetVariants(baseScripts, state, me, card.InstanceId, primaryTargets, secondaryTargets);
+                bool canOptionallySpendSoul = EffectCommandExecutor.TryGetOptionalSpendSoulCost(
+                    card.Definition,
+                    TriggerType.OnPlay,
+                    false,
+                    out int playSoulCost) && mine.SoulCount >= playSoulCost;
 
                 for (int t = 0; t < primaryTargets.Count; t++)
                 {
-                    PlayerAction play = PlayerAction.PlayCard(me, card.InstanceId, primaryTargets[t], secondaryTargets[t], discardId);
+                    PlayerAction play = PlayerAction.PlayCard(me, card.InstanceId, primaryTargets[t], secondaryTargets[t], discardId, spendSoulChoice: true);
                     if (_machine.ValidateAction(state, play).IsValid)
                     {
                         actions.Add(play);
+                    }
+
+                    if (canOptionallySpendSoul)
+                    {
+                        PlayerAction skipSoulPlay = PlayerAction.PlayCard(me, card.InstanceId, primaryTargets[t], secondaryTargets[t], discardId, spendSoulChoice: false);
+                        if (_machine.ValidateAction(state, skipSoulPlay).IsValid)
+                        {
+                            actions.Add(skipSoulPlay);
+                        }
                     }
                 }
             }
@@ -315,13 +329,27 @@ namespace Aethercrown.Core.Competitive
                     List<int> primaryTargets = new List<int>(3);
                     List<int> secondaryTargets = new List<int>(3);
                     BuildTargetVariants(evoScripts, state, me, unit.InstanceId, primaryTargets, secondaryTargets);
+                    bool canOptionallySpendSoul = EffectCommandExecutor.TryGetOptionalSpendSoulCost(
+                        unit.Definition,
+                        TriggerType.OnEvolve,
+                        true,
+                        out int evoSoulCost) && mine.SoulCount >= evoSoulCost;
 
                     for (int t = 0; t < primaryTargets.Count; t++)
                     {
-                        PlayerAction evo = PlayerAction.EvolveUnit(me, unit.InstanceId, primaryTargets[t], secondaryTargets[t]);
+                        PlayerAction evo = PlayerAction.EvolveUnit(me, unit.InstanceId, primaryTargets[t], secondaryTargets[t], spendSoulChoice: true);
                         if (_machine.ValidateAction(state, evo).IsValid)
                         {
                             actions.Add(evo);
+                        }
+
+                        if (canOptionallySpendSoul)
+                        {
+                            PlayerAction skipSoulEvo = PlayerAction.EvolveUnit(me, unit.InstanceId, primaryTargets[t], secondaryTargets[t], spendSoulChoice: false);
+                            if (_machine.ValidateAction(state, skipSoulEvo).IsValid)
+                            {
+                                actions.Add(skipSoulEvo);
+                            }
                         }
                     }
                 }

@@ -39,6 +39,12 @@ namespace Aethercrown.Core.Simulation
         public int ClauseOrderInBatch { get; }
 
         /// <summary>
+        /// Gets whether optional Soulcraft (<c>SpendSoul(X)</c>) gates are accepted for this trigger execution context.
+        /// Defaults to <c>true</c> for backwards compatibility.
+        /// </summary>
+        public bool SpendSoulChoice { get; }
+
+        /// <summary>
         /// Initializes a new immutable <see cref="QueuedTrigger"/>.
         /// </summary>
         public QueuedTrigger(
@@ -51,7 +57,8 @@ namespace Aethercrown.Core.Simulation
             int secondaryTargetInstanceId,
             int discardCardInstanceId,
             int priorCardsPlayedThisTurn,
-            int clauseOrderInBatch)
+            int clauseOrderInBatch,
+            bool spendSoulChoice = true)
         {
             SourceInstanceId = sourceInstanceId;
             SourceCardId = sourceCardId ?? string.Empty;
@@ -63,6 +70,7 @@ namespace Aethercrown.Core.Simulation
             DiscardCardInstanceId = discardCardInstanceId;
             PriorCardsPlayedThisTurn = priorCardsPlayedThisTurn;
             ClauseOrderInBatch = clauseOrderInBatch;
+            SpendSoulChoice = spendSoulChoice;
         }
     }
 }
