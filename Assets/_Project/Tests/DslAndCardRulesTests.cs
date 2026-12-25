@@ -177,16 +177,16 @@ namespace Aethercrown.Tests
             CardInstance guard2 = state.Player1.Hand.First(c => c.Definition.CardId == "NEU_003");
             _machine.ExecuteAction(state, PlayerAction.PlayCard(1, guard2.InstanceId));
 
-            // P0 Turn 5 (Evolution unlocked): Damage P0 Leader down first via UMB_006 OnPlay (20 -> 18) + Draw(1).
+            // P0 Turn 5 (Evolution unlocked): Damage P0 Leader down first via UMB_006 OnPlay (20 -> 19) + Draw(1).
             TestDatabaseHelper.AdvanceToPlayerTurn(_machine, state, 0, 5);
             CardInstance duchess = state.Player0.Hand.First(c => c.Definition.CardId == "UMB_006");
             int handBefore = state.Player0.Hand.Count;
             _machine.ExecuteAction(state, PlayerAction.PlayCard(0, duchess.InstanceId));
 
-            Assert.AreEqual(18, state.Player0.LeaderHealth);
+            Assert.AreEqual(19, state.Player0.LeaderHealth);
             Assert.AreEqual(handBefore, state.Player0.Hand.Count); // -1 played + 1 drawn
 
-            // Evolve UMB_006 -> gains Drain + Rush, OnEvolve:DamageUnit(3) on guard1 -> deals 3 damage, Drain heals Leader 18 -> 20 (clamped at Max 20)!
+            // Evolve UMB_006 -> gains Drain + Rush, OnEvolve:DamageUnit(3) on guard1 -> deals 3 damage, Drain heals Leader 19 -> 20 (clamped at Max 20)!
             _machine.ExecuteAction(state, PlayerAction.EvolveUnit(0, duchess.InstanceId, primaryTargetInstanceId: guard1.InstanceId));
             Assert.IsTrue(duchess.HasKeyword(CardKeyword.Drain));
             Assert.AreEqual(1, guard1.CurrentHealth); // 4 - 3
@@ -300,11 +300,11 @@ namespace Aethercrown.Tests
 
             TestDatabaseHelper.AdvanceToPlayerTurn(_machine, state, 0, 5);
 
-            // 1. DamageSelf + BuffSelf (PYR_002: 2/4 -> 3/3)
+            // 1. DamageSelf + BuffSelf (PYR_002: 2/3 -> 3/2)
             CardInstance brute = state.Player0.Hand.First(c => c.Definition.CardId == "PYR_002");
             _machine.ExecuteAction(state, PlayerAction.PlayCard(0, brute.InstanceId));
             Assert.AreEqual(3, brute.CurrentAttack);
-            Assert.AreEqual(3, brute.CurrentHealth);
+            Assert.AreEqual(2, brute.CurrentHealth);
 
             // 2. RampMana + GainMana (SYL_004: MaxMana 5 -> 6; Evo GainMana(2))
             CardInstance tender = state.Player0.Hand.First(c => c.Definition.CardId == "SYL_004");
@@ -314,14 +314,14 @@ namespace Aethercrown.Tests
             _machine.ExecuteAction(state, PlayerAction.EvolveUnit(0, tender.InstanceId));
             Assert.AreEqual(manaBeforeEvo + 2, state.Player0.CurrentMana);
 
-            // 3. BounceAlly (SYL_005 bounces brute back to P0 hand, reset to Base 2/4)
+            // 3. BounceAlly (SYL_005 bounces brute back to P0 hand, reset to Base 2/3)
             // First put SYL_005 into play on next turn.
             TestDatabaseHelper.AdvanceToPlayerTurn(_machine, state, 0, 6);
             CardInstance trickster = state.Player0.Hand.First(c => c.Definition.CardId == "SYL_005");
             _machine.ExecuteAction(state, PlayerAction.PlayCard(0, trickster.InstanceId, primaryTargetInstanceId: brute.InstanceId));
             Assert.AreEqual(CardZone.Hand, brute.CurrentZone);
             Assert.AreEqual(2, brute.CurrentAttack);
-            Assert.AreEqual(4, brute.CurrentHealth);
+            Assert.AreEqual(3, brute.CurrentHealth);
 
             // 4. IfRally(3) on SOL_002 (brute + tender + trickster + SOL_002 = 4 units summoned >= 3 -> 1/2 becomes 2/3!)
             CardInstance recruit = state.Player0.Hand.First(c => c.Definition.CardId == "SOL_002");
@@ -393,14 +393,14 @@ namespace Aethercrown.Tests
             Assert.AreEqual(4, state.Player0.SoulCount);
             Assert.AreEqual(enemyHpBefore - 3, state.Player1.LeaderHealth);
 
-            // DestroyUnit via UMB_007 (SpendSoul(4);DestroyUnit())
+            // DestroyUnit via UMB_007 (SpendSoul(3);DestroyUnit())
             var enemyTarget = new CardInstance(9006, 1, _db.GetCard("SOL_010"), CardZone.Board);
             enemyTarget.BoardSlotIndex = 0;
             state.Player1.BoardInternal[0] = enemyTarget;
             var harvester = new CardInstance(9007, 0, _db.GetCard("UMB_007"), CardZone.Board);
             _machine.TriggerStack.EnqueueCardTriggers(state, harvester, TriggerType.OnEvolve, true, primaryTargetInstanceId: enemyTarget.InstanceId);
             _machine.TriggerStack.Drain(state, new List<GameEvent>());
-            Assert.AreEqual(0, state.Player0.SoulCount);
+            Assert.AreEqual(1, state.Player0.SoulCount);
             Assert.AreEqual(CardZone.Graveyard, enemyTarget.CurrentZone);
 
             // 10. Discard gate FAIL (empty hand) vs PASS
@@ -412,7 +412,7 @@ namespace Aethercrown.Tests
             var discardFailEvents = new List<GameEvent>();
             _machine.TriggerStack.EnqueueCardTriggers(state, ritual, TriggerType.OnPlay, false, primaryTargetInstanceId: enemyTarget2.InstanceId);
             _machine.TriggerStack.Drain(state, discardFailEvents);
-            Assert.AreEqual(7, enemyTarget2.CurrentHealth, "PYR_004 must abort DamageUnit(4) when Discard(1) gate fails on empty hand.");
+            Assert.AreEqual(7, enemyTarget2.CurrentHealth, "PYR_004 must abort DamageUnit(5) when Discard(1) gate fails on empty hand.");
             Assert.IsTrue(discardFailEvents.OfType<EffectCommandResolvedEvent>().Any(e => e.CommandName == "Discard" && !e.GatePassed));
 
             var fodder = new CardInstance(9010, 0, _db.GetCard("NEU_001"), CardZone.Hand);
@@ -420,7 +420,7 @@ namespace Aethercrown.Tests
             _machine.TriggerStack.EnqueueCardTriggers(state, ritual, TriggerType.OnPlay, false, primaryTargetInstanceId: enemyTarget2.InstanceId, discardCardInstanceId: fodder.InstanceId);
             _machine.TriggerStack.Drain(state, new List<GameEvent>());
             Assert.AreEqual(CardZone.Graveyard, fodder.CurrentZone);
-            Assert.AreEqual(3, enemyTarget2.CurrentHealth); // 7 - 4
+            Assert.AreEqual(2, enemyTarget2.CurrentHealth); // 7 - 5
 
             // 11. IfApex (MaxMana >= 7) on PYR_009 + GainEP on SYL_010
             int enemyHpBeforeApex = state.Player1.LeaderHealth;
@@ -556,52 +556,52 @@ namespace Aethercrown.Tests
             enemyUnit.BoardSlotIndex = 0;
             state.Player1.BoardInternal[0] = enemyUnit;
 
-            // 1. DECLINE Soulcraft on UMB_005 (OnPlay:DamageUnit(3)|OnPlay:SpendSoul(3);DamageLeader(3))
-            //    Must deal 3 to enemy unit, BANK Souls (plus +1 when spell enters Graveyard), and skip DamageLeader(3)!
+            // 1. DECLINE Soulcraft on UMB_005 (OnPlay:DamageUnit(4)|OnPlay:SpendSoul(2);DamageLeader(3))
+            //    Must deal 4 to enemy unit (7 -> 3), BANK Souls (5 + 1 Spell = 6), and skip DamageLeader(3)!
             state.Player0.SoulCount = 5;
             CardInstance soulRend1 = state.Player0.Hand[0];
             List<GameEvent> declineEvents = _machine.ExecuteAction(
                 state,
                 PlayerAction.PlayCard(0, soulRend1.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId, spendSoulChoice: false));
 
-            Assert.AreEqual(4, enemyUnit.CurrentHealth, "Independent DamageUnit(3) clause must still execute when Soulcraft is declined.");
-            Assert.AreEqual(20, state.Player1.LeaderHealth, "Chained DamageLeader(3) must abort when SpendSoul(3) is declined.");
+            Assert.AreEqual(3, enemyUnit.CurrentHealth, "Independent DamageUnit(4) clause must still execute when Soulcraft is declined.");
+            Assert.AreEqual(20, state.Player1.LeaderHealth, "Chained DamageLeader(3) must abort when SpendSoul(2) is declined.");
             Assert.AreEqual(6, state.Player0.SoulCount, "Souls must be banked (5 intact + 1 from resolved Spell entering Graveyard).");
             EffectCommandResolvedEvent declineEvt = declineEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
             Assert.IsFalse(declineEvt.GatePassed);
             Assert.AreEqual(SpendSoulOutcome.Declined, declineEvt.SpendSoulOutcome);
-            Assert.AreEqual(3, declineEvt.SoulCost);
+            Assert.AreEqual(2, declineEvt.SoulCost);
 
             // 2. ACCEPT Soulcraft (default spendSoulChoice = true) on second UMB_005
-            //    Must spend 3 Souls, deal 3 to enemy unit AND 3 to enemy Leader!
+            //    Must spend 2 Souls (6 - 2 + 1 = 5), kill enemy unit (3 - 4 <= 0), AND deal 3 to enemy Leader!
             CardInstance soulRend2 = state.Player0.Hand[0];
             List<GameEvent> acceptEvents = _machine.ExecuteAction(
                 state,
                 PlayerAction.PlayCard(0, soulRend2.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId));
 
-            Assert.AreEqual(1, enemyUnit.CurrentHealth);
-            Assert.AreEqual(17, state.Player1.LeaderHealth, "Accepted SpendSoul(3) must execute chained DamageLeader(3).");
-            Assert.AreEqual(4, state.Player0.SoulCount, "6 - 3 spent + 1 resolved Spell = 4 Souls.");
+            Assert.AreEqual(CardZone.Graveyard, enemyUnit.CurrentZone);
+            Assert.AreEqual(17, state.Player1.LeaderHealth, "Accepted SpendSoul(2) must execute chained DamageLeader(3).");
+            Assert.AreEqual(5, state.Player0.SoulCount, "6 - 2 spent + 1 resolved Spell = 5 Souls.");
             EffectCommandResolvedEvent acceptEvt = acceptEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
             Assert.IsTrue(acceptEvt.GatePassed);
             Assert.AreEqual(SpendSoulOutcome.Accepted, acceptEvt.SpendSoulOutcome);
-            Assert.AreEqual(3, acceptEvt.SoulCost);
+            Assert.AreEqual(2, acceptEvt.SoulCost);
 
-            // 3. UNAFFORDABLE Soulcraft (SoulCount = 2 < 3, spendSoulChoice = true) -> aborts cleanly with Unaffordable outcome.
-            state.Player0.SoulCount = 2;
+            // 3. UNAFFORDABLE Soulcraft (SoulCount = 1 < 2, spendSoulChoice = true) -> aborts cleanly with Unaffordable outcome.
+            state.Player0.SoulCount = 1;
             CardInstance soulRend3 = state.Player0.Hand[0];
             List<GameEvent> unaffordableEvents = _machine.ExecuteAction(
                 state,
-                PlayerAction.PlayCard(0, soulRend3.InstanceId, primaryTargetInstanceId: enemyUnit.InstanceId, spendSoulChoice: true));
+                PlayerAction.PlayCard(0, soulRend3.InstanceId, primaryTargetInstanceId: PlayerAction.NoTarget, spendSoulChoice: true));
 
-            Assert.AreEqual(17, state.Player1.LeaderHealth, "Unaffordable SpendSoul(3) must abort DamageLeader(3).");
-            Assert.AreEqual(3, state.Player0.SoulCount, "2 intact + 1 resolved Spell = 3 Souls.");
+            Assert.AreEqual(17, state.Player1.LeaderHealth, "Unaffordable SpendSoul(2) must abort DamageLeader(3).");
+            Assert.AreEqual(2, state.Player0.SoulCount, "1 intact + 1 resolved Spell = 2 Souls.");
             EffectCommandResolvedEvent unaffordableEvt = unaffordableEvents.OfType<EffectCommandResolvedEvent>().First(e => e.CommandName == "SpendSoul");
             Assert.IsFalse(unaffordableEvt.GatePassed);
             Assert.AreEqual(SpendSoulOutcome.Unaffordable, unaffordableEvt.SpendSoulOutcome);
-            Assert.AreEqual(3, unaffordableEvt.SoulCost);
+            Assert.AreEqual(2, unaffordableEvt.SoulCost);
 
-            // 4. Optional SpendSoul on Manual Evolve: UMB_007 (OnEvolve:SpendSoul(4);DestroyUnit())
+            // 4. Optional SpendSoul on Manual Evolve: UMB_007 (OnEvolve:SpendSoul(3);DestroyUnit())
             CardInstance enemyUnit2 = state.CreateCardInstance(1, _db.GetCard("SOL_010"), CardZone.Board);
             enemyUnit2.BoardSlotIndex = 0;
             state.Player1.BoardInternal[0] = enemyUnit2;
@@ -609,20 +609,20 @@ namespace Aethercrown.Tests
             CardInstance harvester = state.CreateCardInstance(0, _db.GetCard("UMB_007"), CardZone.Board);
             harvester.BoardSlotIndex = 0;
             state.Player0.BoardInternal[0] = harvester;
-            state.Player0.SoulCount = 4;
+            state.Player0.SoulCount = 3;
 
-            // Decline on Evolve -> unit still evolves to 6/6 Bane+Rush, but banks all 4 Souls and leaves enemyUnit2 alive!
+            // Decline on Evolve -> unit still evolves to 6/7 Bane+Rush, but banks all 3 Souls and leaves enemyUnit2 alive!
             GameState acceptBranch = state.DeepClone();
             List<GameEvent> evoDeclineEvents = _machine.ExecuteAction(
                 state,
                 PlayerAction.EvolveUnit(0, harvester.InstanceId, primaryTargetInstanceId: enemyUnit2.InstanceId, spendSoulChoice: false));
 
             Assert.IsTrue(harvester.IsEvolved);
-            Assert.AreEqual(4, state.Player0.SoulCount);
+            Assert.AreEqual(3, state.Player0.SoulCount);
             Assert.AreEqual(CardZone.Board, enemyUnit2.CurrentZone);
             Assert.IsTrue(evoDeclineEvents.OfType<EffectCommandResolvedEvent>().Any(e => e.CommandName == "SpendSoul" && e.SpendSoulOutcome == SpendSoulOutcome.Declined));
 
-            // Accept on cloned branch -> spends 4 Souls and destroys enemyUnit2!
+            // Accept on cloned branch -> spends 3 Souls and destroys enemyUnit2!
             List<GameEvent> evoAcceptEvents = _machine.ExecuteAction(
                 acceptBranch,
                 PlayerAction.EvolveUnit(0, harvester.InstanceId, primaryTargetInstanceId: enemyUnit2.InstanceId, spendSoulChoice: true));

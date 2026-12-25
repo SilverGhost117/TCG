@@ -398,14 +398,14 @@ namespace Aethercrown.Tests.Netcode
                 Assert.AreEqual(soulsBeforeSpells + 1, guestReplica.LocalState.Player0.SoulCount);
                 Assert.AreEqual(20, guestReplica.LocalState.Player1.LeaderHealth);
 
-                // 2. Play 2nd UMB_005 ACCEPTING Soulcraft (spendSoulChoice: true) -> spends 3 Souls (+1 Spell = net -2), enemy drops to 17 HP!
+                // 2. Play 2nd UMB_005 ACCEPTING Soulcraft (spendSoulChoice: true) -> spends 2 Souls (+1 Spell = net -1 from +1, total net 0), enemy drops to 17 HP!
                 hostSession.SubmitLocalAction(PlayerAction.PlayCard(0, secondSpellId, spendSoulChoice: true));
                 network.PumpAll();
 
                 Assert.AreEqual(hostAuthority.CurrentStateHash, hostReplica.LocalStateHash);
                 Assert.AreEqual(hostReplica.LocalStateHash, guestReplica.LocalStateHash);
-                Assert.AreEqual(soulsBeforeSpells - 1, hostReplica.LocalState.Player0.SoulCount);
-                Assert.AreEqual(soulsBeforeSpells - 1, guestReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(soulsBeforeSpells, hostReplica.LocalState.Player0.SoulCount);
+                Assert.AreEqual(soulsBeforeSpells, guestReplica.LocalState.Player0.SoulCount);
                 Assert.AreEqual(17, hostReplica.LocalState.Player1.LeaderHealth);
                 Assert.AreEqual(17, guestReplica.LocalState.Player1.LeaderHealth);
 
