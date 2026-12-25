@@ -534,8 +534,26 @@ namespace Aethercrown.Core.Simulation
     }
 
     /// <summary>
+    /// Deterministic resolution outcome for optional/modal <c>SpendSoul(X)</c> Soulcraft gates.
+    /// </summary>
+    public enum SpendSoulOutcome
+    {
+        /// <summary>Command is not a SpendSoul gate.</summary>
+        NotApplicable = 0,
+
+        /// <summary>Player/bot elected to pay Souls and had sufficient SoulCount.</summary>
+        Accepted = 1,
+
+        /// <summary>Player/bot explicitly declined optional Soulcraft to bank Souls.</summary>
+        Declined = 2,
+
+        /// <summary>Player/bot elected to pay Souls (or auto-confirmed), but SoulCount was insufficient.</summary>
+        Unaffordable = 3
+    }
+
+    /// <summary>
     /// Emitted for every executed DSL command, including exact requested and deterministically resolved target IDs
-    /// so replays and network logs remain 1:1 with GameState even after fallback target selection (Spec Fix 2).
+    /// and optional <c>SpendSoul</c> decisions so replays and network logs remain 1:1 with GameState (Spec Fix 2).
     /// </summary>
     public sealed class EffectCommandResolvedEvent : GameEvent
     {
@@ -546,6 +564,8 @@ namespace Aethercrown.Core.Simulation
         public int ResolvedTargetInstanceId { get; }
         public bool UsedFallbackTarget { get; }
         public bool GatePassed { get; }
+        public SpendSoulOutcome SpendSoulOutcome { get; }
+        public int SoulCost { get; }
 
         public EffectCommandResolvedEvent(
             int sourceInstanceId,
@@ -555,6 +575,29 @@ namespace Aethercrown.Core.Simulation
             int resolvedTargetInstanceId,
             bool usedFallbackTarget,
             bool gatePassed)
+            : this(
+                sourceInstanceId,
+                ownerPlayerId,
+                commandName,
+                requestedTargetInstanceId,
+                resolvedTargetInstanceId,
+                usedFallbackTarget,
+                gatePassed,
+                SpendSoulOutcome.NotApplicable,
+                0)
+        {
+        }
+
+        public EffectCommandResolvedEvent(
+            int sourceInstanceId,
+            int ownerPlayerId,
+            string commandName,
+            int requestedTargetInstanceId,
+            int resolvedTargetInstanceId,
+            bool usedFallbackTarget,
+            bool gatePassed,
+            SpendSoulOutcome spendSoulOutcome,
+            int soulCost)
             : base(GameEventType.EffectCommandResolved)
         {
             SourceInstanceId = sourceInstanceId;
@@ -564,11 +607,25 @@ namespace Aethercrown.Core.Simulation
             ResolvedTargetInstanceId = resolvedTargetInstanceId;
             UsedFallbackTarget = usedFallbackTarget;
             GatePassed = gatePassed;
+            SpendSoulOutcome = spendSoulOutcome;
+            SoulCost = soulCost;
         }
 
         /// <inheritdoc />
         public override string ToString()
         {
+            if (SpendSoulOutcome != SpendSoulOutcome.NotApplicable)
+            {
+                return string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0} (Src={1}, SoulCost={2}, Outcome={3}, GatePassed={4})",
+                    CommandName,
+                    SourceInstanceId,
+                    SoulCost,
+                    SpendSoulOutcome,
+                    GatePassed);
+            }
+
             return string.Format(
                 CultureInfo.InvariantCulture,
                 "{0} (Src={1}, ReqTarget={2}, ResolvedTarget={3}, Fallback={4}, GatePassed={5})",

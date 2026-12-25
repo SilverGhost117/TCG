@@ -71,6 +71,13 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private Button _attackEnemyLeaderButton = null;
         [SerializeField] private Button _concedeButton = null;
 
+        [Header("Optional Soulcraft Confirm/Skip Prompt")]
+        [SerializeField] private bool _promptHumanForSoulcraft = true;
+        [SerializeField] private GameObject _soulcraftPromptPanel = null;
+        [SerializeField] private Text _soulcraftPromptText = null;
+        [SerializeField] private Button _soulcraftSpendButton = null;
+        [SerializeField] private Button _soulcraftSkipButton = null;
+
         private readonly TurnPhaseMachine _turnPhaseMachine = new TurnPhaseMachine();
         private readonly PracticeAiAgent _aiAgent = new PracticeAiAgent();
         private readonly Queue<GameEvent> _eventPlaybackQueue = new Queue<GameEvent>();
@@ -82,6 +89,8 @@ namespace Aethercrown.Unity.Tabletop
         private GameState _gameState;
         private InteractionMode _interactionMode = InteractionMode.Default;
         private int _selectedSourceInstanceId = PlayerAction.NoTarget;
+        private PlayerAction _pendingSoulcraftAction;
+        private int _pendingSoulcraftCost;
         private bool _aiOpponentEnabled = true;
         private int _localPlayerSlot = 0;
         private float _playbackTimer;
@@ -97,6 +106,12 @@ namespace Aethercrown.Unity.Tabletop
 
         /// <summary>Gets the currently selected Mulligan replacement instance IDs (0..3).</summary>
         public IReadOnlyList<int> SelectedMulliganIds => _mulliganReplacementIds;
+
+        /// <summary>Gets whether the lightweight confirm/skip Soulcraft prompt is awaiting a human decision.</summary>
+        public bool HasPendingSoulcraftPrompt => _pendingSoulcraftAction != null;
+
+        /// <summary>Gets the Soul cost of the currently pending Soulcraft prompt (0 when idle).</summary>
+        public int PendingSoulcraftCost => _pendingSoulcraftCost;
 
         /// <summary>Raised when a match concludes and its MatchEndedEvent finishes playback.</summary>
         public event Action<MatchResult, string> OnMatchEnded;
@@ -354,9 +369,141 @@ namespace Aethercrown.Unity.Tabletop
             }
         }
 
+        /// <summary>
+        /// Submits a human <see cref="PlayerAction"/>, pausing for the lightweight confirm/skip Soulcraft prompt
+        /// when the card has an affordable <c>SpendSoul(X)</c> clause and the prompt UI is active;
+        /// otherwise falls back seamlessly to auto-confirm (<c>spendSoulChoice: true</c>).
+        /// </summary>
+        public bool SubmitHumanActionWithOptionalSoulcraft(PlayerAction action)
+        {
+            if (_gameState == null || action == null)
+            {
+                return false;
+            }
+
+            if (_promptHumanForSoulcraft && _soulcraftPromptPanel != null && TryInspectAffordableSoulcraft(action, out CardData cardDef, out int soulCost, out int currentSouls))
+            {
+                _pendingSoulcraftAction = action;
+                _pendingSoulcraftCost = soulCost;
+                _soulcraftPromptPanel.SetActive(true);
+                if (_soulcraftPromptText != null)
+                {
+                    _soulcraftPromptText.text = string.Format(
+                        CultureInfo.InvariantCulture,
+                        "SOULCRAFT {0}\n{1}: Spend {0} Souls (You have {2}) to activate bonus effect, or Save Souls?",
+                        soulCost,
+                        cardDef.CardName,
+                        currentSouls);
+                }
+
+                SetStatusHint("Choose Spend Souls or Save Souls to resolve " + cardDef.CardName + ".");
+                return true;
+            }
+
+            return SubmitPlayerAction(action);
+        }
+
+        /// <summary>
+        /// Completes the pending Soulcraft modal prompt with either <c>true</c> (Spend Souls) or <c>false</c> (Save Souls).
+        /// </summary>
+        public bool ResolvePendingSoulcraftPrompt(bool spendSouls)
+        {
+            if (_pendingSoulcraftAction == null)
+            {
+                return false;
+            }
+
+            PlayerAction pending = _pendingSoulcraftAction;
+            ClearPendingSoulcraftPrompt();
+
+            PlayerAction resolved;
+            if (pending.ActionType == PlayerActionType.PlayCard)
+            {
+                resolved = PlayerAction.PlayCard(
+                    pending.PlayerId,
+                    pending.SourceInstanceId,
+                    pending.PrimaryTargetInstanceId,
+                    pending.SecondaryTargetInstanceId,
+                    pending.DiscardCardInstanceId,
+                    spendSouls);
+            }
+            else if (pending.ActionType == PlayerActionType.EvolveUnit)
+            {
+                resolved = PlayerAction.EvolveUnit(
+                    pending.PlayerId,
+                    pending.SourceInstanceId,
+                    pending.PrimaryTargetInstanceId,
+                    pending.SecondaryTargetInstanceId,
+                    spendSouls);
+            }
+            else
+            {
+                resolved = pending;
+            }
+
+            return SubmitPlayerAction(resolved);
+        }
+
+        private bool TryInspectAffordableSoulcraft(PlayerAction action, out CardData cardDef, out int soulCost, out int currentSouls)
+        {
+            cardDef = null;
+            soulCost = 0;
+            currentSouls = 0;
+
+            if (_gameState == null || action == null)
+            {
+                return false;
+            }
+
+            PlayerState player = _gameState.GetPlayer(action.PlayerId);
+            currentSouls = player.SoulCount;
+
+            if (action.ActionType == PlayerActionType.PlayCard)
+            {
+                CardInstance handCard = FindHandCard(player, action.SourceInstanceId);
+                if (handCard == null)
+                {
+                    return false;
+                }
+
+                cardDef = handCard.Definition;
+                return EffectCommandExecutor.TryGetOptionalSpendSoulCost(cardDef, TriggerType.OnPlay, false, out soulCost)
+                    && currentSouls >= soulCost;
+            }
+
+            if (action.ActionType == PlayerActionType.EvolveUnit)
+            {
+                CardInstance unit = player.FindCardOnBoard(action.SourceInstanceId);
+                if (unit == null)
+                {
+                    return false;
+                }
+
+                cardDef = unit.Definition;
+                return EffectCommandExecutor.TryGetOptionalSpendSoulCost(cardDef, TriggerType.OnEvolve, true, out soulCost)
+                    && currentSouls >= soulCost;
+            }
+
+            return false;
+        }
+
+        private void ClearPendingSoulcraftPrompt()
+        {
+            _pendingSoulcraftAction = null;
+            _pendingSoulcraftCost = 0;
+            if (_soulcraftPromptPanel != null)
+            {
+                _soulcraftPromptPanel.SetActive(false);
+            }
+        }
+
+        private void HandleSoulcraftSpendClicked() => ResolvePendingSoulcraftPrompt(true);
+
+        private void HandleSoulcraftSkipClicked() => ResolvePendingSoulcraftPrompt(false);
+
         private void HandleHandCardClicked(int cardInstanceId)
         {
-            if (!CanHumanActInMainPhase())
+            if (!CanHumanActInMainPhase() || HasPendingSoulcraftPrompt)
             {
                 return;
             }
@@ -365,7 +512,7 @@ namespace Aethercrown.Unity.Tabletop
             PlayerAction directPlay = PlayerAction.PlayCard(activePlayerId, cardInstanceId);
             if (_turnPhaseMachine.ValidateAction(_gameState, directPlay).IsValid)
             {
-                SubmitPlayerAction(directPlay);
+                SubmitHumanActionWithOptionalSoulcraft(directPlay);
                 return;
             }
 
@@ -380,7 +527,7 @@ namespace Aethercrown.Unity.Tabletop
                     PlayerAction withDiscard = PlayerAction.PlayCard(activePlayerId, cardInstanceId, discardCandidate);
                     if (_turnPhaseMachine.ValidateAction(_gameState, withDiscard).IsValid)
                     {
-                        SubmitPlayerAction(withDiscard);
+                        SubmitHumanActionWithOptionalSoulcraft(withDiscard);
                         return;
                     }
                 }
@@ -402,7 +549,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleBoardSlotClicked(int ownerPlayerId, int slotIndex, int occupantInstanceId)
         {
-            if (!CanHumanActInMainPhase())
+            if (!CanHumanActInMainPhase() || HasPendingSoulcraftPrompt)
             {
                 return;
             }
@@ -416,7 +563,7 @@ namespace Aethercrown.Unity.Tabletop
                     PlayerAction targetedPlay = PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, occupantInstanceId);
                     if (_turnPhaseMachine.ValidateAction(_gameState, targetedPlay).IsValid)
                     {
-                        SubmitPlayerAction(targetedPlay);
+                        SubmitHumanActionWithOptionalSoulcraft(targetedPlay);
                         return;
                     }
 
@@ -428,7 +575,7 @@ namespace Aethercrown.Unity.Tabletop
                         PlayerAction dualTargeted = PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, discardFodder, occupantInstanceId);
                         if (_turnPhaseMachine.ValidateAction(_gameState, dualTargeted).IsValid)
                         {
-                            SubmitPlayerAction(dualTargeted);
+                            SubmitHumanActionWithOptionalSoulcraft(dualTargeted);
                             return;
                         }
                     }
@@ -454,7 +601,7 @@ namespace Aethercrown.Unity.Tabletop
                         }
                     }
 
-                    SubmitPlayerAction(evoAction);
+                    SubmitHumanActionWithOptionalSoulcraft(evoAction);
                 }
                 else
                 {
@@ -492,7 +639,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleAttackEnemyLeaderClicked()
         {
-            if (!CanHumanActInMainPhase())
+            if (!CanHumanActInMainPhase() || HasPendingSoulcraftPrompt)
             {
                 return;
             }
@@ -505,7 +652,7 @@ namespace Aethercrown.Unity.Tabletop
 
         private void HandleEvolveModeClicked()
         {
-            if (!CanHumanActInMainPhase())
+            if (!CanHumanActInMainPhase() || HasPendingSoulcraftPrompt)
             {
                 return;
             }
@@ -539,6 +686,7 @@ namespace Aethercrown.Unity.Tabletop
                 return;
             }
 
+            ClearPendingSoulcraftPrompt();
             SubmitPlayerAction(PlayerAction.EndTurn(_gameState.ActivePlayerIndex));
         }
 
@@ -549,6 +697,7 @@ namespace Aethercrown.Unity.Tabletop
                 return;
             }
 
+            ClearPendingSoulcraftPrompt();
             SubmitPlayerAction(PlayerAction.Concede(_localPlayerSlot));
         }
 
@@ -566,6 +715,7 @@ namespace Aethercrown.Unity.Tabletop
         {
             _interactionMode = InteractionMode.Default;
             _selectedSourceInstanceId = PlayerAction.NoTarget;
+            ClearPendingSoulcraftPrompt();
         }
 
         private void EnqueueEvents(List<GameEvent> events)
@@ -943,6 +1093,16 @@ namespace Aethercrown.Unity.Tabletop
             {
                 _concedeButton.onClick.AddListener(HandleConcedeClicked);
             }
+
+            if (_soulcraftSpendButton != null)
+            {
+                _soulcraftSpendButton.onClick.AddListener(HandleSoulcraftSpendClicked);
+            }
+
+            if (_soulcraftSkipButton != null)
+            {
+                _soulcraftSkipButton.onClick.AddListener(HandleSoulcraftSkipClicked);
+            }
         }
 
         private void UnwireButtons()
@@ -970,6 +1130,16 @@ namespace Aethercrown.Unity.Tabletop
             if (_concedeButton != null)
             {
                 _concedeButton.onClick.RemoveListener(HandleConcedeClicked);
+            }
+
+            if (_soulcraftSpendButton != null)
+            {
+                _soulcraftSpendButton.onClick.RemoveListener(HandleSoulcraftSpendClicked);
+            }
+
+            if (_soulcraftSkipButton != null)
+            {
+                _soulcraftSkipButton.onClick.RemoveListener(HandleSoulcraftSkipClicked);
             }
         }
 

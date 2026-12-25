@@ -475,7 +475,8 @@ namespace Aethercrown.Core.Rules
                     action.PrimaryTargetInstanceId,
                     action.SecondaryTargetInstanceId,
                     action.DiscardCardInstanceId,
-                    priorCardsPlayed);
+                    priorCardsPlayed,
+                    action.SpendSoulChoice);
 
                 TriggerStack.EnqueueCardTriggers(state, card, TriggerType.OnSummon, card.IsEvolved);
             }
@@ -494,7 +495,8 @@ namespace Aethercrown.Core.Rules
                     action.PrimaryTargetInstanceId,
                     action.SecondaryTargetInstanceId,
                     action.DiscardCardInstanceId,
-                    priorCardsPlayed);
+                    priorCardsPlayed,
+                    action.SpendSoulChoice);
 
                 for (int slot = 0; slot < PlayerState.BoardCapacity; slot++)
                 {
@@ -545,7 +547,8 @@ namespace Aethercrown.Core.Rules
                 state,
                 unit,
                 action.PrimaryTargetInstanceId,
-                action.SecondaryTargetInstanceId);
+                action.SecondaryTargetInstanceId,
+                action.SpendSoulChoice);
             TriggerStack.Drain(state, events);
         }
 
