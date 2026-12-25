@@ -63,6 +63,17 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private Text _statusHintText = null;
         [SerializeField] private Text _eventLogText = null;
         [SerializeField] private Text _epOrbStatusText = null;
+        [SerializeField] private Text _activeManaReadoutText = null;
+
+        [Header("Compact P0 / P1 Counters")]
+        [SerializeField] private Text _player0HpCounterText = null;
+        [SerializeField] private Text _player0ManaCounterText = null;
+        [SerializeField] private Text _player0DeckCounterText = null;
+        [SerializeField] private Text _player0SoulCounterText = null;
+        [SerializeField] private Text _player1HpCounterText = null;
+        [SerializeField] private Text _player1ManaCounterText = null;
+        [SerializeField] private Text _player1DeckCounterText = null;
+        [SerializeField] private Text _player1SoulCounterText = null;
 
         [Header("Action Buttons & EP Orb")]
         [SerializeField] private Button _endTurnButton = null;
@@ -912,6 +923,27 @@ namespace Aethercrown.Unity.Tabletop
                 _player1StatsText.text = FormatPlayerHud(_gameState.Player1, _aiOpponentEnabled ? "AI" : "P2");
             }
 
+            // Dedicated always-visible Mana readout next to EP Orb & End Turn button
+            PlayerState active = _gameState.ActivePlayer;
+            if (_activeManaReadoutText != null)
+            {
+                _activeManaReadoutText.text = FormatActiveManaReadout(active);
+            }
+
+            // Compact P0 & P1 HP, Mana, Deck, and Soul counters updated directly from GameState
+            RefreshCompactPlayerCounters(
+                _gameState.Player0,
+                _player0HpCounterText,
+                _player0ManaCounterText,
+                _player0DeckCounterText,
+                _player0SoulCounterText);
+            RefreshCompactPlayerCounters(
+                _gameState.Player1,
+                _player1HpCounterText,
+                _player1ManaCounterText,
+                _player1DeckCounterText,
+                _player1SoulCounterText);
+
             PlayerState local = _gameState.GetPlayer(_localPlayerSlot);
             if (_epOrbStatusText != null)
             {
@@ -926,6 +958,234 @@ namespace Aethercrown.Unity.Tabletop
                     local.MaxEP,
                     stateTag);
             }
+        }
+
+        /// <summary>Formats the dedicated active-player Mana readout (e.g. "Mana: 1 / 1").</summary>
+        public static string FormatActiveManaReadout(PlayerState player)
+        {
+            if (player == null)
+            {
+                return "Mana: 0 / 0";
+            }
+
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "Mana: {0} / {1}",
+                player.CurrentMana,
+                player.MaxMana);
+        }
+
+        /// <summary>
+        /// Read-only playability check for a hand card: verifies active Main phase, sufficient
+        /// <c>CurrentMana</c>, Core <see cref="TurnPhaseMachine.ValidateAction"/>, and required
+        /// legal board/discard targets for targeted Spells so unplayable hand cards dim clearly.
+        /// </summary>
+        public static bool EvaluateHandCardPlayability(
+            GameState state,
+            TurnPhaseMachine machine,
+            PlayerState handOwner,
+            CardInstance handCard,
+            out bool hasSufficientMana)
+        {
+            hasSufficientMana = handOwner != null && handCard != null && handOwner.CurrentMana >= handCard.CurrentManaCost;
+            if (state == null || machine == null || handOwner == null || handCard == null)
+            {
+                return false;
+            }
+
+            if (state.MatchResult != MatchResult.Ongoing
+                || state.CurrentPhase != TurnPhase.Main
+                || state.ActivePlayerIndex != handOwner.PlayerId
+                || !hasSufficientMana)
+            {
+                return false;
+            }
+
+            PlayerAction direct = PlayerAction.PlayCard(handOwner.PlayerId, handCard.InstanceId);
+            if (!machine.ValidateAction(state, direct).IsValid)
+            {
+                return false;
+            }
+
+            if (HasMissingLegalTargetsOrDiscardFodder(state, handOwner, handCard))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private static void RefreshCompactPlayerCounters(
+            PlayerState player,
+            Text hpText,
+            Text manaText,
+            Text deckText,
+            Text soulText)
+        {
+            if (player == null)
+            {
+                return;
+            }
+
+            if (hpText != null)
+            {
+                hpText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "HP {0}/{1}",
+                    player.LeaderHealth,
+                    player.MaxLeaderHealth);
+            }
+
+            if (manaText != null)
+            {
+                manaText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "Mana {0}/{1}",
+                    player.CurrentMana,
+                    player.MaxMana);
+            }
+
+            if (deckText != null)
+            {
+                deckText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "Deck {0}",
+                    player.Deck.Count);
+            }
+
+            if (soulText != null)
+            {
+                soulText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "Souls {0}",
+                    player.SoulCount);
+            }
+        }
+
+        private static bool HasMissingLegalTargetsOrDiscardFodder(GameState state, PlayerState owner, CardInstance card)
+        {
+            if (card.Definition.CardType != CardType.Spell)
+            {
+                return false;
+            }
+
+            IReadOnlyList<string> scripts = card.Definition.BaseEffectScripts;
+            if (scripts == null || scripts.Count == 0)
+            {
+                return false;
+            }
+
+            bool hasAnyClause = false;
+            bool requiresEnemyUnitTarget = true;
+            bool requiresAllyUnitTarget = true;
+            bool requiresUnevolvedAllyTarget = true;
+
+            for (int i = 0; i < scripts.Count; i++)
+            {
+                string rawClause = scripts[i];
+                if (!EffectScriptParser.ClauseMatchesTrigger(rawClause, TriggerType.OnPlay))
+                {
+                    continue;
+                }
+
+                EffectClause clause = EffectScriptParser.ParseClause(rawClause);
+                if (clause.Commands.Count == 0)
+                {
+                    continue;
+                }
+
+                hasAnyClause = true;
+                bool clauseNeedsEnemy = false;
+                bool clauseNeedsAlly = false;
+                bool clauseNeedsUnevolvedAlly = false;
+
+                for (int c = 0; c < clause.Commands.Count; c++)
+                {
+                    EffectCommandNode cmd = clause.Commands[c];
+                    switch (cmd.CommandType)
+                    {
+                        case EffectCommandType.Discard:
+                            if (owner.Hand.Count - 1 < cmd.IntArg0)
+                            {
+                                return true;
+                            }
+
+                            break;
+
+                        case EffectCommandType.DamageUnit:
+                        case EffectCommandType.DestroyUnit:
+                        case EffectCommandType.BounceEnemy:
+                            clauseNeedsEnemy = true;
+                            break;
+
+                        case EffectCommandType.BuffAlly:
+                        case EffectCommandType.HealUnit:
+                        case EffectCommandType.BounceAlly:
+                            clauseNeedsAlly = true;
+                            break;
+
+                        case EffectCommandType.EvolveAlly:
+                            clauseNeedsAlly = true;
+                            clauseNeedsUnevolvedAlly = true;
+                            break;
+                    }
+                }
+
+                if (!clauseNeedsEnemy)
+                {
+                    requiresEnemyUnitTarget = false;
+                }
+
+                if (!clauseNeedsAlly)
+                {
+                    requiresAllyUnitTarget = false;
+                }
+
+                if (!clauseNeedsUnevolvedAlly)
+                {
+                    requiresUnevolvedAllyTarget = false;
+                }
+            }
+
+            if (!hasAnyClause)
+            {
+                return false;
+            }
+
+            if (requiresEnemyUnitTarget)
+            {
+                PlayerState opponent = state.GetOpponent(owner.PlayerId);
+                if (FindFirstBoardUnitInstanceId(opponent) == PlayerAction.NoTarget)
+                {
+                    return true;
+                }
+            }
+
+            if (requiresAllyUnitTarget)
+            {
+                bool foundAlly = false;
+                for (int slot = 0; slot < PlayerState.BoardCapacity; slot++)
+                {
+                    CardInstance unit = owner.Board[slot];
+                    if (unit == null || unit.Definition.CardType != CardType.Unit)
+                    {
+                        continue;
+                    }
+
+                    if (!requiresUnevolvedAllyTarget || !unit.IsEvolved)
+                    {
+                        foundAlly = true;
+                        break;
+                    }
+                }
+
+                if (!foundAlly)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool CanPlayerEvolve(PlayerState player)
@@ -997,6 +1257,8 @@ namespace Aethercrown.Unity.Tabletop
                 CardInstance handCard = handOwner.Hand[i];
                 CardVisualController view = Instantiate(_cardViewPrefab, _activePlayerHandContainer, false);
                 view.Bind(handCard, HandleHandCardClicked, InspectCard);
+                bool isPlayable = EvaluateHandCardPlayability(_gameState, _turnPhaseMachine, handOwner, handCard, out bool hasSufficientMana);
+                view.SetPlayableState(isPlayable, hasSufficientMana);
                 view.SetSelected(handCard.InstanceId == _selectedSourceInstanceId);
                 _spawnedHandViews.Add(view);
             }

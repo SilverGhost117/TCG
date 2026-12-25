@@ -28,10 +28,13 @@ namespace Aethercrown.Unity.Tabletop
         [Header("Foil Shader & Visual Layers")]
         [SerializeField] private Material _foilMaterialTemplate = null;
         [SerializeField] private Image _artworkImage = null;
+        [SerializeField] private Image _cardFaceScrimImage = null;
         [SerializeField] private Image _frameTrimImage = null;
         [SerializeField] private Image _evolvedAuraImage = null;
         [SerializeField] private Image _legendarySparkleOverlay = null;
         [SerializeField] private Image _selectionHighlightImage = null;
+        [SerializeField] private Image _manaBadgeImage = null;
+        [SerializeField] private Image _unplayableDimOverlay = null;
 
         [Header("Keyword Overlays")]
         [SerializeField] private GameObject _wardBadge = null;
@@ -40,6 +43,7 @@ namespace Aethercrown.Unity.Tabletop
 
         [Header("Card Labels")]
         [SerializeField] private Text _nameText = null;
+        [SerializeField] private Text _cardTypeText = null;
         [SerializeField] private Text _manaText = null;
         [SerializeField] private Text _attackText = null;
         [SerializeField] private Text _healthText = null;
@@ -49,10 +53,15 @@ namespace Aethercrown.Unity.Tabletop
         [Header("Interaction")]
         [SerializeField] private Button _interactionButton = null;
 
-        [Header("Trim & Aura Palette")]
+        [Header("Trim, Scrim & Playability Palette")]
         [SerializeField] private Color _baseTrimColor = new Color(0.58f, 0.54f, 0.48f, 1f);
         [SerializeField] private Color _ascendedGoldTrimColor = new Color(1.0f, 0.86f, 0.38f, 1f);
         [SerializeField] private Color _evolvedAuraColor = new Color(1.0f, 0.92f, 0.55f, 0.90f);
+        [SerializeField] private Color _cardFaceScrimColor = new Color(0.05f, 0.06f, 0.10f, 0.82f);
+        [SerializeField] private Color _playableManaBadgeColor = new Color(0.10f, 0.44f, 0.88f, 1.0f);
+        [SerializeField] private Color _unaffordableManaBadgeColor = new Color(0.58f, 0.14f, 0.18f, 1.0f);
+        [SerializeField] private Color _blockedManaBadgeColor = new Color(0.24f, 0.27f, 0.34f, 1.0f);
+        [SerializeField] private Color _unplayableDimOverlayColor = new Color(0.05f, 0.06f, 0.10f, 0.50f);
 
         private Material _runtimeFoilMaterial;
         private int _boundInstanceId = PlayerAction.NoTarget;
@@ -61,6 +70,14 @@ namespace Aethercrown.Unity.Tabletop
         private Action<int> _onCardClicked;
         private Action<CardData, bool> _onCardHovered;
         private bool _isHovered;
+        private Color _cachedArtworkColor = Color.white;
+        private Color _cachedFrameTrimColor = new Color(0.58f, 0.54f, 0.48f, 1f);
+        private bool _isPlayableVisual = true;
+        private bool _hasSufficientManaVisual = true;
+        private Color _currentManaBadgeColor = new Color(0.10f, 0.44f, 0.88f, 1.0f);
+        private string _displayedTypeText = string.Empty;
+        private string _displayedSummaryText = string.Empty;
+        private bool _isScrimActive;
 
         /// <summary>Gets the runtime InstanceId currently displayed by this card view.</summary>
         public int BoundInstanceId => _boundInstanceId;
@@ -70,6 +87,24 @@ namespace Aethercrown.Unity.Tabletop
 
         /// <summary>Gets whether the bound view is currently displaying its Evolved state.</summary>
         public bool BoundIsEvolved => _boundIsEvolved;
+
+        /// <summary>Gets whether this card is currently rendered in its playable (undimmed) state.</summary>
+        public bool IsPlayableVisual => _isPlayableVisual;
+
+        /// <summary>Gets whether the active player currently has sufficient Mana for this card's cost badge.</summary>
+        public bool HasSufficientManaVisual => _hasSufficientManaVisual;
+
+        /// <summary>Gets the active high-contrast color applied to the cost badge.</summary>
+        public Color CurrentManaBadgeColor => _currentManaBadgeColor;
+
+        /// <summary>Gets the compact card-type badge label displayed on the card face.</summary>
+        public string DisplayedTypeText => _displayedTypeText;
+
+        /// <summary>Gets the concise 1-line Base/Evolved summary displayed on the card face.</summary>
+        public string DisplayedSummaryText => _displayedSummaryText;
+
+        /// <summary>Gets whether the dark legibility scrim is currently active on the card face.</summary>
+        public bool IsScrimActive => _isScrimActive;
 
         private void Awake()
         {
@@ -148,19 +183,23 @@ namespace Aethercrown.Unity.Tabletop
             EnsureRuntimeFoilMaterial();
 
             // 1. Artwork with automatic _evo -> Base -> graceful faction-colored placeholder fallback
+            Sprite loadedSprite = LoadCardSpriteWithEvoFallback(definition, isEvolved);
+            _cachedArtworkColor = loadedSprite != null
+                ? Color.white
+                : GetFactionPlaceholderColor(definition.Faction, isEvolved);
+
             if (_artworkImage != null)
             {
-                Sprite loadedSprite = LoadCardSpriteWithEvoFallback(definition, isEvolved);
-                if (loadedSprite != null)
-                {
-                    _artworkImage.sprite = loadedSprite;
-                    _artworkImage.color = Color.white;
-                }
-                else
-                {
-                    _artworkImage.sprite = null;
-                    _artworkImage.color = GetFactionPlaceholderColor(definition.Faction, isEvolved);
-                }
+                _artworkImage.sprite = loadedSprite;
+                _artworkImage.color = _cachedArtworkColor;
+            }
+
+            // 1b. Dark card-face legibility scrim so Name, Cost, Type, Keywords & 1-line effect read cleanly before PNG art arrives
+            _isScrimActive = true;
+            if (_cardFaceScrimImage != null)
+            {
+                _cardFaceScrimImage.color = _cardFaceScrimColor;
+                _cardFaceScrimImage.gameObject.SetActive(true);
             }
 
             // 2. Holographic Foil Material properties (Common=0, Rare=1, Epic=2, Legendary=3 + _EvoGlow)
@@ -187,19 +226,26 @@ namespace Aethercrown.Unity.Tabletop
                 _evolvedAuraImage.gameObject.SetActive(isEvolved);
             }
 
+            _cachedFrameTrimColor = isEvolved
+                ? _ascendedGoldTrimColor
+                : GetFactionFrameTrimColor(definition.Faction, _baseTrimColor);
             if (_frameTrimImage != null)
             {
-                _frameTrimImage.color = isEvolved
-                    ? _ascendedGoldTrimColor
-                    : GetFactionFrameTrimColor(definition.Faction, _baseTrimColor);
+                _frameTrimImage.color = _cachedFrameTrimColor;
             }
 
-            // 5. Labels strictly from CardData.GetState(isEvolved)
-            CardStateData activeState = definition.GetState(isEvolved);
+            // 5. Card-face labels strictly from CardData.GetState(isEvolved)
+            _displayedTypeText = FormatCardTypeLabel(definition, isEvolved);
+            _displayedSummaryText = FormatConciseCardFaceSummary(definition, isEvolved);
 
             if (_nameText != null)
             {
                 _nameText.text = definition.CardName;
+            }
+
+            if (_cardTypeText != null)
+            {
+                _cardTypeText.text = _displayedTypeText;
             }
 
             if (_manaText != null)
@@ -230,7 +276,7 @@ namespace Aethercrown.Unity.Tabletop
 
             if (_rulesText != null)
             {
-                _rulesText.text = activeState.CardText;
+                _rulesText.text = _displayedSummaryText;
             }
 
             if (_keywordBadgeText != null)
@@ -253,6 +299,144 @@ namespace Aethercrown.Unity.Tabletop
             {
                 _stealthOverlay.SetActive(KeywordMaskHelper.Has(activeKeywords, KeywordMask.Stealth));
             }
+
+            // Default to bright playable visuals (hand refresh overrides with live Mana/target playability).
+            SetPlayableState(true, true);
+        }
+
+        /// <summary>
+        /// Updates hand-card playability visuals: dims/tints cards that cannot currently be played
+        /// (insufficient <c>CurrentMana</c>, full board, inactive turn, or missing legal targets)
+        /// and tints the high-contrast cost badge accordingly while keeping hover-to-inspect active.
+        /// </summary>
+        public void SetPlayableState(bool isPlayable, bool hasSufficientMana = true)
+        {
+            _isPlayableVisual = isPlayable;
+            _hasSufficientManaVisual = hasSufficientMana;
+
+            if (_unplayableDimOverlay != null)
+            {
+                _unplayableDimOverlay.color = _unplayableDimOverlayColor;
+                _unplayableDimOverlay.gameObject.SetActive(!isPlayable);
+            }
+
+            if (_artworkImage != null)
+            {
+                _artworkImage.color = isPlayable
+                    ? _cachedArtworkColor
+                    : new Color(
+                        _cachedArtworkColor.r * 0.55f,
+                        _cachedArtworkColor.g * 0.55f,
+                        _cachedArtworkColor.b * 0.55f,
+                        _cachedArtworkColor.a);
+            }
+
+            if (_frameTrimImage != null)
+            {
+                _frameTrimImage.color = isPlayable
+                    ? _cachedFrameTrimColor
+                    : new Color(
+                        _cachedFrameTrimColor.r * 0.62f,
+                        _cachedFrameTrimColor.g * 0.62f,
+                        _cachedFrameTrimColor.b * 0.62f,
+                        _cachedFrameTrimColor.a);
+            }
+
+            if (isPlayable)
+            {
+                _currentManaBadgeColor = _playableManaBadgeColor;
+            }
+            else if (!hasSufficientMana)
+            {
+                _currentManaBadgeColor = _unaffordableManaBadgeColor;
+            }
+            else
+            {
+                _currentManaBadgeColor = _blockedManaBadgeColor;
+            }
+
+            if (_manaBadgeImage != null)
+            {
+                _manaBadgeImage.color = _currentManaBadgeColor;
+            }
+
+            if (_manaText != null)
+            {
+                _manaText.color = isPlayable
+                    ? new Color(1.0f, 0.99f, 0.94f, 1.0f)
+                    : (!hasSufficientMana
+                        ? new Color(1.0f, 0.70f, 0.70f, 1.0f)
+                        : new Color(0.76f, 0.80f, 0.86f, 1.0f));
+            }
+        }
+
+        /// <summary>
+        /// Formats a compact card-type badge label (<c>UNIT</c>, <c>EVO UNIT</c>, <c>SPELL</c>, <c>RELIC</c>).
+        /// </summary>
+        public static string FormatCardTypeLabel(CardData definition, bool isEvolved)
+        {
+            if (definition == null)
+            {
+                return string.Empty;
+            }
+
+            switch (definition.CardType)
+            {
+                case CardType.Unit:
+                    return isEvolved ? "EVO UNIT" : "UNIT";
+                case CardType.Spell:
+                    return "SPELL";
+                case CardType.Relic:
+                    return "RELIC";
+                default:
+                    return definition.CardType.ToString().ToUpperInvariant();
+            }
+        }
+
+        /// <summary>
+        /// Formats a concise single-line Base or Evolved effect summary directly from
+        /// <c>CardData.GetState(isEvolved).CardText</c> for immediate card-face readability.
+        /// </summary>
+        public static string FormatConciseCardFaceSummary(CardData definition, bool isEvolved, int maxLength = 56)
+        {
+            if (definition == null)
+            {
+                return string.Empty;
+            }
+
+            string raw = definition.GetState(isEvolved).CardText;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return string.Empty;
+            }
+
+            var sb = new StringBuilder(raw.Length);
+            bool prevWhitespace = false;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char ch = raw[i];
+                if (ch == '\r' || ch == '\n' || ch == '\t' || ch == ' ')
+                {
+                    if (!prevWhitespace && sb.Length > 0)
+                    {
+                        sb.Append(' ');
+                        prevWhitespace = true;
+                    }
+                }
+                else
+                {
+                    sb.Append(ch);
+                    prevWhitespace = false;
+                }
+            }
+
+            string normalized = sb.ToString().Trim();
+            if (maxLength > 3 && normalized.Length > maxLength)
+            {
+                return normalized.Substring(0, maxLength - 3).TrimEnd() + "...";
+            }
+
+            return normalized;
         }
 
         /// <summary>

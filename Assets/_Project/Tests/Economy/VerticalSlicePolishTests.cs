@@ -214,6 +214,85 @@ namespace Aethercrown.Tests.Economy
             Assert.AreEqual(0, controller.PendingSoulcraftCost);
         }
 
+        [Test]
+        public void TabletopManaReadout_CardFaceSummary_AndHandPlayabilityDimming_WorkWithoutMutatingCore()
+        {
+            var machine = new TurnPhaseMachine();
+            var p0Deck = new List<string>(40) { "SOL_001", "SOL_010", "AST_004" };
+            var p1Deck = new List<string>(40) { "SOL_001" };
+            while (p0Deck.Count < 40) p0Deck.Add("SOL_001");
+            while (p1Deck.Count < 40) p1Deck.Add("SOL_001");
+
+            GameState state = machine.CreateMatch(
+                _db,
+                Faction.Solara,
+                p0Deck,
+                Faction.Solara,
+                p1Deck,
+                20261225UL,
+                out _,
+                forcedFirstPlayerIndex: 0,
+                shuffleDecks: false);
+
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            // 1. Always-visible active Mana readout starts at "Mana: 1 / 1" on Turn 1.
+            Assert.AreEqual("Mana: 1 / 1", MatchTabletopController.FormatActiveManaReadout(state.ActivePlayer));
+
+            CardInstance oneDrop = state.Player0.Hand[0]; // SOL_001 (1 Mana Unit)
+            CardInstance eightDrop = state.Player0.Hand[1]; // SOL_010 (8 Mana Unit)
+            CardInstance spellNeedsTarget = state.Player0.Hand[2]; // AST_004 (3 Mana Spell: DamageUnit(2);Draw(1))
+
+            // 2. Hand playability: 1-drop is playable; 8-drop is unaffordable; 3-drop is unaffordable on Turn 1.
+            Assert.IsTrue(MatchTabletopController.EvaluateHandCardPlayability(state, machine, state.Player0, oneDrop, out bool mana1));
+            Assert.IsTrue(mana1);
+            Assert.IsFalse(MatchTabletopController.EvaluateHandCardPlayability(state, machine, state.Player0, eightDrop, out bool mana8));
+            Assert.IsFalse(mana8);
+
+            // Play the 1-drop -> Mana readout updates cleanly to "Mana: 0 / 1" and remaining 1-drop becomes unaffordable!
+            machine.ExecuteAction(state, PlayerAction.PlayCard(0, oneDrop.InstanceId));
+            Assert.AreEqual("Mana: 0 / 1", MatchTabletopController.FormatActiveManaReadout(state.ActivePlayer));
+
+            // Advance to Turn 3 (3 Mana) with empty enemy board -> AST_004 has sufficient Mana (3/3) but missing legal enemy target!
+            machine.ExecuteAction(state, PlayerAction.EndTurn(0));
+            machine.ExecuteAction(state, PlayerAction.EndTurn(1));
+            machine.ExecuteAction(state, PlayerAction.EndTurn(0));
+            machine.ExecuteAction(state, PlayerAction.EndTurn(1));
+            Assert.AreEqual("Mana: 3 / 3", MatchTabletopController.FormatActiveManaReadout(state.ActivePlayer));
+            Assert.IsFalse(MatchTabletopController.EvaluateHandCardPlayability(state, machine, state.Player0, spellNeedsTarget, out bool manaSpell));
+            Assert.IsTrue(manaSpell, "AST_004 should report sufficient Mana (3/3) while dimmed for missing enemy target.");
+
+            // 3. CardVisualController dark scrim, card-face 1-line summary, type label, and cost-badge playability tinting.
+            var view = new CardVisualController();
+            view.Bind(spellNeedsTarget);
+            Assert.IsTrue(view.IsScrimActive);
+            Assert.AreEqual("SPELL", view.DisplayedTypeText);
+            Assert.IsFalse(string.IsNullOrEmpty(view.DisplayedSummaryText));
+            Assert.IsFalse(view.DisplayedSummaryText.Contains("\n"));
+
+            Color playableColor = view.CurrentManaBadgeColor;
+            view.SetPlayableState(false, hasSufficientMana: false);
+            Assert.IsFalse(view.IsPlayableVisual);
+            Assert.IsFalse(view.HasSufficientManaVisual);
+            Color unaffordableColor = view.CurrentManaBadgeColor;
+            Assert.IsTrue(unaffordableColor.r > playableColor.r, "Unaffordable cost badge should shift to high-contrast crimson.");
+
+            view.SetPlayableState(false, hasSufficientMana: true);
+            Assert.IsFalse(view.IsPlayableVisual);
+            Assert.IsTrue(view.HasSufficientManaVisual);
+            Color blockedColor = view.CurrentManaBadgeColor;
+            Assert.IsTrue(blockedColor.r < unaffordableColor.r, "Blocked-target cost badge should use muted slate distinct from crimson.");
+
+            // Verify Base vs. Evolved type label & single-line summary isolation on a Unit.
+            CardData umb007 = _db.GetCard("UMB_007");
+            Assert.AreEqual("UNIT", CardVisualController.FormatCardTypeLabel(umb007, false));
+            Assert.AreEqual("EVO UNIT", CardVisualController.FormatCardTypeLabel(umb007, true));
+            string evoSummary = CardVisualController.FormatConciseCardFaceSummary(umb007, true);
+            Assert.IsTrue(evoSummary.Contains("Soulcraft 4"));
+            Assert.IsFalse(evoSummary.Contains("\n"));
+        }
+
         private static string LocateCardDatabaseCsv()
         {
             string dir = AppContext.BaseDirectory;
