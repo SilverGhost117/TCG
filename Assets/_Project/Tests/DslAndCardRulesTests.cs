@@ -22,9 +22,9 @@ namespace Aethercrown.Tests
         }
 
         [Test]
-        public void EffectScriptParser_ParsesAll65CardsInMasterCsvWithoutErrors()
+        public void EffectScriptParser_ParsesAll77CardsInMasterCsvWithoutErrors()
         {
-            Assert.AreEqual(65, _db.Count);
+            Assert.AreEqual(77, _db.Count);
             var seenCommands = new HashSet<EffectCommandType>();
 
             for (int i = 0; i < _db.AllCards.Count; i++)
@@ -37,7 +37,7 @@ namespace Aethercrown.Tests
                 CollectCommands(evoClauses, seenCommands);
             }
 
-            // All 24 DSL commands must appear and parse cleanly across the 65-card Starter Test Set.
+            // All 24 DSL commands must appear and parse cleanly across the 77-card master catalog.
             Assert.AreEqual(24, seenCommands.Count);
         }
 
@@ -279,7 +279,7 @@ namespace Aethercrown.Tests
                 "NEU_004", // DestroyRelic();Draw(1)
                 "NEU_005", // BuffAlly(1,0)
                 "NEU_006", // HealLeader(3) / Evo: HealUnit(4)
-                "UMB_005", // DamageUnit(3) | SpendSoul(3);DamageLeader(3)
+                "UMB_005", // DamageUnit(3) | SpendSoul(2);DamageLeader(3)
                 "UMB_007", // Evo: SpendSoul(4);DestroyUnit()
                 "PYR_004", // Discard(1);DamageUnit(4)
                 "PYR_009", // DamageAllEnemyUnits(4) | IfApex:DamageLeader(2)
@@ -376,17 +376,17 @@ namespace Aethercrown.Tests
             Assert.AreEqual(recruit.MaxHealth, recruit.CurrentHealth);
 
             // 9. SpendSoul gate FAIL vs PASS (UMB_005 & UMB_007)
-            state.Player0.SoulCount = 2;
+            state.Player0.SoulCount = 1;
             int enemyHpBefore = state.Player1.LeaderHealth;
             var soulRend = new CardInstance(9005, 0, _db.GetCard("UMB_005"), CardZone.Hand);
             var gateFailEvents = new List<GameEvent>();
             _machine.TriggerStack.EnqueueCardTriggers(state, soulRend, TriggerType.OnPlay, false);
             _machine.TriggerStack.Drain(state, gateFailEvents);
-            Assert.AreEqual(2, state.Player0.SoulCount, "SpendSoul(3) must fail when SoulCount == 2.");
+            Assert.AreEqual(1, state.Player0.SoulCount, "SpendSoul(2) must fail when SoulCount == 1.");
             Assert.AreEqual(enemyHpBefore, state.Player1.LeaderHealth);
             Assert.IsTrue(gateFailEvents.OfType<EffectCommandResolvedEvent>().Any(e => e.CommandName == "SpendSoul" && !e.GatePassed));
 
-            state.Player0.SoulCount = 7;
+            state.Player0.SoulCount = 6;
             var gatePassEvents = new List<GameEvent>();
             _machine.TriggerStack.EnqueueCardTriggers(state, soulRend, TriggerType.OnPlay, false);
             _machine.TriggerStack.Drain(state, gatePassEvents);
