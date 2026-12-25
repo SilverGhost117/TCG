@@ -218,10 +218,10 @@ namespace Aethercrown.Tests.Economy
         public void TabletopManaReadout_CardFaceSummary_AndHandPlayabilityDimming_WorkWithoutMutatingCore()
         {
             var machine = new TurnPhaseMachine();
-            var p0Deck = new List<string>(40) { "SOL_001", "SOL_010", "AST_004" };
-            var p1Deck = new List<string>(40) { "SOL_001" };
-            while (p0Deck.Count < 40) p0Deck.Add("SOL_001");
-            while (p1Deck.Count < 40) p1Deck.Add("SOL_001");
+            var p0Deck = new List<string>(40) { "SOL_003", "SOL_010", "AST_004" };
+            var p1Deck = new List<string>(40) { "SOL_003" };
+            while (p0Deck.Count < 40) p0Deck.Add("SOL_003");
+            while (p1Deck.Count < 40) p1Deck.Add("SOL_003");
 
             GameState state = machine.CreateMatch(
                 _db,
@@ -240,7 +240,7 @@ namespace Aethercrown.Tests.Economy
             // 1. Always-visible active Mana readout starts at "Mana: 1 / 1" on Turn 1.
             Assert.AreEqual("Mana: 1 / 1", MatchTabletopController.FormatActiveManaReadout(state.ActivePlayer));
 
-            CardInstance oneDrop = state.Player0.Hand[0]; // SOL_001 (1 Mana Unit)
+            CardInstance oneDrop = state.Player0.Hand[0]; // SOL_003 (1 Mana Unit)
             CardInstance eightDrop = state.Player0.Hand[1]; // SOL_010 (8 Mana Unit)
             CardInstance spellNeedsTarget = state.Player0.Hand[2]; // AST_004 (3 Mana Spell: DamageUnit(2);Draw(1))
 
