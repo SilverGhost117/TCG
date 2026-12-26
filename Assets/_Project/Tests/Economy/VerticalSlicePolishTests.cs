@@ -527,6 +527,309 @@ namespace Aethercrown.Tests.Economy
             Assert.AreEqual(4, p0.SoulCount, "Pay shortcut (Enter) must spend 2 Souls (5 - 2 + 1 Spell GY = 4).");
         }
 
+        [Test]
+        public void PlaytestFix1_HandCardScaleAndHoverRaise_ScalesTo085AndRaisesCleanlyOnHover()
+        {
+            CardVisualController cardView = CreateWiredCardVisual(out _, out _, out _, out _, out _, out _, out _);
+            cardView.SetDisplayMode(CardDisplayMode.Hand);
+            cardView.SetBasePresentationScale(0.85f, 1.06f, 48f);
+
+            Assert.IsTrue(Math.Abs(cardView.transform.localScale.x - 0.85f) < 0.001f);
+
+            cardView.OnPointerEnter(null);
+            Assert.IsTrue(cardView.IsHovered);
+            Assert.IsTrue(Math.Abs(cardView.transform.localScale.x - 1.06f) < 0.001f);
+
+            cardView.OnPointerExit(null);
+            Assert.IsFalse(cardView.IsHovered);
+            Assert.IsTrue(Math.Abs(cardView.transform.localScale.x - 0.85f) < 0.001f);
+        }
+
+        [Test]
+        public void PlaytestFix2And3And9_ManaClusterZeroAlphaRecoveryAndBothHeroHpBadgesSyncAndAnimate()
+        {
+            var controller = new GameObject("MatchTabletopController").AddComponent<MatchTabletopController>();
+
+            var p0Mana = new GameObject("PlayerManaCluster").AddComponent<ManaGemClusterView>();
+            var p0Gems = new Image[PlayerState.HardMaxMana];
+            for (int i = 0; i < p0Gems.Length; i++) p0Gems[i] = NewImage();
+            Text p0ManaNum = NewText();
+            SetPrivateField(p0Mana, "_manaGems", p0Gems);
+            SetPrivateField(p0Mana, "_numeralText", p0ManaNum);
+            // Simulate Unity YAML deserializing omitted Color fields as default(Color) = (0,0,0,0) -> must auto-recover visible colors!
+            SetPrivateField(p0Mana, "_filledGemColor", default(Color));
+            SetPrivateField(p0Mana, "_hollowSpentGemColor", default(Color));
+            SetPrivateField(p0Mana, "_ghostFutureGemColor", default(Color));
+
+            var p1Mana = new GameObject("EnemyManaCluster").AddComponent<ManaGemClusterView>();
+            var p1Gems = new Image[PlayerState.HardMaxMana];
+            for (int i = 0; i < p1Gems.Length; i++) p1Gems[i] = NewImage();
+            Text p1ManaNum = NewText();
+            SetPrivateField(p1Mana, "_manaGems", p1Gems);
+            SetPrivateField(p1Mana, "_numeralText", p1ManaNum);
+
+            Text p0HpText = NewText();
+            Text p1HpText = NewText();
+
+            SetPrivateField(controller, "_cardDatabase", _db);
+            SetPrivateField(controller, "_player0ManaCluster", p0Mana);
+            SetPrivateField(controller, "_player1ManaCluster", p1Mana);
+            SetPrivateField(controller, "_player0HpText", p0HpText);
+            SetPrivateField(controller, "_player1HpText", p1HpText);
+
+            Assert.IsTrue(controller.StartMatchVsAi(Faction.Solara, Faction.Umbral, 5151UL));
+            Assert.IsTrue(controller.ConfirmHumanMulligan());
+
+            // Turn 1: P0 has 1/1 Mana (gem 0 lit with alpha == 1.0 despite zero-alpha field!), P1 has 0/0.
+            Assert.AreEqual("1/1", p0Mana.DisplayedNumeralText);
+            Assert.AreEqual(1, p0Mana.FilledGemCount);
+            Assert.IsTrue(p0Gems[0].color.a > 0.9f, "Lit Mana gem must never deserialize transparent.");
+            Assert.AreEqual("0/0", p1Mana.DisplayedNumeralText);
+            Assert.AreEqual("♥ 20", p0HpText.text);
+            Assert.AreEqual("♥ 20", p1HpText.text);
+
+            // End P0 turn -> P1 Turn 1 has 1/1 Mana synced on EnemyManaCluster!
+            Assert.IsTrue(controller.SubmitPlayerAction(PlayerAction.EndTurn(0)));
+            Assert.AreEqual("1/1", p1Mana.DisplayedNumeralText);
+            Assert.AreEqual(1, p1Mana.FilledGemCount);
+
+            // Simulate leader damage on BOTH heroes (P0 -> 18, P1 -> 16) via LeaderDamagedEvent animated countdown + sync.
+            SetPrivateAutoProperty(controller.CurrentGameState.Player0, "LeaderHealth", 18);
+            SetPrivateAutoProperty(controller.CurrentGameState.Player1, "LeaderHealth", 16);
+            controller.ProcessSingleEventForPlayback(new LeaderDamagedEvent(100, 0, 2, 18));
+            controller.ProcessSingleEventForPlayback(new LeaderDamagedEvent(101, 1, 4, 16));
+
+            // Advance animated countdown frames -> both badges step down smoothly to exact PlayerState HP.
+            for (int step = 0; step < 30; step++)
+            {
+                controller.UpdateAnimatedHeroHp(0.05f);
+            }
+
+            Assert.AreEqual(18, controller.DisplayedPlayer0Hp);
+            Assert.AreEqual(16, controller.DisplayedPlayer1Hp);
+            Assert.AreEqual("♥ 18", p0HpText.text);
+            Assert.AreEqual("♥ 16", p1HpText.text);
+        }
+
+        [Test]
+        public void PlaytestFix4_ProceduralAudioSynthesisAndMutePersistence_GeneratesAllCuesWithoutExternalFiles()
+        {
+            AudioCueId[] requiredCues =
+            {
+                AudioCueId.BgmMainMenuLoop,
+                AudioCueId.BgmMatchLoop,
+                AudioCueId.SfxCardDraw,
+                AudioCueId.SfxPlayUnit,
+                AudioCueId.SfxPlaySpell,
+                AudioCueId.SfxPlayRelic,
+                AudioCueId.SfxCombatHit,
+                AudioCueId.SfxCardDestroyed,
+                AudioCueId.SfxEvolutionTransform,
+                AudioCueId.SfxTurnStart,
+                AudioCueId.SfxButtonClick,
+                AudioCueId.StgVictory,
+                AudioCueId.StgDefeat
+            };
+
+            for (int i = 0; i < requiredCues.Length; i++)
+            {
+                float[] pcm = ProceduralAudioSynthesizer.GenerateSamples(requiredCues[i]);
+                Assert.IsNotNull(pcm, "Missing PCM samples for " + requiredCues[i]);
+                Assert.IsTrue(pcm.Length > 1000, "Clip too short for " + requiredCues[i]);
+
+                float peak = 0f;
+                for (int s = 0; s < pcm.Length; s++)
+                {
+                    float abs = Math.Abs(pcm[s]);
+                    if (abs > peak) peak = abs;
+                    Assert.IsTrue(abs <= 1.0f, "Clipped sample in " + requiredCues[i]);
+                }
+
+                Assert.IsTrue(peak > 0.02f, "Synthesized clip is silent for " + requiredCues[i]);
+            }
+
+            // AudioManager synthesizes clips at runtime, handles TurnStartedEvent + ButtonClick, and persists Mute toggle.
+            var audio = new GameObject("AudioManagerTest").AddComponent<AudioManager>();
+            audio.SetMuted(false);
+            audio.PlayMatchBgm();
+            audio.HandleGameEvent(new TurnStartedEvent(0, 1, 1), null, 0);
+            audio.PlayButtonClick();
+
+            Assert.IsTrue(audio.SynthesizedClipCount >= 3, "Expected procedural synthesis for BGM, TurnStart, and ButtonClick.");
+            Assert.IsTrue(audio.DispatchedCues.Contains(AudioCueId.SfxTurnStart));
+            Assert.IsTrue(audio.DispatchedCues.Contains(AudioCueId.SfxButtonClick));
+
+            Assert.IsTrue(audio.ToggleMute());
+            Assert.IsTrue(audio.IsMuted);
+            Assert.AreEqual(0f, audio.Settings.GetEffectiveMusicVolume());
+            Assert.AreEqual(0f, audio.Settings.GetEffectiveSfxVolume());
+
+            // Verify PlayerPrefs persistence across reload.
+            var reloaded = new AudioSettingsData();
+            reloaded.LoadFromPrefs();
+            Assert.IsTrue(reloaded.IsMuted);
+
+            // Restore unmuted default so subsequent tests stay clean.
+            audio.SetMuted(false);
+        }
+
+        [Test]
+        public void PlaytestFix6_EvolveClarity_OnlyLegalWithBoardTargetShowsPromptCancelsAndAnimatesUnlock()
+        {
+            var controller = new GameObject("MatchTabletopController").AddComponent<MatchTabletopController>();
+            EpOrbClusterView p0Ep = CreateWiredEpCluster(out _, out _, out _, out _, out _);
+            Text statusHint = NewText();
+            Button evolveBtn = NewButton();
+            Image evolveImg = NewImage();
+            Text evolveLbl = NewText();
+
+            SetPrivateField(controller, "_cardDatabase", _db);
+            SetPrivateField(controller, "_player0EpCluster", p0Ep);
+            SetPrivateField(controller, "_statusHintText", statusHint);
+            SetPrivateField(controller, "_evolveModeButton", evolveBtn);
+            SetPrivateField(controller, "_evolveButtonImage", evolveImg);
+            SetPrivateField(controller, "_evolveButtonLabel", evolveLbl);
+
+            Assert.IsTrue(controller.StartMatchVsAi(Faction.Solara, Faction.Umbral, 6161UL));
+            Assert.IsTrue(controller.ConfirmHumanMulligan());
+
+            PlayerState p0 = controller.CurrentGameState.Player0;
+            int unlockTurn = p0.EvoUnlockTurn;
+            if (controller.CurrentGameState.ActivePlayerIndex != 0)
+            {
+                Assert.IsTrue(controller.SubmitPlayerAction(PlayerAction.EndTurn(1)));
+            }
+
+            // Turn 1: locked until unlockTurn -> not legal, shows LOCKED (T4/T5), EP unlock anim count = 0.
+            Assert.IsFalse(controller.IsEvolveCurrentlyLegal);
+            Assert.AreEqual("LOCKED (T" + unlockTurn + ")", evolveLbl.text);
+            Assert.AreEqual(0, p0Ep.UnlockAnimationCount);
+
+            // Advance P0 to unlockTurn (unlocked) with NO unit on board -> EP unlock animation fires, still NOT legal to evolve!
+            SetPrivateAutoProperty(p0, "TurnNumber", unlockTurn);
+            controller.ForceRefreshHudFromState();
+            Assert.AreEqual(1, p0Ep.UnlockAnimationCount, "EP orbs must animate when unlock turn hits.");
+            Assert.IsFalse(controller.IsEvolveCurrentlyLegal, "Evolve must stay non-legal when no evolvable unit is on board.");
+
+            // Place a non-evolved allied unit on board -> NOW legal! Clicking Evolve enters targeting + sets prompt; Cancel exits cleanly.
+            var p0Board = (CardInstance[])typeof(PlayerState).GetField("_board", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(p0);
+            var ally = new CardInstance(9501, 0, _db.GetCard("SOL_001"), CardZone.Board);
+            SetPrivateAutoProperty(ally, "BoardSlotIndex", 0);
+            p0Board[0] = ally;
+
+            controller.ForceRefreshHudFromState();
+            Assert.IsTrue(controller.IsEvolveCurrentlyLegal);
+            Assert.AreEqual("EVOLVE (1 EP)", evolveLbl.text);
+
+            controller.TriggerEvolveModeButton();
+            Assert.IsTrue(controller.IsSelectingEvolveTarget);
+            Assert.IsTrue(statusHint.text.Contains("Select a unit to Evolve (1 EP)"), statusHint.text);
+
+            Assert.IsTrue(controller.HandleCancelTargetingInput());
+            Assert.IsFalse(controller.IsSelectingEvolveTarget);
+        }
+
+        [Test]
+        public void PlaytestFix7_BattleLogPanel_RecordsColorCodedPlainEnglishAutoScrollsAndCapsAt100()
+        {
+            var log = new GameObject("BattleLogPanelView").AddComponent<BattleLogPanelView>();
+            var drawer = new GameObject("Drawer");
+            drawer.SetActive(false);
+            Text toggleLabel = NewText();
+            Text bodyText = NewText();
+            var scroll = new GameObject("Scroll").AddComponent<ScrollRect>();
+            scroll.verticalNormalizedPosition = 1.0f;
+
+            SetPrivateField(log, "_drawerPanel", drawer);
+            SetPrivateField(log, "_toggleButtonLabel", toggleLabel);
+            SetPrivateField(log, "_logBodyText", bodyText);
+            SetPrivateField(log, "_scrollRect", scroll);
+
+            Assert.IsFalse(log.IsExpanded);
+            log.ToggleExpanded();
+            Assert.IsTrue(log.IsExpanded);
+            Assert.IsTrue(drawer.activeSelf);
+
+            var machine = new TurnPhaseMachine();
+            GameState state = machine.CreateMatch(
+                _db,
+                Faction.Solara,
+                PracticeAiAgent.BuildStarterDeck(_db, Faction.Solara),
+                Faction.Umbral,
+                PracticeAiAgent.BuildStarterDeck(_db, Faction.Umbral),
+                7171UL,
+                out _,
+                forcedFirstPlayerIndex: 0);
+
+            Assert.IsTrue(log.AppendEvent(new TurnStartedEvent(0, 1, 1), state, 0));
+            Assert.IsTrue(log.AppendEvent(new CardPlayedEvent(0, 10, "SOL_001", 3, 0), state, 0));
+            Assert.IsTrue(log.AppendEvent(new LeaderDamagedEvent(10, 1, 3, 17), state, 0));
+            Assert.IsTrue(log.AppendEvent(new CardPlayedEvent(1, 20, "UMB_005", 3, -1), state, 0));
+            Assert.IsTrue(log.AppendEvent(new UnitEvolvedEvent(0, 10, "SOL_001", true, 4, 5, 5, KeywordMask.Rush), state, 0));
+            Assert.IsTrue(log.AppendEvent(new CardDestroyedEvent(1, 21, "UMB_001", 0, "Combat"), state, 0));
+
+            Assert.AreEqual(6, log.PlainEntries.Count);
+            Assert.IsTrue(log.RenderedLogText.Contains("Dawnblade Captain"));
+            Assert.IsTrue(log.RenderedLogText.Contains("#7FD8FF"), "Player entries must be color-coded.");
+            Assert.IsTrue(log.RenderedLogText.Contains("#FF8A80"), "Enemy entries must be color-coded.");
+            Assert.AreEqual(0f, scroll.verticalNormalizedPosition, "Battle log must auto-scroll to newest entry.");
+
+            // Flood past 100 entries -> caps strictly at 100.
+            for (int i = 0; i < 120; i++)
+            {
+                log.AppendEvent(new LeaderDamagedEvent(10, 1, 1, 10), state, 0);
+            }
+
+            Assert.AreEqual(BattleLogPanelView.MaxEntries, log.PlainEntries.Count);
+        }
+
+        [Test]
+        public void PlaytestFix8_LeaderAttackFeedback_FiresFactionStreakPortraitShakeAndDamagePopups()
+        {
+            var vfx = new GameObject("MatchVfxJuiceController").AddComponent<MatchVfxJuiceController>();
+            var overlayRoot = new GameObject("VfxOverlayRoot").AddComponent<RectTransform>();
+            Image flash = NewImage();
+            var heroRect = new GameObject("EnemyHero").AddComponent<RectTransform>();
+            var sourceRect = new GameObject("AttackerSlot").AddComponent<RectTransform>();
+
+            SetPrivateField(vfx, "_vfxOverlayRoot", overlayRoot);
+            SetPrivateField(vfx, "_screenFlashOverlay", flash);
+
+            var popups = new List<string>();
+            vfx.OnFloatingPopupSpawned += (text, _) => popups.Add(text);
+
+            var machine = new TurnPhaseMachine();
+            GameState state = machine.CreateMatch(
+                _db,
+                Faction.Pyroclast,
+                PracticeAiAgent.BuildStarterDeck(_db, Faction.Pyroclast),
+                Faction.Astral,
+                PracticeAiAgent.BuildStarterDeck(_db, Faction.Astral),
+                8181UL,
+                out _,
+                forcedFirstPlayerIndex: 0);
+
+            // Leader damage from Pyroclast triggers faction streak + portrait shake + "-5" popup.
+            vfx.HandleGameEvent(new LeaderDamagedEvent(PlayerAction.NoTarget, 1, 5, 15), state, sourceRect, heroRect);
+            Assert.AreEqual(1, vfx.LeaderAttackAnimationCount);
+            Assert.AreEqual(Faction.Pyroclast, vfx.LastLeaderAttackFaction);
+            Assert.IsTrue(vfx.PortraitShakeCount >= 1);
+            Assert.IsTrue(popups.Contains("-5"));
+
+            // Every faction produces a distinct non-transparent Leader strike color.
+            foreach (Faction f in Enum.GetValues(typeof(Faction)))
+            {
+                Color c = MatchVfxJuiceController.GetLeaderStrikeColor(f);
+                Assert.IsTrue(c.a > 0.9f);
+            }
+
+            // Unit-vs-unit damage spawns smaller "-2" popup + slot shake.
+            int shakesBefore = vfx.PortraitShakeCount;
+            vfx.HandleGameEvent(new UnitDamagedEvent(10, 20, 2, 2, false, true, 3), state, sourceRect, heroRect);
+            Assert.IsTrue(popups.Contains("-2"));
+            Assert.AreEqual(shakesBefore + 1, vfx.PortraitShakeCount);
+        }
+
         private static EpOrbClusterView CreateWiredEpCluster(
             out Image[] orbs,
             out GameObject[] slashes,
