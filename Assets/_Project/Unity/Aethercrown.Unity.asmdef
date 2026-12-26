@@ -9,7 +9,8 @@
         "Unity.Collections",
         "Unity.Transport",
         "Unity.Services.Core",
-        "Unity.Services.Relay"
+        "Unity.Services.Relay",
+        "Unity.Networking.Transport"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
