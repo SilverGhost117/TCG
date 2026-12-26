@@ -3,7 +3,13 @@
     "rootNamespace": "Aethercrown.Unity",
     "references": [
         "Aethercrown.Core",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.Netcode.Runtime",
+        "Unity.Netcode.Transports.UTP",
+        "Unity.Collections",
+        "Unity.Transport",
+        "Unity.Services.Core",
+        "Unity.Services.Relay"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
