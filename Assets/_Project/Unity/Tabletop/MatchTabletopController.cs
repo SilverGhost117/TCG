@@ -12,12 +12,13 @@ using Aethercrown.Unity.Audio;
 using Aethercrown.Unity.Cards;
 using Aethercrown.Unity.Import;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Aethercrown.Unity.Tabletop
 {
     /// <summary>
-    /// Root tabletop controller for Match.unity.
+    /// Root tabletop controller for Match.unity implementing Docs/CARD_FRAME_AND_HUD_SPEC.md (§3).
     /// Strictly enforces STUDIO_RULES.md: NEVER mutates GameState directly; submits immutable
     /// <see cref="PlayerAction"/> commands to <see cref="TurnPhaseMachine"/> and plays back the
     /// resulting <see cref="GameEvent"/> stream to drive Unity UI, VFX juice, and AudioManager.
@@ -40,6 +41,7 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private bool _autoResolveOpeningMulligan = false;
         [SerializeField] private float _eventPlaybackIntervalSeconds = 0.08f;
         [SerializeField] private float _aiActionDelaySeconds = 0.45f;
+        [SerializeField] private bool _reducedMotion = false;
 
         [Header("Polish & Companion Controllers")]
         [SerializeField] private MatchVfxJuiceController _vfxJuiceController = null;
@@ -56,6 +58,19 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private RectTransform _player1LeaderAnchor = null;
         [SerializeField] private RectTransform _player0DeckAnchor = null;
 
+        [Header("Spec §3 Persistent HUD Clusters (Both Players)")]
+        [SerializeField] private ManaGemClusterView _player0ManaCluster = null;
+        [SerializeField] private ManaGemClusterView _player1ManaCluster = null;
+        [SerializeField] private EpOrbClusterView _player0EpCluster = null;
+        [SerializeField] private EpOrbClusterView _player1EpCluster = null;
+        [SerializeField] private ResourceRailClusterView _player0ResourceRail = null;
+        [SerializeField] private ResourceRailClusterView _player1ResourceRail = null;
+        [SerializeField] private Text _player0HpText = null;
+        [SerializeField] private Text _player1HpText = null;
+        [SerializeField] private Image _player0HpAlertEdge = null;
+        [SerializeField] private Image _player1HpAlertEdge = null;
+        [SerializeField] private Text _enemyHandCountText = null;
+
         [Header("HUD Labels")]
         [SerializeField] private Text _turnBannerText = null;
         [SerializeField] private Text _player0StatsText = null;
@@ -66,12 +81,19 @@ namespace Aethercrown.Unity.Tabletop
 
         [Header("Action Buttons & EP Orb")]
         [SerializeField] private Button _endTurnButton = null;
+        [SerializeField] private Text _endTurnButtonLabel = null;
         [SerializeField] private Button _evolveModeButton = null;
         [SerializeField] private Button _epOrbButton = null;
         [SerializeField] private Button _attackEnemyLeaderButton = null;
         [SerializeField] private Button _concedeButton = null;
 
-        [Header("Optional Soulcraft Confirm/Skip Prompt")]
+        [Header("On-Demand Graveyard Inspect Overlay")]
+        [SerializeField] private GameObject _graveyardOverlayPanel = null;
+        [SerializeField] private Text _graveyardTitleText = null;
+        [SerializeField] private Text _graveyardListText = null;
+        [SerializeField] private Button _graveyardCloseButton = null;
+
+        [Header("Optional Soulcraft Pay/Hold Modal Prompt")]
         [SerializeField] private bool _promptHumanForSoulcraft = true;
         [SerializeField] private GameObject _soulcraftPromptPanel = null;
         [SerializeField] private Text _soulcraftPromptText = null;
@@ -107,11 +129,14 @@ namespace Aethercrown.Unity.Tabletop
         /// <summary>Gets the currently selected Mulligan replacement instance IDs (0..3).</summary>
         public IReadOnlyList<int> SelectedMulliganIds => _mulliganReplacementIds;
 
-        /// <summary>Gets whether the lightweight confirm/skip Soulcraft prompt is awaiting a human decision.</summary>
+        /// <summary>Gets whether the Pay/Hold Soulcraft modal is awaiting a human decision.</summary>
         public bool HasPendingSoulcraftPrompt => _pendingSoulcraftAction != null;
 
         /// <summary>Gets the Soul cost of the currently pending Soulcraft prompt (0 when idle).</summary>
         public int PendingSoulcraftCost => _pendingSoulcraftCost;
+
+        /// <summary>Gets whether reduced-motion mode is enabled (disables aura pulse &amp; alert pulse).</summary>
+        public bool ReducedMotion => _reducedMotion;
 
         /// <summary>Raised when a match concludes and its MatchEndedEvent finishes playback.</summary>
         public event Action<MatchResult, string> OnMatchEnded;
@@ -124,6 +149,15 @@ namespace Aethercrown.Unity.Tabletop
             WireButtons();
             WireSlots(_player0BoardSlots, 0);
             WireSlots(_player1BoardSlots, 1);
+            if (_player0ResourceRail != null)
+            {
+                _player0ResourceRail.Initialize(0, OpenGraveyardInspect);
+            }
+
+            if (_player1ResourceRail != null)
+            {
+                _player1ResourceRail.Initialize(1, OpenGraveyardInspect);
+            }
         }
 
         private void Start()
@@ -142,6 +176,15 @@ namespace Aethercrown.Unity.Tabletop
 
         private void Update()
         {
+            UpdateLowHealthAlertPulse();
+
+            // Keyboard shortcuts for Pay / Hold Soulcraft modal (Enter/Y/1 -> Pay, Esc/N/2 -> Hold)
+            if (HasPendingSoulcraftPrompt)
+            {
+                PollSoulcraftKeyboardShortcuts();
+                return;
+            }
+
             if (_vfxJuiceController != null && _vfxJuiceController.IsInHitstop)
             {
                 return;
@@ -187,6 +230,13 @@ namespace Aethercrown.Unity.Tabletop
                     _aiThinkTimer = _aiActionDelaySeconds;
                 }
             }
+        }
+
+        /// <summary>Enables or disables reduced-motion mode across board auras and HUD pulses.</summary>
+        public void SetReducedMotion(bool enabled)
+        {
+            _reducedMotion = enabled;
+            RefreshTabletopVisuals();
         }
 
         /// <summary>
@@ -235,6 +285,7 @@ namespace Aethercrown.Unity.Tabletop
             _aiOpponentEnabled = true;
             _localPlayerSlot = 0;
             _aiThinkTimer = _aiActionDelaySeconds;
+            CloseGraveyardInspect();
             ClearSelection();
 
             _gameState = _turnPhaseMachine.CreateMatch(
@@ -369,9 +420,96 @@ namespace Aethercrown.Unity.Tabletop
             }
         }
 
+        /// <summary>Opens the on-demand read-only Graveyard inspection overlay for the specified player seat (0 or 1).</summary>
+        public void OpenGraveyardInspect(int playerId)
+        {
+            if (_gameState == null || _graveyardOverlayPanel == null)
+            {
+                return;
+            }
+
+            PlayerState player = _gameState.GetPlayer(playerId);
+            _graveyardOverlayPanel.SetActive(true);
+
+            if (_graveyardTitleText != null)
+            {
+                string ownerName = playerId == _localPlayerSlot ? "YOUR GRAVEYARD" : "ENEMY GRAVEYARD";
+                _graveyardTitleText.text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{0} ({1} cards · {2} Souls)",
+                    ownerName,
+                    player.Graveyard.Count,
+                    player.SoulCount);
+            }
+
+            if (_graveyardListText != null)
+            {
+                if (player.Graveyard.Count == 0)
+                {
+                    _graveyardListText.text = "No cards in Graveyard yet.";
+                }
+                else
+                {
+                    var sb = new StringBuilder();
+                    for (int i = player.Graveyard.Count - 1; i >= 0; i--)
+                    {
+                        CardInstance card = player.Graveyard[i];
+                        if (sb.Length > 0)
+                        {
+                            sb.Append('\n');
+                        }
+
+                        sb.Append(card.Definition.ManaCost.ToString(CultureInfo.InvariantCulture));
+                        sb.Append(" Mana — ");
+                        sb.Append(card.Definition.CardName);
+                        sb.Append(" (");
+                        sb.Append(card.Definition.CardType);
+                        sb.Append(')');
+                    }
+
+                    _graveyardListText.text = sb.ToString();
+                }
+            }
+        }
+
+        /// <summary>Closes the on-demand Graveyard inspection overlay.</summary>
+        public void CloseGraveyardInspect()
+        {
+            if (_graveyardOverlayPanel != null)
+            {
+                _graveyardOverlayPanel.SetActive(false);
+            }
+        }
+
         /// <summary>
-        /// Submits a human <see cref="PlayerAction"/>, pausing for the lightweight confirm/skip Soulcraft prompt
-        /// when the card has an affordable <c>SpendSoul(X)</c> clause and the prompt UI is active;
+        /// Returns true if the player has at least one card in Hand with an optional SpendSoul(X) gate
+        /// currently affordable with <see cref="PlayerState.SoulCount"/> (Spec §3 Soul pulse trigger).
+        /// </summary>
+        public static bool HasAffordableSpendSoulInHand(PlayerState player)
+        {
+            if (player == null || player.SoulCount <= 0)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < player.Hand.Count; i++)
+            {
+                CardInstance card = player.Hand[i];
+                if (card != null &&
+                    EffectCommandExecutor.TryGetOptionalSpendSoulCost(card.Definition, TriggerType.OnPlay, false, out int cost) &&
+                    player.SoulCount >= cost)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Submits a human <see cref="PlayerAction"/>, pausing for the Pay/Hold Soulcraft modal
+        /// when the card has an affordable <c>SpendSoul(X)</c> clause and the prompt UI is active
+        /// (focusing Pay by default and enabling keyboard shortcuts);
         /// otherwise falls back seamlessly to auto-confirm (<c>spendSoulChoice: true</c>).
         /// </summary>
         public bool SubmitHumanActionWithOptionalSoulcraft(PlayerAction action)
@@ -390,13 +528,19 @@ namespace Aethercrown.Unity.Tabletop
                 {
                     _soulcraftPromptText.text = string.Format(
                         CultureInfo.InvariantCulture,
-                        "SOULCRAFT {0}\n{1}: Spend {0} Souls (You have {2}) to activate bonus effect, or Save Souls?",
+                        "SOULCRAFT {0} — {1}\nPay {0} Souls (You have {2}) to activate bonus effect, or Hold Souls?\n[Enter / Y / 1: Pay]   [Esc / N / 2: Hold]",
                         soulCost,
                         cardDef.CardName,
                         currentSouls);
                 }
 
-                SetStatusHint("Choose Spend Souls or Save Souls to resolve " + cardDef.CardName + ".");
+                // Task C.6: Default focus on Pay button for instant keyboard/gamepad confirmation.
+                if (_soulcraftSpendButton != null && EventSystem.current != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(_soulcraftSpendButton.gameObject);
+                }
+
+                SetStatusHint("Soulcraft ready: Pay (Enter/Y/1) or Hold (Esc/N/2) for " + cardDef.CardName + ".");
                 return true;
             }
 
@@ -404,7 +548,38 @@ namespace Aethercrown.Unity.Tabletop
         }
 
         /// <summary>
-        /// Completes the pending Soulcraft modal prompt with either <c>true</c> (Spend Souls) or <c>false</c> (Save Souls).
+        /// Processes a keyboard shortcut for the active Pay/Hold Soulcraft modal.
+        /// Enter / KeypadEnter / Y / Alpha1 -> Pay (SpendSoulChoice = true);
+        /// Escape / N / Alpha2 -> Hold (SpendSoulChoice = false).
+        /// </summary>
+        public bool HandleSoulcraftShortcutKey(KeyCode key)
+        {
+            if (!HasPendingSoulcraftPrompt)
+            {
+                return false;
+            }
+
+            switch (key)
+            {
+                case KeyCode.Return:
+                case KeyCode.KeypadEnter:
+                case KeyCode.Y:
+                case KeyCode.Alpha1:
+                    return ResolvePendingSoulcraftPrompt(true);
+
+                case KeyCode.Escape:
+                case KeyCode.N:
+                case KeyCode.Alpha2:
+                    return ResolvePendingSoulcraftPrompt(false);
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Completes the pending Soulcraft modal prompt with either <c>true</c> (Pay Souls) or <c>false</c> (Hold Souls),
+        /// forwarding the decision strictly through <see cref="PlayerAction.SpendSoulChoice"/>.
         /// </summary>
         public bool ResolvePendingSoulcraftPrompt(bool spendSouls)
         {
@@ -442,6 +617,38 @@ namespace Aethercrown.Unity.Tabletop
             }
 
             return SubmitPlayerAction(resolved);
+        }
+
+        private void PollSoulcraftKeyboardShortcuts()
+        {
+            if (Input.GetKeyDown(KeyCode.Return))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.Return);
+            }
+            else if (Input.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.KeypadEnter);
+            }
+            else if (Input.GetKeyDown(KeyCode.Y))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.Y);
+            }
+            else if (Input.GetKeyDown(KeyCode.Alpha1))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.Alpha1);
+            }
+            else if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.Escape);
+            }
+            else if (Input.GetKeyDown(KeyCode.N))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.N);
+            }
+            else if (Input.GetKeyDown(KeyCode.Alpha2))
+            {
+                HandleSoulcraftShortcutKey(KeyCode.Alpha2);
+            }
         }
 
         private bool TryInspectAffordableSoulcraft(PlayerAction action, out CardData cardDef, out int soulCost, out int currentSouls)
@@ -593,7 +800,6 @@ namespace Aethercrown.Unity.Tabletop
                     PlayerAction evoAction = PlayerAction.EvolveUnit(activeId, occupantInstanceId);
                     if (!_turnPhaseMachine.ValidateAction(_gameState, evoAction).IsValid)
                     {
-                        // Auto-pick first valid enemy unit if OnEvolve requires an explicit target.
                         int fallbackTarget = FindFirstBoardUnitInstanceId(_gameState.GetOpponent(activeId));
                         if (fallbackTarget != PlayerAction.NoTarget)
                         {
@@ -738,6 +944,13 @@ namespace Aethercrown.Unity.Tabletop
                 return;
             }
 
+            // Spec §3: Free auto-Evolution (e.g., Ascension Rite) flashes "FREE" ribbon without touching EP orbs.
+            if (evt is UnitEvolvedEvent evoEvt && !evoEvt.IsManual)
+            {
+                EpOrbClusterView ownerCluster = evoEvt.PlayerId == 0 ? _player0EpCluster : _player1EpCluster;
+                ownerCluster?.TriggerFreeEvolveFlash();
+            }
+
             // 1. Drive VFX & Game-Feel Juice from read-only state & slot anchors.
             if (_vfxJuiceController != null)
             {
@@ -872,11 +1085,88 @@ namespace Aethercrown.Unity.Tabletop
             }
 
             RefreshHudLabels();
+            RefreshSpecHudClusters();
             RefreshBoardSlots(_player0BoardSlots, _gameState.Player0);
             RefreshBoardSlots(_player1BoardSlots, _gameState.Player1);
             // Always show the human player's hand when playing vs. AI; fallback to active player in hotseat.
             PlayerState handOwner = _aiOpponentEnabled ? _gameState.GetPlayer(_localPlayerSlot) : _gameState.ActivePlayer;
             RefreshActivePlayerHand(handOwner);
+        }
+
+        private void RefreshSpecHudClusters()
+        {
+            PlayerState p0 = _gameState.Player0;
+            PlayerState p1 = _gameState.Player1;
+
+            _player0ManaCluster?.Refresh(p0);
+            _player1ManaCluster?.Refresh(p1);
+
+            bool p0SelectingEvolve = _interactionMode == InteractionMode.SelectEvolveUnit && _gameState.ActivePlayerIndex == 0;
+            bool p1SelectingEvolve = _interactionMode == InteractionMode.SelectEvolveUnit && _gameState.ActivePlayerIndex == 1;
+            _player0EpCluster?.Refresh(p0, p0SelectingEvolve);
+            _player1EpCluster?.Refresh(p1, p1SelectingEvolve);
+
+            _player0ResourceRail?.Refresh(p0, HasAffordableSpendSoulInHand(p0), _reducedMotion);
+            _player1ResourceRail?.Refresh(p1, HasAffordableSpendSoulInHand(p1), _reducedMotion);
+
+            if (_player0HpText != null)
+            {
+                _player0HpText.text = "♥ " + p0.LeaderHealth.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (_player1HpText != null)
+            {
+                _player1HpText.text = "♥ " + p1.LeaderHealth.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (_player0HpAlertEdge != null)
+            {
+                _player0HpAlertEdge.gameObject.SetActive(p0.LeaderHealth <= 5);
+            }
+
+            if (_player1HpAlertEdge != null)
+            {
+                _player1HpAlertEdge.gameObject.SetActive(p1.LeaderHealth <= 5);
+            }
+
+            if (_enemyHandCountText != null)
+            {
+                PlayerState enemy = _gameState.GetOpponent(_localPlayerSlot);
+                _enemyHandCountText.text = "Enemy Hand: " + enemy.Hand.Count.ToString(CultureInfo.InvariantCulture);
+            }
+
+            bool canHumanAct = CanHumanActInMainPhase();
+            if (_endTurnButton != null)
+            {
+                _endTurnButton.interactable = canHumanAct;
+            }
+
+            if (_endTurnButtonLabel != null)
+            {
+                _endTurnButtonLabel.text = canHumanAct ? "End Turn" : "Enemy Turn";
+            }
+        }
+
+        private void UpdateLowHealthAlertPulse()
+        {
+            if (_gameState == null)
+            {
+                return;
+            }
+
+            float alpha = _reducedMotion
+                ? 0.72f
+                : Mathf.Lerp(0.35f, 0.92f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (2f * Mathf.PI / 1.2f)));
+
+            if (_player0HpAlertEdge != null && _player0HpAlertEdge.gameObject.activeSelf)
+            {
+                _player0HpAlertEdge.color = new Color(0.95f, 0.22f, 0.22f, alpha);
+            }
+
+            if (_player1HpAlertEdge != null && _player1HpAlertEdge.gameObject.activeSelf)
+            {
+                _player1HpAlertEdge.color = new Color(0.95f, 0.22f, 0.22f, alpha);
+            }
         }
 
         private void RefreshHudLabels()
@@ -917,7 +1207,9 @@ namespace Aethercrown.Unity.Tabletop
             {
                 string stateTag = _interactionMode == InteractionMode.SelectEvolveUnit
                     ? "SELECT UNIT"
-                    : (CanPlayerEvolve(local) ? "READY" : ("T" + local.EvoUnlockTurn.ToString(CultureInfo.InvariantCulture) + " UNLOCK"));
+                    : (local.TurnNumber < local.EvoUnlockTurn
+                        ? ("T" + local.EvoUnlockTurn.ToString(CultureInfo.InvariantCulture) + " LOCK")
+                        : (local.HasManuallyEvolvedThisTurn ? "USED TURN" : (local.CurrentEP > 0 ? "READY" : "EMPTY")));
 
                 _epOrbStatusText.text = string.Format(
                     CultureInfo.InvariantCulture,
@@ -971,8 +1263,96 @@ namespace Aethercrown.Unity.Tabletop
 
                 CardInstance occupant = player.Board[i];
                 bool isSelected = occupant != null && occupant.InstanceId == _selectedSourceInstanceId;
-                slotView.RefreshOccupant(occupant, _cardViewPrefab, isSelected);
+                bool isExhausted = occupant != null && IsBoardUnitExhausted(player, occupant);
+                SlotTargetingState targetingState = ComputeSlotTargetingState(player, occupant);
+                slotView.RefreshOccupant(occupant, _cardViewPrefab, isSelected, isExhausted, targetingState, _reducedMotion);
             }
+        }
+
+        private bool IsBoardUnitExhausted(PlayerState owner, CardInstance unit)
+        {
+            if (unit == null || unit.Definition.CardType != CardType.Unit)
+            {
+                return false;
+            }
+
+            if (unit.AttacksUsedThisTurn >= unit.MaxAttacksPerTurn)
+            {
+                return true;
+            }
+
+            bool summonedThisTurn = unit.SummonedOnTurn == owner.TurnNumber;
+            if (!summonedThisTurn)
+            {
+                return false;
+            }
+
+            bool hasSpeedKeyword = unit.HasKeyword(KeywordMask.Haste) || unit.HasKeyword(KeywordMask.Rush);
+            return !hasSpeedKeyword;
+        }
+
+        private SlotTargetingState ComputeSlotTargetingState(PlayerState slotOwner, CardInstance occupant)
+        {
+            if (_interactionMode == InteractionMode.Default || occupant == null || _gameState == null)
+            {
+                return SlotTargetingState.None;
+            }
+
+            int activeId = _gameState.ActivePlayerIndex;
+
+            if (_interactionMode == InteractionMode.SelectAttackTarget)
+            {
+                if (slotOwner.PlayerId == activeId)
+                {
+                    return SlotTargetingState.None;
+                }
+
+                bool canAttackTarget = _turnPhaseMachine.ValidateAction(
+                    _gameState,
+                    PlayerAction.DeclareAttack(activeId, _selectedSourceInstanceId, occupant.InstanceId)).IsValid;
+
+                if (canAttackTarget)
+                {
+                    return occupant.HasKeyword(KeywordMask.Ward)
+                        ? SlotTargetingState.WardBlocker
+                        : SlotTargetingState.LegalTarget;
+                }
+
+                return SlotTargetingState.IllegalDimmed;
+            }
+
+            if (_interactionMode == InteractionMode.SelectPlayTarget)
+            {
+                bool directValid = _turnPhaseMachine.ValidateAction(
+                    _gameState,
+                    PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, occupant.InstanceId)).IsValid;
+
+                if (!directValid)
+                {
+                    int discardFodder = PickDefaultDiscardFodder(_gameState.GetPlayer(activeId), _selectedSourceInstanceId);
+                    if (discardFodder != PlayerAction.NoTarget)
+                    {
+                        directValid = _turnPhaseMachine.ValidateAction(
+                            _gameState,
+                            PlayerAction.PlayCard(activeId, _selectedSourceInstanceId, discardFodder, occupant.InstanceId)).IsValid;
+                    }
+                }
+
+                return directValid ? SlotTargetingState.LegalTarget : SlotTargetingState.IllegalDimmed;
+            }
+
+            if (_interactionMode == InteractionMode.SelectEvolveUnit)
+            {
+                if (slotOwner.PlayerId != activeId)
+                {
+                    return SlotTargetingState.IllegalDimmed;
+                }
+
+                bool canEvolve = occupant.Definition.CanEvolve && !occupant.IsEvolved;
+                return canEvolve ? SlotTargetingState.LegalTarget : SlotTargetingState.IllegalDimmed;
+            }
+
+            return SlotTargetingState.None;
         }
 
         private void RefreshActivePlayerHand(PlayerState handOwner)
@@ -992,18 +1372,63 @@ namespace Aethercrown.Unity.Tabletop
 
             _spawnedHandViews.Clear();
 
+            bool canAct = CanHumanActInMainPhase() && handOwner.PlayerId == _gameState.ActivePlayerIndex;
             for (int i = 0; i < handOwner.Hand.Count; i++)
             {
                 CardInstance handCard = handOwner.Hand[i];
                 CardVisualController view = Instantiate(_cardViewPrefab, _activePlayerHandContainer, false);
+                view.SetDisplayMode(CardDisplayMode.Hand);
                 view.Bind(handCard, HandleHandCardClicked, InspectCard);
+
+                EvaluateHandCardPlayability(handOwner, handCard, canAct, out bool isPlayable, out bool hasSufficientMana);
+                view.SetPlayableState(isPlayable, hasSufficientMana);
                 view.SetSelected(handCard.InstanceId == _selectedSourceInstanceId);
                 _spawnedHandViews.Add(view);
             }
         }
 
+        private void EvaluateHandCardPlayability(
+            PlayerState owner,
+            CardInstance handCard,
+            bool isOwnersActionableMainPhase,
+            out bool isPlayable,
+            out bool hasSufficientMana)
+        {
+            hasSufficientMana = owner != null && handCard != null && owner.CurrentMana >= handCard.CurrentManaCost;
+            if (!isOwnersActionableMainPhase || !hasSufficientMana)
+            {
+                isPlayable = false;
+                return;
+            }
+
+            int playerId = owner.PlayerId;
+            if (_turnPhaseMachine.ValidateAction(_gameState, PlayerAction.PlayCard(playerId, handCard.InstanceId)).IsValid)
+            {
+                isPlayable = true;
+                return;
+            }
+
+            if (owner.Hand.Count > 1)
+            {
+                int discardCandidate = PickDefaultDiscardFodder(owner, handCard.InstanceId);
+                if (discardCandidate != PlayerAction.NoTarget &&
+                    _turnPhaseMachine.ValidateAction(_gameState, PlayerAction.PlayCard(playerId, handCard.InstanceId, discardCandidate)).IsValid)
+                {
+                    isPlayable = true;
+                    return;
+                }
+            }
+
+            isPlayable = HasAnyValidBoardTargetForPlay(playerId, handCard.InstanceId);
+        }
+
         private bool HasAnyValidBoardTargetForPlay(int playerId, int handCardInstanceId)
         {
+            PlayerState activePlayer = _gameState.GetPlayer(playerId);
+            int discardFodder = activePlayer.Hand.Count > 1
+                ? PickDefaultDiscardFodder(activePlayer, handCardInstanceId)
+                : PlayerAction.NoTarget;
+
             for (int p = 0; p < 2; p++)
             {
                 PlayerState side = _gameState.GetPlayer(p);
@@ -1016,6 +1441,12 @@ namespace Aethercrown.Unity.Tabletop
                     }
 
                     if (_turnPhaseMachine.ValidateAction(_gameState, PlayerAction.PlayCard(playerId, handCardInstanceId, unit.InstanceId)).IsValid)
+                    {
+                        return true;
+                    }
+
+                    if (discardFodder != PlayerAction.NoTarget &&
+                        _turnPhaseMachine.ValidateAction(_gameState, PlayerAction.PlayCard(playerId, handCardInstanceId, discardFodder, unit.InstanceId)).IsValid)
                     {
                         return true;
                     }
@@ -1103,6 +1534,11 @@ namespace Aethercrown.Unity.Tabletop
             {
                 _soulcraftSkipButton.onClick.AddListener(HandleSoulcraftSkipClicked);
             }
+
+            if (_graveyardCloseButton != null)
+            {
+                _graveyardCloseButton.onClick.AddListener(CloseGraveyardInspect);
+            }
         }
 
         private void UnwireButtons()
@@ -1140,6 +1576,11 @@ namespace Aethercrown.Unity.Tabletop
             if (_soulcraftSkipButton != null)
             {
                 _soulcraftSkipButton.onClick.RemoveListener(HandleSoulcraftSkipClicked);
+            }
+
+            if (_graveyardCloseButton != null)
+            {
+                _graveyardCloseButton.onClick.RemoveListener(CloseGraveyardInspect);
             }
         }
 
@@ -1184,7 +1625,7 @@ namespace Aethercrown.Unity.Tabletop
         {
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "{0} ({1}) | HP {2}/{3} | Mana {4}/{5} | EP {6}/{7} | Souls {8} | Deck {9} | Hand {10}",
+                "{0} ({1}) | HP {2}/{3} | Mana {4}/{5} | EP {6}/{7} | Souls {8} | Deck {9} | GY {10}",
                 label,
                 p.MainFaction,
                 p.LeaderHealth,
@@ -1195,7 +1636,7 @@ namespace Aethercrown.Unity.Tabletop
                 p.MaxEP,
                 p.SoulCount,
                 p.Deck.Count,
-                p.Hand.Count);
+                p.Graveyard.Count);
         }
 
         private static string FormatEventForLog(GameEvent evt)
@@ -1207,7 +1648,14 @@ namespace Aethercrown.Unity.Tabletop
                 case CardPlayedEvent played:
                     return string.Format(CultureInfo.InvariantCulture, "P{0} played {1} ({2} Mana)", played.PlayerId + 1, played.CardId, played.ManaPaid);
                 case UnitEvolvedEvent evo:
-                    return string.Format(CultureInfo.InvariantCulture, "P{0} evolved {1} ({2}/{3})", evo.PlayerId + 1, evo.CardId, evo.NewAttack, evo.NewHealth);
+                    return string.Format(
+                        CultureInfo.InvariantCulture,
+                        "P{0} {1}evolved {2} ({3}/{4})",
+                        evo.PlayerId + 1,
+                        evo.IsManual ? string.Empty : "FREE-",
+                        evo.CardId,
+                        evo.NewAttack,
+                        evo.NewHealth);
                 case AttackDeclaredEvent atk:
                     return atk.TargetInstanceId == PlayerAction.NoTarget
                         ? string.Format(CultureInfo.InvariantCulture, "Unit #{0} attacks P{1} Leader", atk.AttackerInstanceId, atk.TargetPlayerId + 1)

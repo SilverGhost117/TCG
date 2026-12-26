@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Aethercrown.Core.Cards;
 using Aethercrown.Core.Competitive;
 using Aethercrown.Core.Import;
@@ -11,6 +12,7 @@ using Aethercrown.Unity.Audio;
 using Aethercrown.Unity.Tabletop;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Aethercrown.Tests.Economy
@@ -212,6 +214,385 @@ namespace Aethercrown.Tests.Economy
             var controller = new MatchTabletopController();
             Assert.IsFalse(controller.HasPendingSoulcraftPrompt);
             Assert.AreEqual(0, controller.PendingSoulcraftCost);
+        }
+
+        [Test]
+        public void HudManaGemCluster_BindsCurrentAndMaxManaWithFilledHollowGhostGems()
+        {
+            var cluster = new ManaGemClusterView();
+            var gems = new Image[PlayerState.HardMaxMana];
+            for (int i = 0; i < gems.Length; i++)
+            {
+                gems[i] = new Image();
+            }
+
+            var numeral = new Text();
+            SetPrivateField(cluster, "_manaGems", gems);
+            SetPrivateField(cluster, "_numeralText", numeral);
+
+            cluster.Refresh(currentMana: 3, maxMana: 5);
+            Assert.AreEqual("3/5", cluster.DisplayedNumeralText);
+            Assert.AreEqual(3, cluster.DisplayedCurrentMana);
+            Assert.AreEqual(5, cluster.DisplayedMaxMana);
+            Assert.AreEqual(3, cluster.FilledGemCount);
+            Assert.AreEqual(2, cluster.HollowGemCount);
+            Assert.AreEqual(5, cluster.GhostGemCount);
+
+            // Bind directly to live PlayerState on Turn 1 Main Phase (P0 = 1/1, P1 = 0/0).
+            var machine = new TurnPhaseMachine();
+            IReadOnlyList<string> solDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Solara);
+            IReadOnlyList<string> umbDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Umbral);
+            GameState state = machine.CreateMatch(_db, Faction.Solara, solDeck, Faction.Umbral, umbDeck, 1001UL, out _);
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            cluster.Refresh(state.Player0);
+            Assert.AreEqual("1/1", cluster.DisplayedNumeralText);
+            Assert.AreEqual(1, cluster.FilledGemCount);
+            Assert.AreEqual(0, cluster.HollowGemCount);
+            Assert.AreEqual(9, cluster.GhostGemCount);
+
+            cluster.Refresh(state.Player1);
+            Assert.AreEqual("0/0", cluster.DisplayedNumeralText);
+            Assert.AreEqual(0, cluster.FilledGemCount);
+            Assert.AreEqual(0, cluster.HollowGemCount);
+            Assert.AreEqual(10, cluster.GhostGemCount);
+        }
+
+        [Test]
+        public void HudEpOrbCluster_EnforcesP1T5P2T4LocksManualSlashAndFreeAutoEvolveUntouched()
+        {
+            EpOrbClusterView p1Cluster = CreateWiredEpCluster(out Image[] p1Orbs, out GameObject[] p1Slashes, out GameObject p1Lock, out Text p1Unlock, out GameObject p1FreeRibbon);
+            EpOrbClusterView p2Cluster = CreateWiredEpCluster(out Image[] p2Orbs, out GameObject[] p2Slashes, out GameObject p2Lock, out Text p2Unlock, out GameObject _);
+
+            var machine = new TurnPhaseMachine();
+            IReadOnlyList<string> solDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Solara);
+            IReadOnlyList<string> umbDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Umbral);
+            GameState state = machine.CreateMatch(_db, Faction.Solara, solDeck, Faction.Umbral, umbDeck, 2002UL, out _);
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            // Turn 1: P1 has 2 orbs locked until T5; P2 has 3 orbs locked until T4.
+            p1Cluster.Refresh(state.Player0);
+            Assert.IsTrue(p1Cluster.IsLocked);
+            Assert.AreEqual("T5", p1Cluster.UnlockLabel);
+            Assert.AreEqual(2, p1Cluster.DisplayedMaxOrbs);
+            Assert.IsTrue(p1Orbs[0].gameObject.activeSelf && p1Orbs[1].gameObject.activeSelf && !p1Orbs[2].gameObject.activeSelf);
+            Assert.IsTrue(p1Lock.activeSelf);
+            Assert.AreEqual("T5", p1Unlock.text);
+
+            p2Cluster.Refresh(state.Player1);
+            Assert.IsTrue(p2Cluster.IsLocked);
+            Assert.AreEqual("T4", p2Cluster.UnlockLabel);
+            Assert.AreEqual(3, p2Cluster.DisplayedMaxOrbs);
+            Assert.IsTrue(p2Orbs[0].gameObject.activeSelf && p2Orbs[1].gameObject.activeSelf && p2Orbs[2].gameObject.activeSelf);
+            Assert.IsTrue(p2Lock.activeSelf);
+            Assert.AreEqual("T4", p2Unlock.text);
+
+            // Simulate P1 unlocked on Turn 5 after a manual Evolution (1 EP remaining, HasManuallyEvolvedThisTurn = true).
+            SetPrivateAutoProperty(state.Player0, "TurnNumber", 5);
+            SetPrivateAutoProperty(state.Player0, "CurrentEP", 1);
+            SetPrivateAutoProperty(state.Player0, "HasManuallyEvolvedThisTurn", true);
+            p1Cluster.Refresh(state.Player0);
+
+            Assert.IsFalse(p1Cluster.IsLocked);
+            Assert.IsFalse(p1Lock.activeSelf);
+            Assert.AreEqual(1, p1Cluster.SpentThisTurnSlashCount);
+            Assert.IsTrue(p1Slashes[0].activeSelf);
+            Assert.IsFalse(p1Slashes[1].activeSelf);
+
+            // Free auto-Evolution (e.g., Ascension Rite) must NOT touch EP orbs or slash count, and flashes FREE ribbon.
+            int orbsBeforeFree = p1Cluster.DisplayedAvailableOrbs;
+            int slashesBeforeFree = p1Cluster.SpentThisTurnSlashCount;
+            p1Cluster.TriggerFreeEvolveFlash();
+            Assert.AreEqual(orbsBeforeFree, p1Cluster.DisplayedAvailableOrbs);
+            Assert.AreEqual(slashesBeforeFree, p1Cluster.SpentThisTurnSlashCount);
+            Assert.AreEqual(1, p1Cluster.FreeEvolveFlashCount);
+            Assert.IsTrue(p1FreeRibbon.activeSelf);
+        }
+
+        [Test]
+        public void HudResourceRail_ShowsDeckGraveyardSoulCountsAndPulsesWhenSpendSoulInHandAffordable()
+        {
+            var rail = new ResourceRailClusterView();
+            var deckTxt = new Text();
+            var gyTxt = new Text();
+            var soulTxt = new Text();
+            var pulseGlow = new Image();
+            SetPrivateField(rail, "_deckCountText", deckTxt);
+            SetPrivateField(rail, "_graveyardCountText", gyTxt);
+            SetPrivateField(rail, "_soulCountText", soulTxt);
+            SetPrivateField(rail, "_soulPulseGlow", pulseGlow);
+
+            var machine = new TurnPhaseMachine();
+            IReadOnlyList<string> umbDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Umbral);
+            IReadOnlyList<string> solDeck = PracticeAiAgent.BuildStarterDeck(_db, Faction.Solara);
+            GameState state = machine.CreateMatch(_db, Faction.Umbral, umbDeck, Faction.Solara, solDeck, 3003UL, out _);
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(0, Array.Empty<int>()));
+            machine.ExecuteAction(state, PlayerAction.SubmitMulligan(1, Array.Empty<int>()));
+
+            // Place UMB_005 (SpendSoul(2)) into P0 hand and verify pulse flips from false (1 Soul) -> true (2 Souls).
+            var handList = (List<CardInstance>)typeof(PlayerState).GetField("_hand", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(state.Player0);
+            handList.Clear();
+            handList.Add(new CardInstance(9001, 0, _db.GetCard("UMB_005"), CardZone.Hand));
+
+            SetPrivateAutoProperty(state.Player0, "SoulCount", 1);
+            bool affordableAt1 = MatchTabletopController.HasAffordableSpendSoulInHand(state.Player0);
+            rail.Refresh(state.Player0, affordableAt1);
+            Assert.IsFalse(affordableAt1);
+            Assert.IsFalse(rail.IsSoulPulseActive);
+            Assert.IsFalse(pulseGlow.gameObject.activeSelf);
+            Assert.AreEqual("Soul 1", soulTxt.text);
+
+            SetPrivateAutoProperty(state.Player0, "SoulCount", 2);
+            bool affordableAt2 = MatchTabletopController.HasAffordableSpendSoulInHand(state.Player0);
+            rail.Refresh(state.Player0, affordableAt2);
+            Assert.IsTrue(affordableAt2);
+            Assert.IsTrue(rail.IsSoulPulseActive);
+            Assert.IsTrue(pulseGlow.gameObject.activeSelf);
+            Assert.AreEqual(state.Player0.Deck.Count, rail.DisplayedDeckCount);
+            Assert.AreEqual(state.Player0.Graveyard.Count, rail.DisplayedGraveyardCount);
+            Assert.AreEqual(2, rail.DisplayedSoulCount);
+            Assert.AreEqual("Soul 2", soulTxt.text);
+        }
+
+        [Test]
+        public void CardFaceReadability_FormatsRichKeywordsNumbersBottomScrimAndBoardVsHandMode()
+        {
+            // Verify rich-text formatter bolds keywords in faction accent with icon on first mention and bolds numbers white.
+            string rich = CardFrameTheme.FormatRichRulesText("Ward. Deal 3 damage to an enemy Unit. Gain Ward.", Faction.Solara);
+            Assert.IsTrue(rich.Contains("<b><color=#F0C04E>🛡 Ward</color></b>"), rich);
+            Assert.IsTrue(rich.Contains("<b><color=#FFFFFF>3</color></b>"), rich);
+            // Second mention of Ward omits duplicate inline icon.
+            Assert.IsTrue(rich.Contains("<b><color=#F0C04E>Ward</color></b>"), rich);
+
+            // Max 3 keyword icons + "+n" overflow.
+            KeywordMask fourKeywords = KeywordMask.Ward | KeywordMask.Barrier | KeywordMask.Bane | KeywordMask.Drain;
+            string chips = CardFrameTheme.FormatKeywordIconsWithOverflow(fourKeywords, 3);
+            Assert.IsTrue(chips.EndsWith("+1", StringComparison.Ordinal), chips);
+
+            // CardVisualController Hand vs. Board separation (Spec §0.3 & §4).
+            CardVisualController cardView = CreateWiredCardVisual(
+                out Image bottomScrim,
+                out Text rulesText,
+                out Text subGlyphText,
+                out Image evolvedOverlay,
+                out Image playableGlow,
+                out Image unplayableDim,
+                out Image exhaustedDim);
+
+            CardData sol003 = _db.GetCard("SOL_003");
+            cardView.SetDisplayMode(CardDisplayMode.Hand);
+            cardView.Bind(sol003, 501, false, sol003.ManaCost, sol003.BaseAttack, sol003.BaseHealth, KeywordMask.Ward);
+            cardView.SetPlayableState(isPlayable: false, hasSufficientMana: false);
+
+            Assert.IsTrue(bottomScrim.gameObject.activeSelf);
+            Assert.IsTrue(rulesText.gameObject.activeSelf);
+            Assert.IsFalse(playableGlow.gameObject.activeSelf);
+            Assert.IsTrue(unplayableDim.gameObject.activeSelf);
+            Assert.IsFalse(evolvedOverlay.gameObject.activeSelf);
+
+            // Switching to Board mode hides rules text, bottom scrim, and sub-faction glyph; Evolved enables crown/rim overlay.
+            cardView.SetDisplayMode(CardDisplayMode.Board);
+            cardView.Bind(sol003, 501, true, sol003.ManaCost, sol003.EvoAttack, sol003.EvoHealth, KeywordMask.Ward | KeywordMask.Rush);
+            cardView.SetExhaustedState(true);
+
+            Assert.IsFalse(bottomScrim.gameObject.activeSelf);
+            Assert.IsFalse(rulesText.gameObject.activeSelf);
+            Assert.IsFalse(subGlyphText.gameObject.activeSelf);
+            Assert.IsTrue(evolvedOverlay.gameObject.activeSelf);
+            Assert.IsTrue(exhaustedDim.gameObject.activeSelf);
+        }
+
+        [Test]
+        public void FactionThemeAndEvolvedState_DrivenByEnumsWithSlotAuraSuppressedDuringTargeting()
+        {
+            // All 6 Factions have distinct crest glyphs and accent hex codes; all 15 non-Universal SubFactions have glyphs.
+            var seenCrests = new HashSet<string>();
+            foreach (Faction f in Enum.GetValues(typeof(Faction)))
+            {
+                Assert.IsTrue(seenCrests.Add(CardFrameTheme.GetFactionCrestGlyph(f)), "Duplicate crest for " + f);
+                Assert.IsTrue(CardFrameTheme.GetFactionAccentHex(f).StartsWith("#", StringComparison.Ordinal));
+            }
+
+            Assert.AreEqual(string.Empty, CardFrameTheme.GetSubFactionGlyph(SubFaction.Universal));
+            foreach (SubFaction sf in Enum.GetValues(typeof(SubFaction)))
+            {
+                if (sf != SubFaction.Universal)
+                {
+                    Assert.IsFalse(string.IsNullOrEmpty(CardFrameTheme.GetSubFactionGlyph(sf)), "Missing glyph for " + sf);
+                }
+            }
+
+            // TabletopSlotView renders slot-local Evolved aura when TargetingState == None, and suppresses it during targeting.
+            var slot = new TabletopSlotView();
+            var auraImg = new Image();
+            var wardImg = new Image();
+            var illegalImg = new Image();
+            var highlightImg = new Image();
+            SetPrivateField(slot, "_evolvedAuraSlotImage", auraImg);
+            SetPrivateField(slot, "_wardDomeOverlay", wardImg);
+            SetPrivateField(slot, "_illegalDimOverlay", illegalImg);
+            SetPrivateField(slot, "_slotHighlightImage", highlightImg);
+
+            var unit = new CardInstance(777, 0, _db.GetCard("SOL_001"), CardZone.Board);
+            SetPrivateAutoProperty(unit, "IsEvolved", true);
+
+            slot.RefreshOccupant(unit, null, isSelected: false, isExhausted: false, targetingState: SlotTargetingState.None, reducedMotion: true);
+            Assert.IsTrue(slot.IsEvolvedAuraVisible);
+            Assert.IsFalse(wardImg.enabled);
+
+            slot.RefreshOccupant(unit, null, isSelected: false, isExhausted: false, targetingState: SlotTargetingState.WardBlocker, reducedMotion: true);
+            Assert.IsFalse(slot.IsEvolvedAuraVisible, "Targeting state must suppress Evolved board aura pulse.");
+            Assert.IsTrue(wardImg.enabled);
+        }
+
+        [Test]
+        public void SoulcraftModal_PayHoldDefaultFocusAndKeyboardShortcutsPassSpendSoulChoice()
+        {
+            var controller = new MatchTabletopController();
+            var promptPanel = new GameObject("SoulcraftPromptPanel");
+            promptPanel.SetActive(false);
+            var promptText = new Text();
+            var payButton = new Button();
+            var holdButton = new Button();
+
+            SetPrivateField(controller, "_cardDatabase", _db);
+            SetPrivateField(controller, "_promptHumanForSoulcraft", true);
+            SetPrivateField(controller, "_soulcraftPromptPanel", promptPanel);
+            SetPrivateField(controller, "_soulcraftPromptText", promptText);
+            SetPrivateField(controller, "_soulcraftSpendButton", payButton);
+            SetPrivateField(controller, "_soulcraftSkipButton", holdButton);
+
+            var eventSystem = new EventSystem();
+            EventSystem.current = eventSystem;
+
+            Assert.IsTrue(controller.StartMatchVsAi(Faction.Umbral, Faction.Solara, 4040UL));
+            Assert.IsTrue(controller.ConfirmHumanMulligan());
+
+            GameState state = controller.CurrentGameState;
+            PlayerState p0 = state.Player0;
+            PlayerState p1 = state.Player1;
+
+            // Prepare P0 with 6 Mana, 4 Souls, two copies of UMB_005 (3 Mana, SpendSoul(2) -> DamageUnit(4)) in hand, and an enemy target on board.
+            SetPrivateAutoProperty(p0, "CurrentMana", 6);
+            SetPrivateAutoProperty(p0, "MaxMana", 6);
+            SetPrivateAutoProperty(p0, "SoulCount", 4);
+
+            var p0Hand = (List<CardInstance>)typeof(PlayerState).GetField("_hand", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(p0);
+            p0Hand.Clear();
+            var umbCopy1 = new CardInstance(8001, 0, _db.GetCard("UMB_005"), CardZone.Hand);
+            var umbCopy2 = new CardInstance(8002, 0, _db.GetCard("UMB_005"), CardZone.Hand);
+            p0Hand.Add(umbCopy1);
+            p0Hand.Add(umbCopy2);
+
+            var enemyTarget1 = new CardInstance(8003, 1, _db.GetCard("SOL_007"), CardZone.Board);
+            var enemyTarget2 = new CardInstance(8004, 1, _db.GetCard("SOL_007"), CardZone.Board);
+            SetPrivateAutoProperty(enemyTarget1, "BoardSlotIndex", 0);
+            SetPrivateAutoProperty(enemyTarget2, "BoardSlotIndex", 1);
+            var p1Board = (CardInstance[])typeof(PlayerState).GetField("_board", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(p1);
+            p1Board[0] = enemyTarget1;
+            p1Board[1] = enemyTarget2;
+
+            int enemyLeaderHpBefore = p1.LeaderHealth;
+
+            // 1. Trigger UMB_005 (OnPlay:DamageUnit(4) | OnPlay:SpendSoul(2);DamageLeader(3))
+            //    Modal opens with default focus on Pay button; Escape (Hold) passes SpendSoulChoice = false.
+            Assert.IsTrue(controller.SubmitHumanActionWithOptionalSoulcraft(PlayerAction.PlayCard(0, umbCopy1.InstanceId, enemyTarget1.InstanceId)));
+            Assert.IsTrue(controller.HasPendingSoulcraftPrompt);
+            Assert.AreEqual(2, controller.PendingSoulcraftCost);
+            Assert.IsTrue(promptPanel.activeSelf);
+            Assert.IsTrue(ReferenceEquals(payButton.gameObject, eventSystem.currentSelectedGameObject), "Default focus must be on Pay button.");
+
+            Assert.IsTrue(controller.HandleSoulcraftShortcutKey(KeyCode.Escape));
+            Assert.IsFalse(controller.HasPendingSoulcraftPrompt);
+            Assert.IsFalse(promptPanel.activeSelf);
+            Assert.AreEqual(enemyLeaderHpBefore, p1.LeaderHealth, "Hold shortcut (Escape) must skip Soulcraft DamageLeader(3) via SpendSoulChoice = false.");
+            Assert.AreEqual(5, p0.SoulCount, "Hold shortcut (Escape) must not spend Souls (4 starting + 1 from Spell entering Graveyard = 5).");
+
+            // 2. Trigger second UMB_005 -> Enter (Pay) passes SpendSoulChoice = true, spends 2 Souls (+1 Spell GY = 4), and deals 3 damage to enemy Leader.
+            Assert.IsTrue(controller.SubmitHumanActionWithOptionalSoulcraft(PlayerAction.PlayCard(0, umbCopy2.InstanceId, enemyTarget2.InstanceId)));
+            Assert.IsTrue(controller.HasPendingSoulcraftPrompt);
+            Assert.IsTrue(controller.HandleSoulcraftShortcutKey(KeyCode.Return));
+            Assert.IsFalse(controller.HasPendingSoulcraftPrompt);
+            Assert.AreEqual(enemyLeaderHpBefore - 3, p1.LeaderHealth, "Pay shortcut (Enter) must execute Soulcraft DamageLeader(3) via SpendSoulChoice = true.");
+            Assert.AreEqual(4, p0.SoulCount, "Pay shortcut (Enter) must spend 2 Souls (5 - 2 + 1 Spell GY = 4).");
+        }
+
+        private static EpOrbClusterView CreateWiredEpCluster(
+            out Image[] orbs,
+            out GameObject[] slashes,
+            out GameObject lockBadge,
+            out Text unlockLabel,
+            out GameObject freeRibbon)
+        {
+            var cluster = new EpOrbClusterView();
+            orbs = new[] { new Image(), new Image(), new Image() };
+            slashes = new[] { new GameObject("Slash0"), new GameObject("Slash1"), new GameObject("Slash2") };
+            lockBadge = new GameObject("LockBadge");
+            unlockLabel = new Text();
+            freeRibbon = new GameObject("FreeRibbon");
+            freeRibbon.SetActive(false);
+
+            SetPrivateField(cluster, "_orbImages", orbs);
+            SetPrivateField(cluster, "_spentThisTurnSlashes", slashes);
+            SetPrivateField(cluster, "_lockBadgeObject", lockBadge);
+            SetPrivateField(cluster, "_unlockLabelText", unlockLabel);
+            SetPrivateField(cluster, "_freeEvolveRibbonObject", freeRibbon);
+            SetPrivateField(cluster, "_freeEvolveRibbonText", new Text());
+            return cluster;
+        }
+
+        private static CardVisualController CreateWiredCardVisual(
+            out Image bottomScrim,
+            out Text rulesText,
+            out Text subGlyphText,
+            out Image evolvedOverlay,
+            out Image playableGlow,
+            out Image unplayableDim,
+            out Image exhaustedDim)
+        {
+            var view = new CardVisualController();
+            bottomScrim = new Image();
+            rulesText = new Text();
+            subGlyphText = new Text();
+            evolvedOverlay = new Image();
+            playableGlow = new Image();
+            unplayableDim = new Image();
+            exhaustedDim = new Image();
+
+            SetPrivateField(view, "_artworkImage", new Image());
+            SetPrivateField(view, "_frameTrimImage", new Image());
+            SetPrivateField(view, "_evolvedOverlayImage", evolvedOverlay);
+            SetPrivateField(view, "_bottomRulesScrimImage", bottomScrim);
+            SetPrivateField(view, "_rulesScrimHairlineImage", new Image());
+            SetPrivateField(view, "_topNameScrimImage", new Image());
+            SetPrivateField(view, "_rulesText", rulesText);
+            SetPrivateField(view, "_subFactionGlyphText", subGlyphText);
+            SetPrivateField(view, "_typeRibbonText", new Text());
+            SetPrivateField(view, "_nameText", new Text());
+            SetPrivateField(view, "_manaText", new Text());
+            SetPrivateField(view, "_attackText", new Text());
+            SetPrivateField(view, "_healthText", new Text());
+            SetPrivateField(view, "_keywordBadgeText", new Text());
+            SetPrivateField(view, "_playableTopGlowImage", playableGlow);
+            SetPrivateField(view, "_unplayableDimOverlay", unplayableDim);
+            SetPrivateField(view, "_exhaustedDimOverlay", exhaustedDim);
+            return view;
+        }
+
+        private static void SetPrivateField(object target, string fieldName, object value)
+        {
+            FieldInfo fi = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(fi, "Missing field " + fieldName + " on " + target.GetType().Name);
+            fi.SetValue(target, value);
+        }
+
+        private static void SetPrivateAutoProperty(object target, string propertyName, object value)
+        {
+            PropertyInfo pi = target.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(pi, "Missing property " + propertyName + " on " + target.GetType().Name);
+            pi.SetValue(target, value);
         }
 
         private static string LocateCardDatabaseCsv()
