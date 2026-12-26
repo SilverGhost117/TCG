@@ -7,7 +7,6 @@
         "Unity.Netcode.Runtime",
         "Unity.Netcode.Transports.UTP",
         "Unity.Collections",
-        "Unity.Transport",
         "Unity.Services.Core",
         "Unity.Services.Relay",
         "Unity.Networking.Transport"
