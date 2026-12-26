@@ -22,6 +22,12 @@ namespace Aethercrown.Tests.Economy
     {
         private CardDatabase _db;
 
+        // UGUI 2.x: component ctors are protected; create via GameObject.
+        private static Text NewText() => new GameObject("Text").AddComponent<Text>();
+        private static Image NewImage() => new GameObject("Image").AddComponent<Image>();
+        private static Button NewButton() => new GameObject("Button").AddComponent<Button>();
+
+
         [SetUp]
         public void SetUp()
         {
@@ -175,7 +181,7 @@ namespace Aethercrown.Tests.Economy
         [Test]
         public void VerticalSliceFlowController_TransitionsAcrossAllScreensAndFactions()
         {
-            var flow = new VerticalSliceFlowController();
+            var flow = new GameObject("VerticalSliceFlowController").AddComponent<VerticalSliceFlowController>();
 
             flow.ShowMainMenu();
             Assert.AreEqual(VerticalSliceScreen.MainMenu, flow.CurrentScreen);
@@ -213,7 +219,7 @@ namespace Aethercrown.Tests.Economy
             Assert.IsFalse(EffectCommandExecutor.TryGetOptionalSpendSoulCost(_db.GetCard("SOL_001"), TriggerType.OnPlay, false, out _));
 
             // Headless controller (no _soulcraftPromptPanel wired): SubmitHumanActionWithOptionalSoulcraft must auto-confirm cleanly!
-            var controller = new MatchTabletopController();
+            var controller = new GameObject("MatchTabletopController").AddComponent<MatchTabletopController>();
             Assert.IsFalse(controller.HasPendingSoulcraftPrompt);
             Assert.AreEqual(0, controller.PendingSoulcraftCost);
         }
@@ -221,14 +227,14 @@ namespace Aethercrown.Tests.Economy
         [Test]
         public void HudManaGemCluster_BindsCurrentAndMaxManaWithFilledHollowGhostGems()
         {
-            var cluster = new ManaGemClusterView();
+            var cluster = new GameObject("ManaGemClusterView").AddComponent<ManaGemClusterView>();
             var gems = new Image[PlayerState.HardMaxMana];
             for (int i = 0; i < gems.Length; i++)
             {
-                gems[i] = new Image();
+                gems[i] = NewImage();
             }
 
-            var numeral = new Text();
+            var numeral = NewText();
             SetPrivateField(cluster, "_manaGems", gems);
             SetPrivateField(cluster, "_numeralText", numeral);
 
@@ -316,11 +322,11 @@ namespace Aethercrown.Tests.Economy
         [Test]
         public void HudResourceRail_ShowsDeckGraveyardSoulCountsAndPulsesWhenSpendSoulInHandAffordable()
         {
-            var rail = new ResourceRailClusterView();
-            var deckTxt = new Text();
-            var gyTxt = new Text();
-            var soulTxt = new Text();
-            var pulseGlow = new Image();
+            var rail = new GameObject("ResourceRailClusterView").AddComponent<ResourceRailClusterView>();
+            var deckTxt = NewText();
+            var gyTxt = NewText();
+            var soulTxt = NewText();
+            var pulseGlow = NewImage();
             SetPrivateField(rail, "_deckCountText", deckTxt);
             SetPrivateField(rail, "_graveyardCountText", gyTxt);
             SetPrivateField(rail, "_soulCountText", soulTxt);
@@ -427,11 +433,11 @@ namespace Aethercrown.Tests.Economy
             }
 
             // TabletopSlotView renders slot-local Evolved aura when TargetingState == None, and suppresses it during targeting.
-            var slot = new TabletopSlotView();
-            var auraImg = new Image();
-            var wardImg = new Image();
-            var illegalImg = new Image();
-            var highlightImg = new Image();
+            var slot = new GameObject("TabletopSlotView").AddComponent<TabletopSlotView>();
+            var auraImg = NewImage();
+            var wardImg = NewImage();
+            var illegalImg = NewImage();
+            var highlightImg = NewImage();
             SetPrivateField(slot, "_evolvedAuraSlotImage", auraImg);
             SetPrivateField(slot, "_wardDomeOverlay", wardImg);
             SetPrivateField(slot, "_illegalDimOverlay", illegalImg);
@@ -452,12 +458,12 @@ namespace Aethercrown.Tests.Economy
         [Test]
         public void SoulcraftModal_PayHoldDefaultFocusAndKeyboardShortcutsPassSpendSoulChoice()
         {
-            var controller = new MatchTabletopController();
+            var controller = new GameObject("MatchTabletopController").AddComponent<MatchTabletopController>();
             var promptPanel = new GameObject("SoulcraftPromptPanel");
             promptPanel.SetActive(false);
-            var promptText = new Text();
-            var payButton = new Button();
-            var holdButton = new Button();
+            var promptText = NewText();
+            var payButton = NewButton();
+            var holdButton = NewButton();
 
             SetPrivateField(controller, "_cardDatabase", _db);
             SetPrivateField(controller, "_promptHumanForSoulcraft", true);
@@ -528,11 +534,11 @@ namespace Aethercrown.Tests.Economy
             out Text unlockLabel,
             out GameObject freeRibbon)
         {
-            var cluster = new EpOrbClusterView();
-            orbs = new[] { new Image(), new Image(), new Image() };
+            var cluster = new GameObject("EpOrbClusterView").AddComponent<EpOrbClusterView>();
+            orbs = new[] { NewImage(), NewImage(), NewImage() };
             slashes = new[] { new GameObject("Slash0"), new GameObject("Slash1"), new GameObject("Slash2") };
             lockBadge = new GameObject("LockBadge");
-            unlockLabel = new Text();
+            unlockLabel = NewText();
             freeRibbon = new GameObject("FreeRibbon");
             freeRibbon.SetActive(false);
 
@@ -541,7 +547,7 @@ namespace Aethercrown.Tests.Economy
             SetPrivateField(cluster, "_lockBadgeObject", lockBadge);
             SetPrivateField(cluster, "_unlockLabelText", unlockLabel);
             SetPrivateField(cluster, "_freeEvolveRibbonObject", freeRibbon);
-            SetPrivateField(cluster, "_freeEvolveRibbonText", new Text());
+            SetPrivateField(cluster, "_freeEvolveRibbonText", NewText());
             return cluster;
         }
 
@@ -554,29 +560,29 @@ namespace Aethercrown.Tests.Economy
             out Image unplayableDim,
             out Image exhaustedDim)
         {
-            var view = new CardVisualController();
-            bottomScrim = new Image();
-            rulesText = new Text();
-            subGlyphText = new Text();
-            evolvedOverlay = new Image();
-            playableGlow = new Image();
-            unplayableDim = new Image();
-            exhaustedDim = new Image();
+            var view = new GameObject("CardVisualController").AddComponent<CardVisualController>();
+            bottomScrim = NewImage();
+            rulesText = NewText();
+            subGlyphText = NewText();
+            evolvedOverlay = NewImage();
+            playableGlow = NewImage();
+            unplayableDim = NewImage();
+            exhaustedDim = NewImage();
 
-            SetPrivateField(view, "_artworkImage", new Image());
-            SetPrivateField(view, "_frameTrimImage", new Image());
+            SetPrivateField(view, "_artworkImage", NewImage());
+            SetPrivateField(view, "_frameTrimImage", NewImage());
             SetPrivateField(view, "_evolvedOverlayImage", evolvedOverlay);
             SetPrivateField(view, "_bottomRulesScrimImage", bottomScrim);
-            SetPrivateField(view, "_rulesScrimHairlineImage", new Image());
-            SetPrivateField(view, "_topNameScrimImage", new Image());
+            SetPrivateField(view, "_rulesScrimHairlineImage", NewImage());
+            SetPrivateField(view, "_topNameScrimImage", NewImage());
             SetPrivateField(view, "_rulesText", rulesText);
             SetPrivateField(view, "_subFactionGlyphText", subGlyphText);
-            SetPrivateField(view, "_typeRibbonText", new Text());
-            SetPrivateField(view, "_nameText", new Text());
-            SetPrivateField(view, "_manaText", new Text());
-            SetPrivateField(view, "_attackText", new Text());
-            SetPrivateField(view, "_healthText", new Text());
-            SetPrivateField(view, "_keywordBadgeText", new Text());
+            SetPrivateField(view, "_typeRibbonText", NewText());
+            SetPrivateField(view, "_nameText", NewText());
+            SetPrivateField(view, "_manaText", NewText());
+            SetPrivateField(view, "_attackText", NewText());
+            SetPrivateField(view, "_healthText", NewText());
+            SetPrivateField(view, "_keywordBadgeText", NewText());
             SetPrivateField(view, "_playableTopGlowImage", playableGlow);
             SetPrivateField(view, "_unplayableDimOverlay", unplayableDim);
             SetPrivateField(view, "_exhaustedDimOverlay", exhaustedDim);
