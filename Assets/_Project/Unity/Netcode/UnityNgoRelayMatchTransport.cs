@@ -203,7 +203,7 @@ namespace Aethercrown.Unity.Netcode
 
             NetworkManager nm = NetworkManager.Singleton;
             var utp = nm.GetComponent<UnityTransport>();
-            utp.SetRelayServerData(new RelayServerData(allocation, connectionType));
+            utp.SetRelayServerData(ToRelayServerData(allocation, connectionType));
 
             RegisterNgoCallbacks(nm);
             nm.StartHost();
@@ -224,11 +224,42 @@ namespace Aethercrown.Unity.Netcode
             JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(relayJoinCode);
             NetworkManager nm = NetworkManager.Singleton;
             var utp = nm.GetComponent<UnityTransport>();
-            utp.SetRelayServerData(new RelayServerData(joinAllocation, connectionType));
+            utp.SetRelayServerData(ToRelayServerData(joinAllocation, connectionType));
 
             RegisterNgoCallbacks(nm);
             nm.StartClient();
             IsConnected = true;
+        }
+
+
+        // Transport 6.x removed the RelayServerData(Allocation, string)
+        // convenience constructor; convert explicitly.
+        private static RelayServerData ToRelayServerData(Allocation allocation, string connectionType)
+        {
+            RelayServerEndpoint endpoint = PickEndpoint(allocation.ServerEndpoints, connectionType);
+            return new RelayServerData(endpoint.Host, (ushort)endpoint.Port,
+                allocation.AllocationIdBytes, allocation.ConnectionData,
+                allocation.ConnectionData, allocation.Key,
+                endpoint.Secure, connectionType == "wss");
+        }
+
+        private static RelayServerData ToRelayServerData(JoinAllocation allocation, string connectionType)
+        {
+            RelayServerEndpoint endpoint = PickEndpoint(allocation.ServerEndpoints, connectionType);
+            return new RelayServerData(endpoint.Host, (ushort)endpoint.Port,
+                allocation.AllocationIdBytes, allocation.ConnectionData,
+                allocation.HostConnectionData, allocation.Key,
+                endpoint.Secure, connectionType == "wss");
+        }
+
+        private static RelayServerEndpoint PickEndpoint(
+            System.Collections.Generic.List<RelayServerEndpoint> endpoints, string connectionType)
+        {
+            foreach (RelayServerEndpoint endpoint in endpoints)
+            {
+                if (endpoint.ConnectionType == connectionType) return endpoint;
+            }
+            return endpoints[0];
         }
 
         private void RegisterNgoCallbacks(NetworkManager nm)
