@@ -9,9 +9,10 @@ namespace Aethercrown.Unity.Audio
 {
     /// <summary>
     /// Presentation-only audio director driven by Aethercrown.Core <see cref="GameEvent"/> notifications
-    /// and Pack Reveal hooks, per Docs/AUDIO_SPEC.md.
-    /// Provides Master/Music/SFX volume buses, temporary BGM ducking, ±4% pitch variance on card SFX,
-    /// and silent no-error fallbacks when AudioClip assets are not yet imported.
+    /// and UI presentation hooks, per Docs/AUDIO_SPEC.md.
+    /// Provides Master/Music/SFX volume buses, persisted Mute toggle (PlayerPrefs), temporary BGM ducking,
+    /// ±4% pitch variance on card SFX, and automatic procedural DSP synthesis fallback via
+    /// <see cref="ProceduralAudioSynthesizer"/> so every cue plays cleanly with zero external audio files.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour
     {
@@ -25,7 +26,7 @@ namespace Aethercrown.Unity.Audio
         [SerializeField] private AudioSource _sfxSource = null;
         [SerializeField] private AudioSource _stingerSource = null;
 
-        [Header("Optional Inspector Clip Overrides (Resources fallback used if null)")]
+        [Header("Optional Inspector Clip Overrides (Resources & Procedural Synthesis used if null)")]
         [SerializeField] private AudioClip _bgmMainMenuClip = null;
         [SerializeField] private AudioClip _bgmMatchClip = null;
         [SerializeField] private AudioClip _sfxCardDrawClip = null;
@@ -38,6 +39,8 @@ namespace Aethercrown.Unity.Audio
         [SerializeField] private AudioClip _sfxBaneTriggerClip = null;
         [SerializeField] private AudioClip _sfxEvolutionTransformClip = null;
         [SerializeField] private AudioClip _sfxCardDestroyedClip = null;
+        [SerializeField] private AudioClip _sfxTurnStartClip = null;
+        [SerializeField] private AudioClip _sfxButtonClickClip = null;
         [SerializeField] private AudioClip _stgVictoryClip = null;
         [SerializeField] private AudioClip _stgDefeatClip = null;
         [SerializeField] private AudioClip _stgPackOpenClip = null;
@@ -46,6 +49,7 @@ namespace Aethercrown.Unity.Audio
 
         [Header("Settings")]
         [SerializeField] private AudioSettingsData _settings = new AudioSettingsData();
+        [SerializeField] private bool _useProceduralSynthesisFallback = true;
 
         private readonly Dictionary<AudioCueId, AudioClip> _clipCache = new Dictionary<AudioCueId, AudioClip>();
         private readonly List<AudioCueId> _dispatchedCues = new List<AudioCueId>(32);
@@ -61,21 +65,38 @@ namespace Aethercrown.Unity.Audio
         private float _bgmFadeDuration;
         private float _lastHoverTimestamp = -10f;
         private int _pitchCycleIndex;
+        private int _synthesizedClipCount;
 
         /// <summary>Active scene singleton instance, if initialized.</summary>
         public static AudioManager Instance { get; private set; }
 
-        /// <summary>Gets the current Master/Music/SFX volume settings.</summary>
+        /// <summary>Gets the current Master/Music/SFX volume and mute settings.</summary>
         public AudioSettingsData Settings => _settings;
+
+        /// <summary>Gets whether all audio output is currently muted.</summary>
+        public bool IsMuted
+        {
+            get
+            {
+                EnsureSettings();
+                return _settings.IsMuted;
+            }
+        }
 
         /// <summary>Gets the active BGM cue currently playing or requested.</summary>
         public AudioCueId ActiveBgmCue => _activeBgmCue;
 
+        /// <summary>Gets the number of procedural AudioClips synthesized at runtime.</summary>
+        public int SynthesizedClipCount => _synthesizedClipCount;
+
         /// <summary>Gets the ordered history of dispatched cues (used for telemetry &amp; NUnit verification).</summary>
         public IReadOnlyList<AudioCueId> DispatchedCues => _dispatchedCues;
 
-        /// <summary>Raised whenever any audio cue is dispatched (even if the backing AudioClip is absent).</summary>
+        /// <summary>Raised whenever any audio cue is dispatched.</summary>
         public event Action<AudioCueId> OnCueDispatched;
+
+        /// <summary>Raised whenever the global mute state changes.</summary>
+        public event Action<bool> OnMuteStateChanged;
 
         private void Awake()
         {
@@ -84,11 +105,7 @@ namespace Aethercrown.Unity.Audio
                 Instance = this;
             }
 
-            if (_settings == null)
-            {
-                _settings = new AudioSettingsData();
-            }
-
+            EnsureSettings();
             _settings.LoadFromPrefs();
             EnsureAudioSources();
             ApplyBusVolumes();
@@ -159,6 +176,10 @@ namespace Aethercrown.Unity.Audio
 
             switch (evt)
             {
+                case TurnStartedEvent _:
+                    PlaySfx(AudioCueId.SfxTurnStart, applyPitchVariance: false, volumeScale: 0.9f);
+                    break;
+
                 case CardDrawnEvent _:
                     PlaySfx(AudioCueId.SfxCardDraw, applyPitchVariance: true, volumeScale: 1f);
                     break;
@@ -219,16 +240,22 @@ namespace Aethercrown.Unity.Audio
             }
         }
 
-        /// <summary>Starts or switches to the Main Menu / Deckbuilder BGM loop.</summary>
+        /// <summary>Starts or switches to the Main Menu / Deckbuilder ambient BGM loop.</summary>
         public void PlayMainMenuBgm()
         {
             PlayBgm(AudioCueId.BgmMainMenuLoop);
         }
 
-        /// <summary>Starts or switches to the active Match Tabletop BGM loop.</summary>
+        /// <summary>Starts or switches to the active Match Tabletop ambient BGM loop.</summary>
         public void PlayMatchBgm()
         {
             PlayBgm(AudioCueId.BgmMatchLoop);
+        }
+
+        /// <summary>Plays a crisp tactile UI button click sound.</summary>
+        public void PlayButtonClick()
+        {
+            PlaySfx(AudioCueId.SfxButtonClick, applyPitchVariance: true, volumeScale: 0.85f);
         }
 
         /// <summary>Plays subtle hover audio with a 0.06s cooldown to prevent sweep spam.</summary>
@@ -241,7 +268,7 @@ namespace Aethercrown.Unity.Audio
             }
 
             _lastHoverTimestamp = now;
-            PlaySfx(AudioCueId.SfxCardHover, applyPitchVariance: true, volumeScale: 0.7f);
+            PlaySfx(AudioCueId.SfxCardHover, applyPitchVariance: true, volumeScale: 0.65f);
         }
 
         /// <summary>Plays the pack-open foil tear stinger.</summary>
@@ -268,6 +295,24 @@ namespace Aethercrown.Unity.Audio
                     PlaySfx(AudioCueId.SfxCardDraw, applyPitchVariance: true, volumeScale: 0.9f);
                     break;
             }
+        }
+
+        /// <summary>Toggles global mute, persists it to PlayerPrefs, and updates active AudioSources.</summary>
+        public bool ToggleMute()
+        {
+            EnsureSettings();
+            SetMuted(!_settings.IsMuted);
+            return _settings.IsMuted;
+        }
+
+        /// <summary>Sets global mute state, persists it to PlayerPrefs, and updates active AudioSources.</summary>
+        public void SetMuted(bool muted)
+        {
+            EnsureSettings();
+            _settings.IsMuted = muted;
+            _settings.SaveToPrefs();
+            ApplyBusVolumes();
+            OnMuteStateChanged?.Invoke(_settings.IsMuted);
         }
 
         /// <summary>Sets Master volume in [0, 1], persists it, and updates active buses.</summary>
@@ -349,6 +394,8 @@ namespace Aethercrown.Unity.Audio
                 case AudioCueId.SfxBaneTrigger: return "Audio/SFX/SFX_Bane_Trigger";
                 case AudioCueId.SfxEvolutionTransform: return "Audio/SFX/SFX_Evolution_Transform";
                 case AudioCueId.SfxCardDestroyed: return "Audio/SFX/SFX_Card_Destroyed";
+                case AudioCueId.SfxTurnStart: return "Audio/SFX/SFX_Turn_Start";
+                case AudioCueId.SfxButtonClick: return "Audio/SFX/SFX_Button_Click";
                 case AudioCueId.StgVictory: return "Audio/Stingers/STG_Victory";
                 case AudioCueId.StgDefeat: return "Audio/Stingers/STG_Defeat";
                 case AudioCueId.StgPackOpen: return "Audio/Stingers/STG_Pack_Open";
@@ -365,10 +412,10 @@ namespace Aethercrown.Unity.Audio
             _bgmFadeTimer = 0f;
             RecordCue(cueId);
 
+            EnsureAudioSources();
             AudioClip clip = ResolveClip(cueId);
             if (_bgmSource == null || clip == null)
             {
-                // Silent no-error fallback when BGM clip is not yet imported.
                 return;
             }
 
@@ -385,14 +432,19 @@ namespace Aethercrown.Unity.Audio
         {
             RecordCue(cueId);
 
+            EnsureAudioSources();
             AudioClip clip = ResolveClip(cueId);
             if (_sfxSource == null || clip == null)
             {
-                // Silent no-error fallback when SFX clip is not yet imported.
                 return;
             }
 
             EnsureSettings();
+            if (_settings.IsMuted)
+            {
+                return;
+            }
+
             _sfxSource.pitch = applyPitchVariance ? NextSubtlePitchVariance() : 1f;
             float effectiveVolume = Mathf.Clamp(_settings.GetEffectiveSfxVolume() * volumeScale, 0f, 1f);
             _sfxSource.PlayOneShot(clip, effectiveVolume);
@@ -402,15 +454,20 @@ namespace Aethercrown.Unity.Audio
         {
             RecordCue(cueId);
 
+            EnsureAudioSources();
             AudioClip clip = ResolveClip(cueId);
-            AudioSource target = _stingerSource ?? _sfxSource;
+            AudioSource target = _stingerSource != null ? _stingerSource : _sfxSource;
             if (target == null || clip == null)
             {
-                // Silent no-error fallback when Stinger clip is not yet imported.
                 return;
             }
 
             EnsureSettings();
+            if (_settings.IsMuted)
+            {
+                return;
+            }
+
             target.pitch = 1f;
             target.PlayOneShot(clip, _settings.GetEffectiveSfxVolume());
         }
@@ -456,6 +513,15 @@ namespace Aethercrown.Unity.Audio
                 }
             }
 
+            if (clip == null && _useProceduralSynthesisFallback)
+            {
+                clip = ProceduralAudioSynthesizer.CreateClip(cueId);
+                if (clip != null)
+                {
+                    _synthesizedClipCount++;
+                }
+            }
+
             _clipCache[cueId] = clip;
             return clip;
         }
@@ -476,6 +542,8 @@ namespace Aethercrown.Unity.Audio
                 case AudioCueId.SfxBaneTrigger: return _sfxBaneTriggerClip;
                 case AudioCueId.SfxEvolutionTransform: return _sfxEvolutionTransformClip;
                 case AudioCueId.SfxCardDestroyed: return _sfxCardDestroyedClip;
+                case AudioCueId.SfxTurnStart: return _sfxTurnStartClip;
+                case AudioCueId.SfxButtonClick: return _sfxButtonClickClip;
                 case AudioCueId.StgVictory: return _stgVictoryClip;
                 case AudioCueId.StgDefeat: return _stgDefeatClip;
                 case AudioCueId.StgPackOpen: return _stgPackOpenClip;
@@ -517,7 +585,6 @@ namespace Aethercrown.Unity.Audio
 
         private float NextSubtlePitchVariance()
         {
-            // Deterministic ±4% micro-variation cycle (0.96 .. 1.04) to prevent rapid-play listener fatigue.
             float[] offsets = { -0.04f, 0.02f, -0.015f, 0.04f, 0.0f, -0.025f, 0.03f };
             float offset = offsets[_pitchCycleIndex % offsets.Length];
             _pitchCycleIndex++;
@@ -536,16 +603,19 @@ namespace Aethercrown.Unity.Audio
 
             if (_bgmSource != null)
             {
+                _bgmSource.mute = _settings.IsMuted;
                 _bgmSource.volume = _settings.GetEffectiveMusicVolume() * _duckMultiplier * fadeFactor;
             }
 
             if (_sfxSource != null)
             {
+                _sfxSource.mute = _settings.IsMuted;
                 _sfxSource.volume = _settings.GetEffectiveSfxVolume();
             }
 
             if (_stingerSource != null)
             {
+                _stingerSource.mute = _settings.IsMuted;
                 _stingerSource.volume = _settings.GetEffectiveSfxVolume();
             }
         }

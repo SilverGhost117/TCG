@@ -568,13 +568,22 @@ namespace Aethercrown.Unity.Tabletop
             }
         }
 
-        private void HandlePlayVsAiClicked() => StartMatchVsAi();
-        private void HandleSelectSolaraClicked() => SelectPlayerFaction(Faction.Solara);
-        private void HandleSelectUmbralClicked() => SelectPlayerFaction(Faction.Umbral);
-        private void HandleSelectSylvanClicked() => SelectPlayerFaction(Faction.Sylvan);
-        private void HandleSelectPyroclastClicked() => SelectPlayerFaction(Faction.Pyroclast);
-        private void HandleSelectAstralClicked() => SelectPlayerFaction(Faction.Astral);
-        private void HandleOpenOnePackClicked() => OpenOnePack();
+        private void PlayUiClick()
+        {
+            AudioManager audio = ResolveAudioManager();
+            if (audio != null)
+            {
+                audio.PlayButtonClick();
+            }
+        }
+
+        private void HandlePlayVsAiClicked() { PlayUiClick(); StartMatchVsAi(); }
+        private void HandleSelectSolaraClicked() { PlayUiClick(); SelectPlayerFaction(Faction.Solara); }
+        private void HandleSelectUmbralClicked() { PlayUiClick(); SelectPlayerFaction(Faction.Umbral); }
+        private void HandleSelectSylvanClicked() { PlayUiClick(); SelectPlayerFaction(Faction.Sylvan); }
+        private void HandleSelectPyroclastClicked() { PlayUiClick(); SelectPlayerFaction(Faction.Pyroclast); }
+        private void HandleSelectAstralClicked() { PlayUiClick(); SelectPlayerFaction(Faction.Astral); }
+        private void HandleOpenOnePackClicked() { PlayUiClick(); OpenOnePack(); }
 
         private void WireUiListeners()
         {

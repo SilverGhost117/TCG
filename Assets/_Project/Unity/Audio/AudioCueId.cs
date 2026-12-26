@@ -22,6 +22,8 @@ namespace Aethercrown.Unity.Audio
         SfxBaneTrigger = 17,
         SfxEvolutionTransform = 18,
         SfxCardDestroyed = 19,
+        SfxTurnStart = 20,
+        SfxButtonClick = 21,
 
         // Match Stingers & Pack Reveal Fanfares (Assets/_Project/Audio/Stingers/)
         StgVictory = 30,
