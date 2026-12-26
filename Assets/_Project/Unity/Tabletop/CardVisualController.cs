@@ -100,6 +100,11 @@ namespace Aethercrown.Unity.Tabletop
         private bool _isPlayableInHand = true;
         private bool _hasSufficientMana = true;
         private bool _isExhaustedOnBoard;
+        private float _baseScale = 1f;
+        private float _handHoverScale = 1.06f;
+        private float _handHoverRaisePixels = 48f;
+        private bool _hasStoredHoverOrigin;
+        private Vector2 _hoverOriginAnchoredPos;
         private Action<int> _onCardClicked;
         private Action<CardData, bool> _onCardHovered;
         private bool _isHovered;
@@ -115,6 +120,12 @@ namespace Aethercrown.Unity.Tabletop
 
         /// <summary>Gets the current display mode (Hand, Board, or Inspect).</summary>
         public CardDisplayMode DisplayMode => _displayMode;
+
+        /// <summary>Gets whether this card is currently hovered.</summary>
+        public bool IsHovered => _isHovered;
+
+        /// <summary>Gets the base visual scale configured for this card view (e.g., 0.85 in Hand).</summary>
+        public float BaseScale => _baseScale;
 
         /// <summary>Gets whether this card is currently styled as playable in hand.</summary>
         public bool IsPlayableInHand => _isPlayableInHand;
@@ -634,11 +645,28 @@ namespace Aethercrown.Unity.Tabletop
                 : null;
         }
 
+        /// <summary>
+        /// Sets the resting presentation scale (e.g., 0.85f for bottom-center hand cards, 0.82f for board slots)
+        /// and updates the card's transform immediately.
+        /// </summary>
+        public void SetBasePresentationScale(float baseScale, float hoverScale = 1.06f, float hoverRaisePixels = 48f)
+        {
+            _baseScale = baseScale > 0.1f ? baseScale : 1f;
+            _handHoverScale = hoverScale > _baseScale ? hoverScale : _baseScale;
+            _handHoverRaisePixels = hoverRaisePixels >= 0f ? hoverRaisePixels : 0f;
+            _hasStoredHoverOrigin = false;
+            if (!_isHovered)
+            {
+                transform.localScale = new Vector3(_baseScale, _baseScale, 1f);
+            }
+        }
+
         /// <inheritdoc />
         public void OnPointerEnter(PointerEventData eventData)
         {
             _isHovered = true;
             UpdateTiltFromPointer(eventData);
+            ApplyHandHoverState(true);
             AudioManager.Instance?.PlayCardHover();
             if (_boundDefinition != null)
             {
@@ -660,6 +688,42 @@ namespace Aethercrown.Unity.Tabletop
         {
             _isHovered = false;
             SetHoloTilt(Vector2.zero);
+            ApplyHandHoverState(false);
+        }
+
+        private void ApplyHandHoverState(bool hovered)
+        {
+            if (_displayMode != CardDisplayMode.Hand)
+            {
+                return;
+            }
+
+            RectTransform rt = transform as RectTransform;
+            if (hovered)
+            {
+                if (rt != null && !_hasStoredHoverOrigin)
+                {
+                    _hoverOriginAnchoredPos = rt.anchoredPosition;
+                    _hasStoredHoverOrigin = true;
+                }
+
+                transform.localScale = new Vector3(_handHoverScale, _handHoverScale, 1f);
+                if (rt != null && _handHoverRaisePixels > 0f)
+                {
+                    rt.anchoredPosition = new Vector2(_hoverOriginAnchoredPos.x, _hoverOriginAnchoredPos.y + _handHoverRaisePixels);
+                }
+
+                transform.SetAsLastSibling();
+            }
+            else
+            {
+                transform.localScale = new Vector3(_baseScale, _baseScale, 1f);
+                if (rt != null && _hasStoredHoverOrigin)
+                {
+                    rt.anchoredPosition = _hoverOriginAnchoredPos;
+                    _hasStoredHoverOrigin = false;
+                }
+            }
         }
 
         private void ApplyFactionFrameAndCrest(Faction faction, bool isEvolved)

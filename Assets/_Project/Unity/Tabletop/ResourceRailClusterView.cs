@@ -14,6 +14,9 @@ namespace Aethercrown.Unity.Tabletop
     /// </summary>
     public sealed class ResourceRailClusterView : MonoBehaviour
     {
+        private static readonly Color DefaultSoulBaseColor = new Color(0.282f, 0.878f, 0.745f, 1.00f);
+        private static readonly Color DefaultSoulPulseBrightColor = new Color(0.62f, 1.00f, 0.90f, 1.00f);
+
         [Header("Resource Readouts")]
         [SerializeField] private Text _deckCountText = null;
         [SerializeField] private Text _graveyardCountText = null;
@@ -23,7 +26,7 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private Image _soulPulseGlow = null;
 
         [Header("Soul Palette")]
-        [SerializeField] private Color _soulBaseColor = new Color(0.282f, 0.878f, 0.745f, 1.00f); // Spectral teal #48E0BE
+        [SerializeField] private Color _soulBaseColor = new Color(0.282f, 0.878f, 0.745f, 1.00f);
         [SerializeField] private Color _soulPulseBrightColor = new Color(0.62f, 1.00f, 0.90f, 1.00f);
 
         private int _ownerPlayerId;
@@ -72,6 +75,7 @@ namespace Aethercrown.Unity.Tabletop
                 return;
             }
 
+            Color pulseColor = _soulPulseBrightColor.a > 0.01f ? _soulPulseBrightColor : DefaultSoulPulseBrightColor;
             float alpha;
             if (_reducedMotion)
             {
@@ -83,7 +87,7 @@ namespace Aethercrown.Unity.Tabletop
                 alpha = Mathf.Lerp(0.32f, 0.85f, wave);
             }
 
-            _soulPulseGlow.color = new Color(_soulPulseBrightColor.r, _soulPulseBrightColor.g, _soulPulseBrightColor.b, alpha);
+            _soulPulseGlow.color = new Color(pulseColor.r, pulseColor.g, pulseColor.b, alpha);
         }
 
         /// <summary>
@@ -112,6 +116,9 @@ namespace Aethercrown.Unity.Tabletop
             _isSoulPulseActive = hasAffordableSpendSoulInHand;
             _reducedMotion = reducedMotion;
 
+            Color baseColor = _soulBaseColor.a > 0.01f ? _soulBaseColor : DefaultSoulBaseColor;
+            Color pulseColor = _soulPulseBrightColor.a > 0.01f ? _soulPulseBrightColor : DefaultSoulPulseBrightColor;
+
             if (_deckCountText != null)
             {
                 _deckCountText.text = "Deck " + _displayedDeckCount.ToString(CultureInfo.InvariantCulture);
@@ -125,12 +132,12 @@ namespace Aethercrown.Unity.Tabletop
             if (_soulCountText != null)
             {
                 _soulCountText.text = "Soul " + _displayedSoulCount.ToString(CultureInfo.InvariantCulture);
-                _soulCountText.color = _isSoulPulseActive ? _soulPulseBrightColor : _soulBaseColor;
+                _soulCountText.color = _isSoulPulseActive ? pulseColor : baseColor;
             }
 
             if (_soulFlameIcon != null)
             {
-                _soulFlameIcon.color = _isSoulPulseActive ? _soulPulseBrightColor : _soulBaseColor;
+                _soulFlameIcon.color = _isSoulPulseActive ? pulseColor : baseColor;
             }
 
             if (_soulPulseGlow != null)
@@ -138,7 +145,7 @@ namespace Aethercrown.Unity.Tabletop
                 _soulPulseGlow.gameObject.SetActive(_isSoulPulseActive);
                 if (_isSoulPulseActive)
                 {
-                    _soulPulseGlow.color = new Color(_soulPulseBrightColor.r, _soulPulseBrightColor.g, _soulPulseBrightColor.b, 0.55f);
+                    _soulPulseGlow.color = new Color(pulseColor.r, pulseColor.g, pulseColor.b, 0.55f);
                 }
             }
         }

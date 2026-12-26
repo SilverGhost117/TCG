@@ -10,9 +10,11 @@ namespace Aethercrown.Unity.Tabletop
 {
     /// <summary>
     /// Presentation-only GameEvent-driven VFX and game-feel controller:
-    /// draw arcs, attack lunges, hitstop + light camera shake on heavy/lethal hits (dmg &gt;= 4),
-    /// floating damage/heal popups, Barrier shatter flash, Bane flash, and golden-white radial
-    /// Evolution burst. Never mutates Aethercrown.Core state.
+    /// draw arcs, attack lunges, faction-specific Leader attack streaks (Solara sunbeam, Umbral soul-flame,
+    /// Sylvan thorn vines, Pyroclast magma burst, Astral starlight comet, Neutral bronze shard),
+    /// faction screen-edge flash, Hero portrait shake, hitstop + light camera shake on heavy/lethal hits (dmg &gt;= 4),
+    /// floating damage/heal popups (big on Hero attacks, crisp on Unit hits), Barrier shatter flash, Bane flash,
+    /// and golden-white radial Evolution burst. Never mutates Aethercrown.Core state.
     /// </summary>
     public sealed class MatchVfxJuiceController : MonoBehaviour
     {
@@ -51,6 +53,27 @@ namespace Aethercrown.Unity.Tabletop
             public Text Label;
             public RectTransform Rect;
             public Vector2 StartPos;
+            public float RisePixels;
+            public float Elapsed;
+            public float Duration;
+        }
+
+        private sealed class ActiveStreak
+        {
+            public Image Visual;
+            public RectTransform Rect;
+            public Vector2 StartPos;
+            public Vector2 EndPos;
+            public Color BaseColor;
+            public float Elapsed;
+            public float Duration;
+        }
+
+        private sealed class ActivePortraitShake
+        {
+            public RectTransform Target;
+            public Vector2 Origin;
+            public float Magnitude;
             public float Elapsed;
             public float Duration;
         }
@@ -65,12 +88,14 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private float _heavyShakeDuration = 0.18f;
         [SerializeField] private float _heavyShakeMagnitude = 0.14f;
         [SerializeField] private float _hitstopDuration = 0.045f;
-        [SerializeField] private float _popupDuration = 0.75f;
+        [SerializeField] private float _popupDuration = 0.80f;
 
         private readonly List<ActiveLunge> _activeLunges = new List<ActiveLunge>(4);
         private readonly List<ActiveArc> _activeArcs = new List<ActiveArc>(6);
         private readonly List<ActiveFlash> _activeFlashes = new List<ActiveFlash>(4);
-        private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(8);
+        private readonly List<ActivePopup> _activePopups = new List<ActivePopup>(12);
+        private readonly List<ActiveStreak> _activeStreaks = new List<ActiveStreak>(4);
+        private readonly List<ActivePortraitShake> _activePortraitShakes = new List<ActivePortraitShake>(2);
 
         private float _shakeRemaining;
         private float _shakeMagnitude;
@@ -89,9 +114,17 @@ namespace Aethercrown.Unity.Tabletop
         public int BarrierFlashCount { get; private set; }
         public int BaneFlashCount { get; private set; }
         public int EvolutionBurstCount { get; private set; }
+        public int LeaderAttackAnimationCount { get; private set; }
+        public int PortraitShakeCount { get; private set; }
+        public Faction LastLeaderAttackFaction { get; private set; } = Faction.Neutral;
 
         /// <summary>Raised whenever a floating popup label is spawned (text, color).</summary>
         public event Action<string, Color> OnFloatingPopupSpawned;
+
+        private float EffectiveHeavyShakeDuration => _heavyShakeDuration > 0.01f ? _heavyShakeDuration : 0.18f;
+        private float EffectiveHeavyShakeMagnitude => _heavyShakeMagnitude > 0.005f ? _heavyShakeMagnitude : 0.14f;
+        private float EffectiveHitstopDuration => _hitstopDuration > 0.005f ? _hitstopDuration : 0.045f;
+        private float EffectivePopupDuration => _popupDuration > 0.05f ? _popupDuration : 0.80f;
 
         private void Awake()
         {
@@ -120,8 +153,10 @@ namespace Aethercrown.Unity.Tabletop
             }
 
             UpdateCameraShake(dt);
+            UpdatePortraitShakes(dt);
             UpdateLunges(dt);
             UpdateDrawArcs(dt);
+            UpdateStreaks(dt);
             UpdateFlashes(dt);
             UpdatePopups(dt);
         }
@@ -184,10 +219,18 @@ namespace Aethercrown.Unity.Tabletop
 
                     if (dmg.ActualDamage > 0)
                     {
+                        // Crisp unit-vs-unit floating damage number + small portrait/slot punch.
                         SpawnFloatingPopup(
                             "-" + dmg.ActualDamage.ToString(CultureInfo.InvariantCulture),
-                            new Color(1.0f, 0.32f, 0.28f, 1f),
-                            targetRect);
+                            new Color(1.0f, 0.34f, 0.28f, 1f),
+                            targetRect,
+                            fontSize: 24,
+                            risePixels: 54f);
+
+                        if (targetRect != null)
+                        {
+                            TriggerPortraitShake(targetRect, 8f, 0.16f);
+                        }
 
                         if (dmg.ActualDamage >= HeavyDamageThreshold || dmg.RemainingHealth <= 0)
                         {
@@ -208,10 +251,8 @@ namespace Aethercrown.Unity.Tabletop
                 {
                     if (ld.Damage > 0)
                     {
-                        SpawnFloatingPopup(
-                            "-" + ld.Damage.ToString(CultureInfo.InvariantCulture),
-                            new Color(1.0f, 0.24f, 0.24f, 1f),
-                            targetRect);
+                        Faction attackerFaction = ResolveSourceFaction(ld.SourceInstanceId, ld.TargetPlayerId, readOnlyState);
+                        TriggerLeaderAttackFeedback(attackerFaction, ld.Damage, sourceRect, targetRect);
 
                         if (ld.Damage >= HeavyDamageThreshold || ld.NewLeaderHealth <= 0)
                         {
@@ -229,7 +270,9 @@ namespace Aethercrown.Unity.Tabletop
                         SpawnFloatingPopup(
                             "+" + lh.ActualHeal.ToString(CultureInfo.InvariantCulture),
                             new Color(0.32f, 0.96f, 0.56f, 1f),
-                            targetRect);
+                            targetRect,
+                            fontSize: 30,
+                            risePixels: 68f);
                     }
 
                     break;
@@ -242,7 +285,9 @@ namespace Aethercrown.Unity.Tabletop
                         SpawnFloatingPopup(
                             "+" + uh.ActualHeal.ToString(CultureInfo.InvariantCulture),
                             new Color(0.32f, 0.96f, 0.56f, 1f),
-                            targetRect);
+                            targetRect,
+                            fontSize: 22,
+                            risePixels: 52f);
                     }
 
                     break;
@@ -252,16 +297,16 @@ namespace Aethercrown.Unity.Tabletop
                 {
                     BarrierFlashCount++;
                     TriggerOverlayFlash(_screenFlashOverlay, new Color(0.40f, 0.92f, 1.0f, 0.42f), 0.24f);
-                    SpawnFloatingPopup("BARRIER!", new Color(0.45f, 0.94f, 1.0f, 1f), targetRect);
+                    SpawnFloatingPopup("BARRIER!", new Color(0.45f, 0.94f, 1.0f, 1f), targetRect, fontSize: 24, risePixels: 60f);
                     break;
                 }
 
                 case UnitEvolvedEvent _:
                 {
                     EvolutionBurstCount++;
-                    _hitstopRemaining = Math.Max(_hitstopRemaining, _hitstopDuration * 1.4f);
-                    TriggerOverlayFlash(_evolutionBurstOverlay ?? _screenFlashOverlay, new Color(1.0f, 0.94f, 0.65f, 0.68f), 0.45f);
-                    SpawnFloatingPopup("ASCENDED!", new Color(1.0f, 0.90f, 0.42f, 1f), targetRect);
+                    _hitstopRemaining = Math.Max(_hitstopRemaining, EffectiveHitstopDuration * 1.4f);
+                    TriggerOverlayFlash(_evolutionBurstOverlay != null ? _evolutionBurstOverlay : _screenFlashOverlay, new Color(1.0f, 0.94f, 0.65f, 0.68f), 0.45f);
+                    SpawnFloatingPopup("ASCENDED!", new Color(1.0f, 0.90f, 0.42f, 1f), targetRect, fontSize: 28, risePixels: 72f);
                     break;
                 }
 
@@ -274,6 +319,51 @@ namespace Aethercrown.Unity.Tabletop
 
                     break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Triggers the faction-themed Leader Attack VFX package:
+        /// streak projectile across screen -&gt; Hero portrait, faction screen-edge flash,
+        /// Hero portrait shake, and large floating "-N" damage popup.
+        /// </summary>
+        public void TriggerLeaderAttackFeedback(Faction attackerFaction, int damage, RectTransform sourceRect, RectTransform targetRect)
+        {
+            LeaderAttackAnimationCount++;
+            LastLeaderAttackFaction = attackerFaction;
+
+            Color factionColor = GetLeaderStrikeColor(attackerFaction);
+            Color edgeFlashColor = new Color(factionColor.r, factionColor.g, factionColor.b, 0.36f);
+            TriggerOverlayFlash(_screenFlashOverlay, edgeFlashColor, 0.32f);
+
+            SpawnLeaderStreak(attackerFaction, factionColor, sourceRect, targetRect);
+            TriggerPortraitShake(targetRect, 18f, 0.28f);
+
+            SpawnFloatingPopup(
+                "-" + damage.ToString(CultureInfo.InvariantCulture),
+                new Color(1.0f, 0.26f, 0.24f, 1f),
+                targetRect,
+                fontSize: 38,
+                risePixels: 86f);
+        }
+
+        /// <summary>Returns the high-impact Leader attack visual color for each faction.</summary>
+        public static Color GetLeaderStrikeColor(Faction faction)
+        {
+            switch (faction)
+            {
+                case Faction.Solara:
+                    return new Color(1.00f, 0.84f, 0.35f, 1f); // Gold sunbeam
+                case Faction.Umbral:
+                    return new Color(0.66f, 0.33f, 0.97f, 1f); // Violet soul-flame
+                case Faction.Sylvan:
+                    return new Color(0.20f, 0.83f, 0.60f, 1f); // Emerald thorn vines
+                case Faction.Pyroclast:
+                    return new Color(0.98f, 0.45f, 0.09f, 1f); // Magma burst
+                case Faction.Astral:
+                    return new Color(0.38f, 0.65f, 0.98f, 1f); // Starlight comet
+                default:
+                    return new Color(0.84f, 0.72f, 0.54f, 1f); // Bronze shard
             }
         }
 
@@ -315,20 +405,106 @@ namespace Aethercrown.Unity.Tabletop
             });
         }
 
+        /// <summary>Triggers a damped UI shake on a Hero portrait or target unit slot.</summary>
+        public void TriggerPortraitShake(RectTransform targetRect, float magnitude = 16f, float duration = 0.26f)
+        {
+            PortraitShakeCount++;
+            if (targetRect == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _activePortraitShakes.Count; i++)
+            {
+                if (_activePortraitShakes[i].Target == targetRect)
+                {
+                    _activePortraitShakes[i].Elapsed = 0f;
+                    _activePortraitShakes[i].Duration = duration;
+                    _activePortraitShakes[i].Magnitude = Math.Max(_activePortraitShakes[i].Magnitude, magnitude);
+                    return;
+                }
+            }
+
+            _activePortraitShakes.Add(new ActivePortraitShake
+            {
+                Target = targetRect,
+                Origin = targetRect.anchoredPosition,
+                Magnitude = magnitude,
+                Elapsed = 0f,
+                Duration = duration > 0.02f ? duration : 0.24f
+            });
+        }
+
         /// <summary>Triggers heavy/lethal hitstop pause and damped light camera shake.</summary>
         public void TriggerHeavyHitstopAndShake()
         {
             HeavyOrLethalShakeCount++;
-            _hitstopRemaining = Math.Max(_hitstopRemaining, _hitstopDuration);
-            _shakeRemaining = _heavyShakeDuration;
-            _shakeMagnitude = _heavyShakeMagnitude;
+            _hitstopRemaining = Math.Max(_hitstopRemaining, EffectiveHitstopDuration);
+            _shakeRemaining = EffectiveHeavyShakeDuration;
+            _shakeMagnitude = EffectiveHeavyShakeMagnitude;
+        }
+
+        private void SpawnLeaderStreak(Faction faction, Color color, RectTransform sourceRect, RectTransform targetRect)
+        {
+            if (_vfxOverlayRoot == null)
+            {
+                return;
+            }
+
+            Vector2 startPos = sourceRect != null ? sourceRect.anchoredPosition : Vector2.zero;
+            Vector2 endPos = targetRect != null ? targetRect.anchoredPosition : new Vector2(0f, 360f);
+
+            var go = new GameObject("LeaderStrike_" + faction);
+            RectTransform rt = go.AddComponent<RectTransform>();
+            rt.SetParent(_vfxOverlayRoot, false);
+            rt.anchoredPosition = startPos;
+            rt.sizeDelta = new Vector2(180f, 28f);
+
+            Vector2 delta = endPos - startPos;
+            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            rt.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+            Image img = go.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+
+            _activeStreaks.Add(new ActiveStreak
+            {
+                Visual = img,
+                Rect = rt,
+                StartPos = startPos,
+                EndPos = endPos,
+                BaseColor = color,
+                Elapsed = 0f,
+                Duration = 0.30f
+            });
+        }
+
+        private static Faction ResolveSourceFaction(int sourceInstanceId, int targetPlayerId, GameState readOnlyState)
+        {
+            if (readOnlyState != null)
+            {
+                if (sourceInstanceId != PlayerAction.NoTarget)
+                {
+                    CardInstance src = readOnlyState.FindCardByInstanceId(sourceInstanceId);
+                    if (src != null)
+                    {
+                        return src.Definition.Faction;
+                    }
+                }
+
+                int attackerSlot = targetPlayerId == 0 ? 1 : 0;
+                return readOnlyState.GetPlayer(attackerSlot).MainFaction;
+            }
+
+            return Faction.Neutral;
         }
 
         private void TriggerBaneFlash(RectTransform targetRect)
         {
             BaneFlashCount++;
             TriggerOverlayFlash(_screenFlashOverlay, new Color(0.55f, 0.16f, 0.78f, 0.40f), 0.26f);
-            SpawnFloatingPopup("BANE!", new Color(0.42f, 1.0f, 0.62f, 1f), targetRect);
+            SpawnFloatingPopup("BANE!", new Color(0.42f, 1.0f, 0.62f, 1f), targetRect, fontSize: 26, risePixels: 64f);
         }
 
         private void TriggerOverlayFlash(Image graphic, Color flashColor, float duration)
@@ -345,11 +521,11 @@ namespace Aethercrown.Unity.Tabletop
                 Graphic = graphic,
                 BaseColor = flashColor,
                 Elapsed = 0f,
-                Duration = duration
+                Duration = duration > 0.02f ? duration : 0.24f
             });
         }
 
-        private void SpawnFloatingPopup(string text, Color color, RectTransform anchor)
+        private void SpawnFloatingPopup(string text, Color color, RectTransform anchor, int fontSize = 26, float risePixels = 68f)
         {
             FloatingPopupCount++;
             OnFloatingPopupSpawned?.Invoke(text, color);
@@ -362,13 +538,13 @@ namespace Aethercrown.Unity.Tabletop
             var go = new GameObject("Popup_" + text);
             RectTransform rt = go.AddComponent<RectTransform>();
             rt.SetParent(_vfxOverlayRoot, false);
-            rt.sizeDelta = new Vector2(180f, 44f);
+            rt.sizeDelta = new Vector2(200f, 52f);
             rt.anchoredPosition = anchor != null ? anchor.anchoredPosition : Vector2.zero;
 
             Text label = go.AddComponent<Text>();
             label.text = text;
             label.color = color;
-            label.fontSize = 26;
+            label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
 
@@ -377,8 +553,9 @@ namespace Aethercrown.Unity.Tabletop
                 Label = label,
                 Rect = rt,
                 StartPos = rt.anchoredPosition,
+                RisePixels = risePixels,
                 Elapsed = 0f,
-                Duration = _popupDuration
+                Duration = EffectivePopupDuration
             });
         }
 
@@ -396,11 +573,38 @@ namespace Aethercrown.Unity.Tabletop
             }
 
             _shakeRemaining -= dt;
-            float decay = Mathf.Clamp(_shakeRemaining / Math.Max(0.01f, _heavyShakeDuration), 0f, 1f);
+            float decay = Mathf.Clamp(_shakeRemaining / EffectiveHeavyShakeDuration, 0f, 1f);
             float phase = _shakeRemaining * 75f;
             float ox = (float)Math.Sin(phase) * _shakeMagnitude * decay;
             float oy = (float)Math.Cos(phase * 1.3f) * _shakeMagnitude * decay;
             _targetCamera.transform.localPosition = _cameraRestPosition + new Vector3(ox, oy, 0f);
+        }
+
+        private void UpdatePortraitShakes(float dt)
+        {
+            for (int i = _activePortraitShakes.Count - 1; i >= 0; i--)
+            {
+                ActivePortraitShake s = _activePortraitShakes[i];
+                if (s.Target == null)
+                {
+                    _activePortraitShakes.RemoveAt(i);
+                    continue;
+                }
+
+                s.Elapsed += dt;
+                float u = Mathf.Clamp(s.Elapsed / s.Duration, 0f, 1f);
+                float decay = 1f - u;
+                float phase = s.Elapsed * 90f;
+                float ox = Mathf.Sin(phase) * s.Magnitude * decay;
+                float oy = Mathf.Cos(phase * 1.25f) * s.Magnitude * 0.6f * decay;
+                s.Target.anchoredPosition = new Vector2(s.Origin.x + ox, s.Origin.y + oy);
+
+                if (u >= 1f)
+                {
+                    s.Target.anchoredPosition = s.Origin;
+                    _activePortraitShakes.RemoveAt(i);
+                }
+            }
         }
 
         private void UpdateLunges(float dt)
@@ -452,6 +656,35 @@ namespace Aethercrown.Unity.Tabletop
             }
         }
 
+        private void UpdateStreaks(float dt)
+        {
+            for (int i = _activeStreaks.Count - 1; i >= 0; i--)
+            {
+                ActiveStreak st = _activeStreaks[i];
+                if (st.Visual == null || st.Rect == null)
+                {
+                    _activeStreaks.RemoveAt(i);
+                    continue;
+                }
+
+                st.Elapsed += dt;
+                float u = Mathf.Clamp(st.Elapsed / st.Duration, 0f, 1f);
+                float eased = 1f - (1f - u) * (1f - u);
+                st.Rect.anchoredPosition = new Vector2(
+                    Mathf.Lerp(st.StartPos.x, st.EndPos.x, eased),
+                    Mathf.Lerp(st.StartPos.y, st.EndPos.y, eased));
+
+                float fade = u < 0.7f ? 1f : (1f - (u - 0.7f) / 0.3f);
+                st.Visual.color = new Color(st.BaseColor.r, st.BaseColor.g, st.BaseColor.b, st.BaseColor.a * Mathf.Clamp(fade, 0f, 1f));
+
+                if (u >= 1f)
+                {
+                    Destroy(st.Visual.gameObject);
+                    _activeStreaks.RemoveAt(i);
+                }
+            }
+        }
+
         private void UpdateFlashes(float dt)
         {
             for (int i = _activeFlashes.Count - 1; i >= 0; i--)
@@ -489,7 +722,7 @@ namespace Aethercrown.Unity.Tabletop
 
                 p.Elapsed += dt;
                 float u = Mathf.Clamp(p.Elapsed / p.Duration, 0f, 1f);
-                p.Rect.anchoredPosition = new Vector2(p.StartPos.x, p.StartPos.y + u * 68f);
+                p.Rect.anchoredPosition = new Vector2(p.StartPos.x, p.StartPos.y + u * p.RisePixels);
                 Color c = p.Label.color;
                 c.a = 1f - u;
                 p.Label.color = c;

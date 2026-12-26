@@ -29,6 +29,9 @@ namespace Aethercrown.Unity.Tabletop
         [SerializeField] private Image _illegalDimOverlay = null;
         [SerializeField] private Button _slotButton = null;
 
+        private static readonly Color DefaultSelectedHighlightColor = new Color(1.00f, 0.88f, 0.35f, 0.90f);
+        private static readonly Color DefaultLegalTargetHighlightColor = new Color(1.00f, 1.00f, 1.00f, 0.95f);
+
         [Header("Targeting Highlight Palette")]
         [SerializeField] private Color _selectedHighlightColor = new Color(1.00f, 0.88f, 0.35f, 0.90f);
         [SerializeField] private Color _legalTargetHighlightColor = new Color(1.00f, 1.00f, 1.00f, 0.95f);
@@ -157,6 +160,7 @@ namespace Aethercrown.Unity.Tabletop
             if (_occupantView != null)
             {
                 _occupantView.SetDisplayMode(CardDisplayMode.Board);
+                _occupantView.SetBasePresentationScale(0.78f, 0.78f, 0f);
                 _occupantView.Bind(occupant, HandleCardClicked, _onCardHovered);
                 _occupantView.SetExhaustedState(isExhausted);
                 _occupantView.SetSelected(isSelected);
@@ -175,7 +179,7 @@ namespace Aethercrown.Unity.Tabletop
                 _slotHighlightImage.enabled = highlighted;
                 if (highlighted)
                 {
-                    _slotHighlightImage.color = _selectedHighlightColor;
+                    _slotHighlightImage.color = _selectedHighlightColor.a > 0.01f ? _selectedHighlightColor : DefaultSelectedHighlightColor;
                 }
             }
         }
@@ -208,12 +212,12 @@ namespace Aethercrown.Unity.Tabletop
                 if (_targetingState == SlotTargetingState.LegalTarget)
                 {
                     _slotHighlightImage.enabled = true;
-                    _slotHighlightImage.color = _legalTargetHighlightColor;
+                    _slotHighlightImage.color = _legalTargetHighlightColor.a > 0.01f ? _legalTargetHighlightColor : DefaultLegalTargetHighlightColor;
                 }
                 else if (isSelected)
                 {
                     _slotHighlightImage.enabled = true;
-                    _slotHighlightImage.color = _selectedHighlightColor;
+                    _slotHighlightImage.color = _selectedHighlightColor.a > 0.01f ? _selectedHighlightColor : DefaultSelectedHighlightColor;
                 }
                 else
                 {
