@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using Aethercrown.Core.Cards;
 using Aethercrown.Core.Simulation;
 using Aethercrown.Unity.Audio;
@@ -12,11 +10,14 @@ using UnityEngine.UI;
 namespace Aethercrown.Unity.Tabletop
 {
     /// <summary>
-    /// Presentation-only Unity UI controller for PF_CardView.prefab.
-    /// Renders read-only projections of <see cref="CardInstance"/> / <see cref="CardData"/> with
-    /// holographic rarity foil (Common matte / Rare tilt sheen / Epic dual-wave / Legendary HSV+parallax+sparkles),
-    /// Evolved aura + Ascended Gold trim, automatic _evo art fallback to Base art, and graceful
-    /// faction-colored placeholder fallbacks when PNG portraits are not yet present in Assets/_Project/Art/Cards/.
+    /// Presentation-only Unity UI controller for PF_CardView.prefab implementing Docs/CARD_FRAME_AND_HUD_SPEC.md.
+    /// Renders read-only projections of <see cref="CardInstance"/> / <see cref="CardData"/> with:
+    /// - Triple-encoded faction silhouettes, palettes, and crest badges driven strictly from <see cref="Faction"/> / <see cref="SubFaction"/>
+    /// - Shared Evolved overlay (3-point white-gold crown notch, 3px inner rim, escalated gold stat badges with upward chevrons)
+    /// - Holographic rarity foil (Common matte / Rare tilt sheen / Epic dual-wave / Legendary HSV+parallax+sparkles)
+    /// - Bottom-32% gradient text scrim + 1px faction hairline + flipped top name-bar scrim + rich-text rules formatting
+    /// - Strict Board vs. Hand display separation (Board hides full rules text and sub-faction glyph)
+    /// - Hand playability glow/dim and Board exhaustion (60% dim/desat).
     /// Never mutates Aethercrown.Core state.
     /// </summary>
     public sealed class CardVisualController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
@@ -25,13 +26,44 @@ namespace Aethercrown.Unity.Tabletop
         private static readonly int EvoGlowPropertyId = Shader.PropertyToID("_EvoGlow");
         private static readonly int HoloTiltPropertyId = Shader.PropertyToID("_HoloTilt");
 
+        private const int FactionSlotCount = 6;
+
         [Header("Foil Shader & Visual Layers")]
         [SerializeField] private Material _foilMaterialTemplate = null;
         [SerializeField] private Image _artworkImage = null;
         [SerializeField] private Image _frameTrimImage = null;
         [SerializeField] private Image _evolvedAuraImage = null;
+        [SerializeField] private Image _evolvedOverlayImage = null;
         [SerializeField] private Image _legendarySparkleOverlay = null;
         [SerializeField] private Image _selectionHighlightImage = null;
+
+        [Header("Spec Faction Frames, Crests & Badges (Indexed by Faction enum 0..5)")]
+        [SerializeField] private Sprite[] _factionFrameSprites = new Sprite[FactionSlotCount];
+        [SerializeField] private Sprite[] _factionCrestSprites = new Sprite[FactionSlotCount];
+        [SerializeField] private Image _crestBadgeImage = null;
+        [SerializeField] private Text _crestFallbackText = null;
+        [SerializeField] private Image _manaGemImage = null;
+        [SerializeField] private Image _rarityGemImage = null;
+
+        [Header("Scrims & Hairline (Spec §4)")]
+        [SerializeField] private Image _topNameScrimImage = null;
+        [SerializeField] private Image _bottomRulesScrimImage = null;
+        [SerializeField] private Image _rulesScrimHairlineImage = null;
+
+        [Header("Stat Badges & Relic Countdown")]
+        [SerializeField] private RectTransform _attackBadgeRoot = null;
+        [SerializeField] private Image _attackBadgeImage = null;
+        [SerializeField] private GameObject _attackEvoChevron = null;
+        [SerializeField] private RectTransform _healthBadgeRoot = null;
+        [SerializeField] private Image _healthBadgeImage = null;
+        [SerializeField] private GameObject _healthEvoChevron = null;
+        [SerializeField] private GameObject _relicCountdownBadge = null;
+        [SerializeField] private Text _relicCountdownText = null;
+
+        [Header("Playability & Exhaustion Overlays")]
+        [SerializeField] private Image _playableTopGlowImage = null;
+        [SerializeField] private Image _unplayableDimOverlay = null;
+        [SerializeField] private Image _exhaustedDimOverlay = null;
 
         [Header("Keyword Overlays")]
         [SerializeField] private GameObject _wardBadge = null;
@@ -40,6 +72,8 @@ namespace Aethercrown.Unity.Tabletop
 
         [Header("Card Labels")]
         [SerializeField] private Text _nameText = null;
+        [SerializeField] private Text _subFactionGlyphText = null;
+        [SerializeField] private Text _typeRibbonText = null;
         [SerializeField] private Text _manaText = null;
         [SerializeField] private Text _attackText = null;
         [SerializeField] private Text _healthText = null;
@@ -51,13 +85,21 @@ namespace Aethercrown.Unity.Tabletop
 
         [Header("Trim & Aura Palette")]
         [SerializeField] private Color _baseTrimColor = new Color(0.58f, 0.54f, 0.48f, 1f);
-        [SerializeField] private Color _ascendedGoldTrimColor = new Color(1.0f, 0.86f, 0.38f, 1f);
+        [SerializeField] private Color _ascendedGoldTrimColor = new Color(1.0f, 0.92f, 0.62f, 1f);
         [SerializeField] private Color _evolvedAuraColor = new Color(1.0f, 0.92f, 0.55f, 0.90f);
+        [SerializeField] private Color _baseStatBadgeColor = new Color(0.14f, 0.16f, 0.22f, 0.95f);
 
         private Material _runtimeFoilMaterial;
         private int _boundInstanceId = PlayerAction.NoTarget;
         private CardData _boundDefinition;
         private bool _boundIsEvolved;
+        private int _boundManaCost;
+        private int _boundMaxHealth;
+        private KeywordMask _boundKeywords;
+        private CardDisplayMode _displayMode = CardDisplayMode.Hand;
+        private bool _isPlayableInHand = true;
+        private bool _hasSufficientMana = true;
+        private bool _isExhaustedOnBoard;
         private Action<int> _onCardClicked;
         private Action<CardData, bool> _onCardHovered;
         private bool _isHovered;
@@ -70,6 +112,33 @@ namespace Aethercrown.Unity.Tabletop
 
         /// <summary>Gets whether the bound view is currently displaying its Evolved state.</summary>
         public bool BoundIsEvolved => _boundIsEvolved;
+
+        /// <summary>Gets the current display mode (Hand, Board, or Inspect).</summary>
+        public CardDisplayMode DisplayMode => _displayMode;
+
+        /// <summary>Gets whether this card is currently styled as playable in hand.</summary>
+        public bool IsPlayableInHand => _isPlayableInHand;
+
+        /// <summary>Gets whether this card is currently styled as exhausted on board (60% dim/desat).</summary>
+        public bool IsExhaustedOnBoard => _isExhaustedOnBoard;
+
+        /// <summary>Gets the formatted rich-text rules string currently displayed.</summary>
+        public string DisplayedRulesText => _rulesText != null ? _rulesText.text : string.Empty;
+
+        /// <summary>Gets the formatted type ribbon string currently displayed.</summary>
+        public string DisplayedTypeRibbonText => _typeRibbonText != null ? _typeRibbonText.text : string.Empty;
+
+        /// <summary>Gets the sub-faction glyph currently displayed.</summary>
+        public string DisplayedSubFactionGlyph => _subFactionGlyphText != null ? _subFactionGlyphText.text : string.Empty;
+
+        /// <summary>Gets the formatted keyword icon badge text currently displayed.</summary>
+        public string DisplayedKeywordBadgeText => _keywordBadgeText != null ? _keywordBadgeText.text : string.Empty;
+
+        /// <summary>Gets whether the Evolved crown/rim overlay is currently active.</summary>
+        public bool IsEvolvedOverlayActive => _evolvedOverlayImage != null && _evolvedOverlayImage.gameObject.activeSelf;
+
+        /// <summary>Gets whether the bottom rules scrim is currently active.</summary>
+        public bool IsBottomRulesScrimActive => _bottomRulesScrimImage != null && _bottomRulesScrimImage.gameObject.activeSelf;
 
         private void Awake()
         {
@@ -108,13 +177,15 @@ namespace Aethercrown.Unity.Tabletop
                 throw new ArgumentNullException(nameof(instance));
             }
 
-            Bind(
+            _boundMaxHealth = instance.MaxHealth;
+            BindInternal(
                 instance.Definition,
                 instance.InstanceId,
                 instance.IsEvolved,
                 instance.CurrentManaCost,
                 instance.CurrentAttack,
                 instance.CurrentHealth,
+                instance.MaxHealth,
                 instance.ActiveKeywords,
                 onCardClicked,
                 onCardHovered);
@@ -139,29 +210,48 @@ namespace Aethercrown.Unity.Tabletop
                 throw new ArgumentNullException(nameof(definition));
             }
 
+            CardStateData state = definition.GetState(isEvolved);
+            int derivedMaxHealth = currentHealth > state.Health ? currentHealth : state.Health;
+            _boundMaxHealth = derivedMaxHealth;
+
+            BindInternal(
+                definition,
+                instanceId,
+                isEvolved,
+                currentManaCost,
+                currentAttack,
+                currentHealth,
+                derivedMaxHealth,
+                activeKeywords,
+                onCardClicked,
+                onCardHovered);
+        }
+
+        private void BindInternal(
+            CardData definition,
+            int instanceId,
+            bool isEvolved,
+            int currentManaCost,
+            int currentAttack,
+            int currentHealth,
+            int maxHealth,
+            KeywordMask activeKeywords,
+            Action<int> onCardClicked,
+            Action<CardData, bool> onCardHovered)
+        {
             _boundInstanceId = instanceId;
             _boundDefinition = definition;
             _boundIsEvolved = isEvolved;
+            _boundManaCost = currentManaCost;
+            _boundMaxHealth = maxHealth;
+            _boundKeywords = activeKeywords;
             _onCardClicked = onCardClicked;
             _onCardHovered = onCardHovered;
 
             EnsureRuntimeFoilMaterial();
 
             // 1. Artwork with automatic _evo -> Base -> graceful faction-colored placeholder fallback
-            if (_artworkImage != null)
-            {
-                Sprite loadedSprite = LoadCardSpriteWithEvoFallback(definition, isEvolved);
-                if (loadedSprite != null)
-                {
-                    _artworkImage.sprite = loadedSprite;
-                    _artworkImage.color = Color.white;
-                }
-                else
-                {
-                    _artworkImage.sprite = null;
-                    _artworkImage.color = GetFactionPlaceholderColor(definition.Faction, isEvolved);
-                }
-            }
+            RefreshArtworkAppearance();
 
             // 2. Holographic Foil Material properties (Common=0, Rare=1, Epic=2, Legendary=3 + _EvoGlow)
             if (_runtimeFoilMaterial != null)
@@ -180,65 +270,150 @@ namespace Aethercrown.Unity.Tabletop
                 _legendarySparkleOverlay.gameObject.SetActive(definition.Rarity == Rarity.Legendary);
             }
 
-            // 4. Evolved aura + Ascended Gold trim (with faction-tinted base trim when not evolved)
+            // 4. Faction Frame Silhouette, Crest Badge & Shared Evolved Overlay (Spec §1-§2)
+            ApplyFactionFrameAndCrest(definition.Faction, isEvolved);
+
             if (_evolvedAuraImage != null)
             {
                 _evolvedAuraImage.color = _evolvedAuraColor;
-                _evolvedAuraImage.gameObject.SetActive(isEvolved);
+                _evolvedAuraImage.gameObject.SetActive(isEvolved && _displayMode != CardDisplayMode.Board);
             }
 
-            if (_frameTrimImage != null)
+            if (_evolvedOverlayImage != null)
             {
-                _frameTrimImage.color = isEvolved
-                    ? _ascendedGoldTrimColor
-                    : GetFactionFrameTrimColor(definition.Faction, _baseTrimColor);
+                _evolvedOverlayImage.color = CardFrameTheme.AscendedWhiteGoldColor;
+                _evolvedOverlayImage.gameObject.SetActive(isEvolved);
             }
 
             // 5. Labels strictly from CardData.GetState(isEvolved)
             CardStateData activeState = definition.GetState(isEvolved);
+            Color factionAccent = CardFrameTheme.GetFactionAccentColor(definition.Faction);
+
+            if (_rulesScrimHairlineImage != null)
+            {
+                _rulesScrimHairlineImage.color = isEvolved ? CardFrameTheme.AscendedWhiteGoldColor : factionAccent;
+            }
+
+            if (_manaGemImage != null)
+            {
+                _manaGemImage.color = factionAccent;
+            }
+
+            if (_rarityGemImage != null)
+            {
+                _rarityGemImage.color = CardFrameTheme.GetRarityGemColor(definition.Rarity);
+            }
 
             if (_nameText != null)
             {
                 _nameText.text = definition.CardName;
             }
 
+            if (_subFactionGlyphText != null)
+            {
+                _subFactionGlyphText.text = CardFrameTheme.GetSubFactionGlyph(definition.SubFaction);
+                _subFactionGlyphText.color = factionAccent;
+            }
+
+            if (_typeRibbonText != null)
+            {
+                _typeRibbonText.text = CardFrameTheme.FormatTypeRibbon(definition.CardType, definition.SubFaction);
+            }
+
             if (_manaText != null)
             {
                 _manaText.text = currentManaCost.ToString(CultureInfo.InvariantCulture);
+                _manaText.color = _hasSufficientMana
+                    ? CardFrameTheme.GetManaNumeralColor(currentManaCost, definition.ManaCost)
+                    : CardFrameTheme.PenalizedStatColor;
+            }
+
+            // 6. Stat Badges (Unit = ATK + HP, Relic = centered Countdown hourglass, Spell = none)
+            bool isUnit = definition.CardType == CardType.Unit;
+            bool isRelic = definition.CardType == CardType.Relic;
+            Vector3 badgeScale = isEvolved ? new Vector3(1.15f, 1.15f, 1f) : Vector3.one;
+
+            if (_attackBadgeRoot != null)
+            {
+                _attackBadgeRoot.gameObject.SetActive(isUnit);
+                _attackBadgeRoot.localScale = badgeScale;
+            }
+
+            if (_attackBadgeImage != null)
+            {
+                _attackBadgeImage.color = isEvolved ? CardFrameTheme.EvolvedStatGoldColor : _baseStatBadgeColor;
+            }
+
+            if (_attackEvoChevron != null)
+            {
+                _attackEvoChevron.SetActive(isUnit && isEvolved);
             }
 
             if (_attackText != null)
             {
-                bool showAttack = definition.CardType == CardType.Unit;
-                _attackText.gameObject.SetActive(showAttack);
-                if (showAttack)
+                _attackText.gameObject.SetActive(isUnit);
+                if (isUnit)
                 {
                     _attackText.text = currentAttack.ToString(CultureInfo.InvariantCulture);
+                    _attackText.color = CardFrameTheme.GetAttackNumeralColor(currentAttack, activeState.Attack);
                 }
+            }
+
+            if (_healthBadgeRoot != null)
+            {
+                _healthBadgeRoot.gameObject.SetActive(isUnit);
+                _healthBadgeRoot.localScale = badgeScale;
+            }
+
+            if (_healthBadgeImage != null)
+            {
+                _healthBadgeImage.color = isEvolved ? CardFrameTheme.EvolvedStatGoldColor : _baseStatBadgeColor;
+            }
+
+            if (_healthEvoChevron != null)
+            {
+                _healthEvoChevron.SetActive(isUnit && isEvolved);
             }
 
             if (_healthText != null)
             {
-                bool showHealth = definition.CardType == CardType.Unit
-                    || (definition.CardType == CardType.Relic && currentHealth > 0);
+                bool showLegacyHealthForRelic = isRelic && _relicCountdownBadge == null && currentHealth > 0;
+                bool showHealth = isUnit || showLegacyHealthForRelic;
                 _healthText.gameObject.SetActive(showHealth);
                 if (showHealth)
                 {
                     _healthText.text = currentHealth.ToString(CultureInfo.InvariantCulture);
+                    _healthText.color = isUnit
+                        ? CardFrameTheme.GetHealthNumeralColor(currentHealth, maxHealth, activeState.Health)
+                        : CardFrameTheme.BaseStatColor;
                 }
             }
 
+            if (_relicCountdownBadge != null)
+            {
+                bool showCountdown = isRelic && currentHealth > 0;
+                _relicCountdownBadge.SetActive(showCountdown);
+                if (_relicCountdownText != null && showCountdown)
+                {
+                    _relicCountdownText.text = "⌛ " + currentHealth.ToString(CultureInfo.InvariantCulture);
+                }
+            }
+
+            // 7. Rich-Text Rules & Keyword Row (Spec §1 & §4)
             if (_rulesText != null)
             {
-                _rulesText.text = activeState.CardText;
+                _rulesText.supportRichText = true;
+                _rulesText.color = CardFrameTheme.RulesBodyColor;
+                _rulesText.lineSpacing = 1.25f;
+                _rulesText.text = CardFrameTheme.FormatRichRulesText(activeState.CardText, definition.Faction);
             }
 
             if (_keywordBadgeText != null)
             {
-                _keywordBadgeText.text = FormatKeywordBadges(activeKeywords);
+                _keywordBadgeText.text = CardFrameTheme.FormatKeywordIconsWithOverflow(activeKeywords, 3);
             }
 
-            // 6. Combat keyword overlays
+            // 8. Combat keyword overlays
             if (_wardBadge != null)
             {
                 _wardBadge.SetActive(KeywordMaskHelper.Has(activeKeywords, KeywordMask.Ward));
@@ -253,6 +428,51 @@ namespace Aethercrown.Unity.Tabletop
             {
                 _stealthOverlay.SetActive(KeywordMaskHelper.Has(activeKeywords, KeywordMask.Stealth));
             }
+
+            ApplyDisplayModeVisibility();
+            ApplyPlayableAndExhaustedOverlays();
+        }
+
+        /// <summary>
+        /// Switches between Hand, Board, and Inspect presentation modes per Spec §0.3 ("Board != Hand").
+        /// </summary>
+        public void SetDisplayMode(CardDisplayMode mode)
+        {
+            _displayMode = mode;
+            ApplyDisplayModeVisibility();
+            ApplyPlayableAndExhaustedOverlays();
+            if (_evolvedAuraImage != null)
+            {
+                _evolvedAuraImage.gameObject.SetActive(_boundIsEvolved && _displayMode != CardDisplayMode.Board);
+            }
+        }
+
+        /// <summary>
+        /// Updates Hand playability cues (soft white top-edge glow when playable; 55% dim overlay when unplayable).
+        /// </summary>
+        public void SetPlayableState(bool isPlayable, bool hasSufficientMana)
+        {
+            _isPlayableInHand = isPlayable;
+            _hasSufficientMana = hasSufficientMana;
+
+            if (_manaText != null && _boundDefinition != null)
+            {
+                _manaText.color = _hasSufficientMana
+                    ? CardFrameTheme.GetManaNumeralColor(_boundManaCost, _boundDefinition.ManaCost)
+                    : CardFrameTheme.PenalizedStatColor;
+            }
+
+            ApplyPlayableAndExhaustedOverlays();
+        }
+
+        /// <summary>
+        /// Updates Board readiness/exhaustion visual state (60% dim/desaturation when exhausted per Spec §2).
+        /// </summary>
+        public void SetExhaustedState(bool isExhausted)
+        {
+            _isExhaustedOnBoard = isExhausted;
+            RefreshArtworkAppearance();
+            ApplyPlayableAndExhaustedOverlays();
         }
 
         /// <summary>
@@ -336,22 +556,22 @@ namespace Aethercrown.Unity.Tabletop
             switch (faction)
             {
                 case Faction.Solara:
-                    baseColor = new Color(0.76f, 0.60f, 0.24f, 1f); // Burnished Gold / Sun Amber
+                    baseColor = new Color(0.76f, 0.60f, 0.24f, 1f);
                     break;
                 case Faction.Umbral:
-                    baseColor = new Color(0.30f, 0.16f, 0.42f, 1f); // Obsidian Violet
+                    baseColor = new Color(0.30f, 0.16f, 0.42f, 1f);
                     break;
                 case Faction.Sylvan:
-                    baseColor = new Color(0.16f, 0.48f, 0.30f, 1f); // Lush Emerald
+                    baseColor = new Color(0.16f, 0.48f, 0.30f, 1f);
                     break;
                 case Faction.Pyroclast:
-                    baseColor = new Color(0.68f, 0.22f, 0.14f, 1f); // Molten Crimson
+                    baseColor = new Color(0.68f, 0.22f, 0.14f, 1f);
                     break;
                 case Faction.Astral:
-                    baseColor = new Color(0.16f, 0.32f, 0.64f, 1f); // Deep Sapphire
+                    baseColor = new Color(0.16f, 0.32f, 0.64f, 1f);
                     break;
                 default:
-                    baseColor = new Color(0.42f, 0.40f, 0.38f, 1f); // Slate Bronze
+                    baseColor = new Color(0.42f, 0.40f, 0.38f, 1f);
                     break;
             }
 
@@ -360,7 +580,6 @@ namespace Aethercrown.Unity.Tabletop
                 return baseColor;
             }
 
-            // Brighten toward Ascended golden-white on Evolved fallback
             return new Color(
                 Mathf.Clamp(baseColor.r + 0.22f, 0f, 1f),
                 Mathf.Clamp(baseColor.g + 0.20f, 0f, 1f),
@@ -443,6 +662,148 @@ namespace Aethercrown.Unity.Tabletop
             SetHoloTilt(Vector2.zero);
         }
 
+        private void ApplyFactionFrameAndCrest(Faction faction, bool isEvolved)
+        {
+            int idx = (int)faction;
+            Sprite frameSprite = _factionFrameSprites != null && idx >= 0 && idx < _factionFrameSprites.Length
+                ? _factionFrameSprites[idx]
+                : null;
+            Sprite crestSprite = _factionCrestSprites != null && idx >= 0 && idx < _factionCrestSprites.Length
+                ? _factionCrestSprites[idx]
+                : null;
+
+            if (_frameTrimImage != null)
+            {
+                if (frameSprite != null)
+                {
+                    _frameTrimImage.sprite = frameSprite;
+                    // Keep faction silhouette art dominant; gold is an accent overlay rather than a repaint (Spec §2).
+                    _frameTrimImage.color = Color.white;
+                }
+                else
+                {
+                    _frameTrimImage.color = isEvolved
+                        ? _ascendedGoldTrimColor
+                        : GetFactionFrameTrimColor(faction, _baseTrimColor);
+                }
+            }
+
+            if (_crestBadgeImage != null)
+            {
+                _crestBadgeImage.sprite = crestSprite;
+                _crestBadgeImage.gameObject.SetActive(crestSprite != null);
+                _crestBadgeImage.color = Color.white;
+            }
+
+            if (_crestFallbackText != null)
+            {
+                _crestFallbackText.text = CardFrameTheme.GetFactionCrestGlyph(faction);
+                _crestFallbackText.color = CardFrameTheme.GetFactionAccentColor(faction);
+                _crestFallbackText.gameObject.SetActive(crestSprite == null);
+            }
+        }
+
+        private void RefreshArtworkAppearance()
+        {
+            if (_artworkImage == null || _boundDefinition == null)
+            {
+                return;
+            }
+
+            Sprite loadedSprite = LoadCardSpriteWithEvoFallback(_boundDefinition, _boundIsEvolved);
+            Color baseTint;
+            if (loadedSprite != null)
+            {
+                _artworkImage.sprite = loadedSprite;
+                baseTint = Color.white;
+            }
+            else
+            {
+                _artworkImage.sprite = null;
+                baseTint = GetFactionPlaceholderColor(_boundDefinition.Faction, _boundIsEvolved);
+            }
+
+            // Spec §2: Exhausted board units desaturate/dim to 60%; Stealth reduces portrait opacity to 70%.
+            if (_displayMode == CardDisplayMode.Board && _isExhaustedOnBoard)
+            {
+                float lum = baseTint.r * 0.299f + baseTint.g * 0.587f + baseTint.b * 0.114f;
+                baseTint = new Color(
+                    Mathf.Lerp(lum, baseTint.r, 0.40f) * 0.65f,
+                    Mathf.Lerp(lum, baseTint.g, 0.40f) * 0.65f,
+                    Mathf.Lerp(lum, baseTint.b, 0.40f) * 0.65f,
+                    baseTint.a);
+            }
+
+            if (KeywordMaskHelper.Has(_boundKeywords, KeywordMask.Stealth))
+            {
+                baseTint = new Color(baseTint.r, baseTint.g, baseTint.b, 0.70f);
+            }
+
+            _artworkImage.color = baseTint;
+        }
+
+        private void ApplyDisplayModeVisibility()
+        {
+            bool showFullCardFace = _displayMode != CardDisplayMode.Board;
+
+            if (_bottomRulesScrimImage != null)
+            {
+                _bottomRulesScrimImage.gameObject.SetActive(showFullCardFace);
+            }
+
+            if (_rulesScrimHairlineImage != null)
+            {
+                _rulesScrimHairlineImage.gameObject.SetActive(showFullCardFace);
+            }
+
+            if (_rulesText != null)
+            {
+                _rulesText.gameObject.SetActive(showFullCardFace);
+            }
+
+            if (_typeRibbonText != null)
+            {
+                _typeRibbonText.gameObject.SetActive(showFullCardFace);
+            }
+
+            if (_rarityGemImage != null)
+            {
+                _rarityGemImage.gameObject.SetActive(showFullCardFace);
+            }
+
+            if (_subFactionGlyphText != null)
+            {
+                bool hasGlyph = _boundDefinition != null && !string.IsNullOrEmpty(CardFrameTheme.GetSubFactionGlyph(_boundDefinition.SubFaction));
+                _subFactionGlyphText.gameObject.SetActive(showFullCardFace && hasGlyph);
+            }
+
+            if (_topNameScrimImage != null)
+            {
+                _topNameScrimImage.gameObject.SetActive(true);
+            }
+        }
+
+        private void ApplyPlayableAndExhaustedOverlays()
+        {
+            bool isHand = _displayMode == CardDisplayMode.Hand;
+            bool isBoard = _displayMode == CardDisplayMode.Board;
+
+            if (_playableTopGlowImage != null)
+            {
+                _playableTopGlowImage.gameObject.SetActive(isHand && _isPlayableInHand);
+            }
+
+            if (_unplayableDimOverlay != null)
+            {
+                _unplayableDimOverlay.gameObject.SetActive(isHand && !_isPlayableInHand);
+            }
+
+            if (_exhaustedDimOverlay != null)
+            {
+                _exhaustedDimOverlay.gameObject.SetActive(isBoard && _isExhaustedOnBoard);
+            }
+        }
+
         private void UpdateTiltFromPointer(PointerEventData eventData)
         {
             if (eventData == null)
@@ -495,41 +856,6 @@ namespace Aethercrown.Unity.Tabletop
         private void HandleButtonClicked()
         {
             _onCardClicked?.Invoke(_boundInstanceId);
-        }
-
-        private static string FormatKeywordBadges(KeywordMask mask)
-        {
-            if (mask == KeywordMask.None)
-            {
-                return string.Empty;
-            }
-
-            var sb = new StringBuilder();
-            AppendIfPresent(sb, mask, KeywordMask.Ward, "Ward");
-            AppendIfPresent(sb, mask, KeywordMask.Rush, "Rush");
-            AppendIfPresent(sb, mask, KeywordMask.Haste, "Haste");
-            AppendIfPresent(sb, mask, KeywordMask.Barrier, "Barrier");
-            AppendIfPresent(sb, mask, KeywordMask.Bane, "Bane");
-            AppendIfPresent(sb, mask, KeywordMask.Drain, "Drain");
-            AppendIfPresent(sb, mask, KeywordMask.Stealth, "Stealth");
-            AppendIfPresent(sb, mask, KeywordMask.Countdown, "Countdown");
-            AppendIfPresent(sb, mask, KeywordMask.Attune, "Attune");
-            return sb.ToString();
-        }
-
-        private static void AppendIfPresent(StringBuilder sb, KeywordMask mask, KeywordMask bit, string label)
-        {
-            if (!KeywordMaskHelper.Has(mask, bit))
-            {
-                return;
-            }
-
-            if (sb.Length > 0)
-            {
-                sb.Append(" · ");
-            }
-
-            sb.Append(label);
         }
     }
 }
