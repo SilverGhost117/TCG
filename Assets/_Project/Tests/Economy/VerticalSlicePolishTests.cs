@@ -35,9 +35,11 @@ namespace Aethercrown.Tests.Economy
         public void AudioManager_RoutesGameEventsAndPackReveals_WithSilentMissingClipFallback()
         {
             var audio = new AudioManager();
-            var masterSlider = new Slider();
-            var musicSlider = new Slider();
-            var sfxSlider = new Slider();
+            // UGUI 2.x: Slider ctor is protected; create via GameObject.
+            var sliderHost = new GameObject("SliderTestHost");
+            var masterSlider = sliderHost.AddComponent<Slider>();
+            var musicSlider = new GameObject("MusicSlider").AddComponent<Slider>();
+            var sfxSlider = new GameObject("SfxSlider").AddComponent<Slider>();
 
             audio.BindSliders(masterSlider, musicSlider, sfxSlider);
             masterSlider.value = 0.8f;
