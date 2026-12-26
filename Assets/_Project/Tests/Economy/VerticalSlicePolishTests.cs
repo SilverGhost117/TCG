@@ -472,7 +472,7 @@ namespace Aethercrown.Tests.Economy
             SetPrivateField(controller, "_soulcraftSpendButton", payButton);
             SetPrivateField(controller, "_soulcraftSkipButton", holdButton);
 
-            var eventSystem = new EventSystem();
+            var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
             EventSystem.current = eventSystem;
 
             Assert.IsTrue(controller.StartMatchVsAi(Faction.Umbral, Faction.Solara, 4040UL));
